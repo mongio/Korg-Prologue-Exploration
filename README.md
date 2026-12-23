@@ -1,0 +1,54 @@
+# Korg Prologue Exploration
+
+Studio del firmware di sistema del **Korg prologue** (8 e 16 voci, versione 2.10) per aggiungere funzioni nuove senza togliere niente di quelle originali.
+
+> **Stato: sperimentale, niente è ancora stato provato su un prologue vero.**
+> Finora tutto è stato verificato solo in emulazione. Una scrittura del firmware andata male può rendere inutilizzabile lo strumento. Usalo solo se accetti questo rischio.
+
+Il repository **non contiene firmware Korg**. Gli strumenti lavorano sul file ufficiale che ognuno scarica da Korg.
+
+## Obiettivi
+
+- **HOLD in due versioni**, alla tastiera e in arpeggio, accanto al LATCH originale.
+- **Nuovi tipi di arpeggio** dopo i sei originali.
+- **Bitimbricità più comoda sul prologue-8**, che non ha i comandi a pannello del 16.
+- **Sequencer** ispirato a quello del minilogue xd.
+- **Editor web** con installer e librarian, unità logue comprese.
+
+Dettagli in [Specifica](docs/SPECIFICA.md) e [Cose da fare](docs/ROADMAP.md).
+
+## Regole
+
+1. Sempre aggiungere, mai sostituire: comandi e funzioni Korg restano com'erano.
+2. Calibrazione, menu di servizio, bootloader, tabelle logue SDK, firmware delle schede voce e del pannello non si toccano. [`tools/guardiano.py`](tools/guardiano.py) rifiuta ogni build che lo fa.
+3. Si deve sempre poter tornare al firmware Korg originale.
+
+## Cosa c'è
+
+| Cartella | Contenuto |
+|---|---|
+| [`docs/`](docs) | [Analisi del firmware](docs/ANALISI.md), specifica, installazione, cose da fare |
+| [`tools/`](tools) | Guardiano delle build, costruzione dei file, bootloader virtuale |
+| [`installer/`](installer) | Sorgente della pagina di installazione per Chrome, senza firmware |
+| [`tests/`](tests) | Prove su guardiano, avvio e installer |
+
+## Costruire e provare
+
+Servono Python 3, Chrome e il file `prologue_SYSTEM_ver0210.vsb` dell'aggiornamento ufficiale, da mettere in [`korg/`](korg/LEGGIMI.md).
+
+```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium
+./esegui_prove.sh
+```
+
+I file finiscono in `build/`. Contengono codice Korg: sono per uso personale e Git li ignora. Per usare un Chrome già installato, indica il percorso nella variabile `CHROME`.
+
+L'unica build disponibile oggi cambia **una sola scritta** nel menu. Serve a capire se un firmware modificato si carica e riparte.
+
+## In English
+
+Research on the Korg prologue 2.10 system firmware, aimed at adding features without removing any stock ones. **Nothing here has been tested on real hardware yet**, only against Korg's own bootloader running in emulation. No Korg firmware is included: the tools patch the official file you download yourself. Documentation is in Italian.
+
+Progetto personale e indipendente, non legato a Korg. Korg, prologue, minilogue xd e NTS-1 sono marchi dei rispettivi proprietari.

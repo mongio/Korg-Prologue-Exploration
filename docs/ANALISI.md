@@ -1,0 +1,95 @@
+# Analisi del firmware prologue 2.10
+
+Ricavata dalla lettura del codice e, dove indicato, dalla sua esecuzione in emulazione. Gli indirizzi valgono solo per la 2.10. Nomi e significati sono nostre interpretazioni.
+
+## File VSB
+
+- Intestazione di 0x100 byte, poi 0xC0000 byte di immagine. Posizione nel file = indirizzo − 0x08000000 + 0x100.
+- Versione ai byte 0x2A–0x2B dell'intestazione. Processore ARM Cortex-M4 (famiglia STM32F4).
+- Un solo firmware per i modelli a 8 e 16 voci.
+- Non è cifrato e non è stata trovata nessuna firma.
+
+| Immagine | Contenuto |
+|---|---|
+| 0x00000–0x07FFF | Bootloader e modalità aggiornamento |
+| 0x08000–0x7FFFF | Programma principale |
+| 0x80000–0xBFFFF | Archivio compresso per le schede, scritto nella flash esterna a 0x3C0000 |
+
+La somma delle parole a 16 bit dell'immagine interna vale 0, compensata dalla parola a 0x0807FD00. Anche l'archivio somma a 0. Non è stato trovato codice che lo controlli, ma le build mantengono la somma corretta.
+
+La versione interna sta a 0x0807FC0C e resta 2.10.
+
+## Aggiornamento e recupero
+
+- I tasti all'accensione sono letti dal bootloader, prima del programma. In emulazione si entra in aggiornamento anche con il programma cancellato o azzerato.
+- Il ricevitore gira in RAM: 0x08000C00 viene copiato a 0x20000000.
+- Protocollo SysEx con prefisso `F0 42 23 00 01 4B`, 768 blocchi da 1.024 byte codificati a 7 bit, con somma di controllo per blocco.
+- Riceve solo sul secondo cavo USB-MIDI (porta SOUND) e risponde sullo stesso cavo in uscita (porta KBD/KNOB).
+
+| Comando | Uso | Risposta |
+|---|---|---|
+| `10 n` | Eco | `11 n` |
+| `02 00` | Versione | `03 maggiore minore` |
+| `00` | Parametri | `01 01 00 00 08 00 02` |
+| `04 …` | Intestazione: indirizzo, dimensione, versione | `05 00 00` |
+| `06 …` | Blocco dati | `05 00`, oppure `05` e codice d'errore |
+
+- I settori da 16 KB già identici vengono saltati. Partendo dalla 2.10 il bootloader non viene mai cancellato.
+- Nella flash esterna viene riscritta solo la fascia 0x3C0000–0x3FFFFF.
+
+## Zone protette
+
+| Indirizzi | Contenuto |
+|---|---|
+| 0x08000000–0x08008000 | Bootloader |
+| 0x080239B2–0x08023B00 | Lettura dell'archivio, chiamata dal bootloader |
+| 0x0802862C–0x08031B00 | Menu di servizio, test, calibrazione |
+| 0x08065DEC–0x08066F00 | Tabelle del menu di servizio |
+| 0x0806C808–0x0806D2F0 | Testi di servizio e aggiornamento schede |
+| 0x0807B000–0x0807CAB0 | Tabelle logue SDK v1 |
+| 0x0807FC00–0x0807FC10 | Versione |
+| 0x80000 in poi | Archivio delle schede |
+
+**Da mappare prima di aggiungere codice:** accordatura automatica, protocollo verso le schede voce, scritture in flash, caricamento delle unità, funzioni offerte dall'SDK.
+
+Il bootloader contiene indirizzi fissi del programma (0x0806EE68, 0x20003C50, 0x0800CF78, 0x08008340, 0x08050BB0). Niente va spostato: solo modifiche sul posto e codice nuovo nello spazio libero.
+
+## Spazio libero
+
+- 0x08072AC0–0x0807B000: 34.112 byte
+- 0x0807CAB0–0x0807FC00: 12.624 byte
+
+Tutto a FF, senza riferimenti diretti trovati nel codice. La RAM libera è da misurare.
+
+## Arpeggiatore
+
+Stato a 0x20007100, con una lista di massimo 20 note da 8 byte:
+
+| Byte | Significato |
+|---|---|
+| +0 | Nota |
+| +2 | Velocity |
+| +3 | Tasto tenuto, per parte |
+| +4, +5 | Parti, parti in arpeggio |
+| +6 | Bit 0 nota tenuta, bit 4 nota da eliminare |
+
+Dopo la lista: +0xA1 latch, +0xA2 sustain, +0xA3 in corso, +0xA4/A5 range, +0xA8/A9 tipo, +0xAA gate, +0xAC/AE rate, +0xB9 numero di note, +0xBA note in arpeggio, +0xC2/C3/C4 parti attive.
+
+| Funzione | Indirizzo |
+|---|---|
+| Nota premuta / rilasciata | 0x0801A828 / 0x0801AA9C |
+| Passo dell'arpeggio | 0x0801A038 |
+| Scelta della nota per tipo | 0x0801A1AA |
+| Imposta / legge il latch | 0x0801ADF8 / 0x0801AE0C |
+| Azzera la lista | 0x0801AE20 |
+| Accende o spegne l'arpeggio per parte | 0x08019E7C |
+
+Con il latch attivo e nessun tasto tenuto, da 0x0801A97A tutte le note vengono segnate da eliminare. Il passo successivo le toglie: per questo un tasto nuovo fa partire un arpeggio nuovo.
+
+## Tasti e display
+
+- Azioni dei tasti a 0x08041CB8, pressione lunga a 0x08042480, stato di SHIFT a 0x08042B60.
+- Codici: 0x0B SHIFT, 0x10 ARP ON/LATCH, 0x11 e 0x12 TYPE e RANGE (ordine da confermare), 0x13 TEMPO, 0x14 SUB ON/PGM FETCH (solo sul 16), 0x16 OCTAVE −, 0x17 OCTAVE +.
+- Parametri dei timbri: 0x0F Sub, 0x10 Edit Timbre, 0x13 Type, 0x14 Balance, 0x15 Position, 0x16 Split Point.
+- La funzione del tasto SUB (0x08042974) è presente anche sull'8.
+- Finestra grande del display: 0x080479D4, scorciatoia 0x08047DA0.

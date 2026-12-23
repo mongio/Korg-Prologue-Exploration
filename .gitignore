@@ -1,0 +1,12 @@
+# Il firmware Korg non va mai nel repository, nemmeno dentro i file costruiti
+*.vsb
+*.VSB
+*.exe
+*.dmg
+*.zip
+/build/
+/korg/*
+!/korg/LEGGIMI.md
+Prologue-Lab-Installer*.html
+__pycache__/
+.venv/

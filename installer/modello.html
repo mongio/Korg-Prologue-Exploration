@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prologue Lab · Installer USB</title>
+<style>
+:root{--bg:#f4f2ee;--card:#fff;--ink:#1d1c1a;--dim:#66625b;--line:#d9d4ca;--acc:#8a4b1f;--ok:#24683f;--bad:#a3271b;--okbg:#e6f1e9;--badbg:#f8e7e4}
+@media(prefers-color-scheme:dark){:root{--bg:#161513;--card:#201e1b;--ink:#efece5;--dim:#a8a297;--line:#3a3732;--acc:#e0a06a;--ok:#86cf9f;--bad:#f2978c;--okbg:#1c2c22;--badbg:#36201d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}p{margin:0 0 10px}.dim{color:var(--dim)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px}
+section[inert]{opacity:.45}
+label.op{display:block;border:1px solid var(--line);border-radius:8px;padding:12px 12px 12px 40px;margin-bottom:8px;position:relative;cursor:pointer}
+label.op input{position:absolute;left:14px;top:17px}label.op:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+label.op b{display:block}label.op span{color:var(--dim);font-size:14px}
+button{font:inherit;font-weight:600;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:8px;padding:10px 16px;cursor:pointer}
+button.main{background:var(--acc);color:var(--card)}button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.msg{border-radius:8px;padding:10px 12px;margin:12px 0 0;border:1px solid var(--line)}.msg.ok{background:var(--okbg);color:var(--ok);border-color:transparent}.msg.bad{background:var(--badbg);color:var(--bad);border-color:transparent}
+.msg:empty{display:none}
+progress{width:100%;height:14px;accent-color:var(--acc);margin-top:12px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px}.chk input{margin-top:5px;flex:none}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+kbd{font:600 14px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--bg)}
+code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
+</style></head><body><main>
+<h1>Prologue Lab · Installer USB</h1>
+<p class="dim">Per Korg prologue 8 e 16 con sistema 2.10. Da aprire in Chrome su Mac o PC. Progetto personale, non legato a Korg.</p>
+
+<section id="s1"><h2>1. Firmware</h2>
+<label class="op"><input type="radio" name="fw" value="prova" checked><b>Prova 2.11</b><span>Cambia solo una scritta: «Voice Spread» diventa «Mario Spread».</span></label>
+<label class="op"><input type="radio" name="fw" value="orig"><b>Originale Korg 2.10</b><span>Il file Korg intatto. Serve per tornare indietro o rimediare a un caricamento interrotto.</span></label>
+<div class="msg" id="m1">Controllo dei file…</div></section>
+
+<section id="s2" inert><h2>2. Collegamento</h2>
+<ol><li>Chiudi il Librarian Korg e gli altri programmi MIDI.</li>
+<li>Spegni il prologue e collega il cavo USB direttamente al computer.</li>
+<li>Accendilo tenendo premuti <kbd>6</kbd> e <kbd>8</kbd>. Sul display deve comparire «Version Up Mode». Se leggi altro, spegni e fermati.</li></ol>
+<p>La verifica legge solo i dati dello strumento, non scrive niente. Se ti fermi qui, basta spegnere e riaccendere.</p>
+<button id="link">Verifica collegamento</button>
+<div class="msg" id="m2"></div></section>
+
+<section id="s3" inert><h2>3. Installazione</h2>
+<label class="chk"><input type="checkbox" id="c1"><span>Ho una copia dei miei programmi e i file delle unità logue che uso.</span></label>
+<label class="chk"><input type="checkbox" id="c2"><span>Non spegnerò il prologue, non staccherò il cavo e terrò questa pagina in primo piano fino alla fine.</span></label>
+<button class="main" id="go" disabled>Installa</button>
+</section>
+<section id="s4" hidden><h2>Esito</h2><progress id="bar" max="768" value="0" aria-label="Avanzamento"></progress>
+<div class="msg" id="m3" role="status" aria-live="polite"></div></section>
+
+<section><details id="reg"><summary>Registro</summary><pre id="log"></pre><button id="save">Salva registro</button></details></section>
+</main>
+<script id="dati" type="text/plain">@@DATI@@</script>
+<script>
+'use strict';
+const $=i=>document.getElementById(i);
+const SHA={orig:'@@SHA_ORIG@@',prova:'@@SHA_PROVA@@'},PATCH=@@PATCH@@;
+const NOME={orig:'Originale Korg 2.10',prova:'Prova 2.11'};
+const HDR=[0xF0,0x42,0x23,0,1,0x4B],BLK=1024,TOT=0xC0000,N=TOT/BLK;
+const pk=(...b)=>Uint8Array.from([...HDR,...b,0xF7]);
+const u28=v=>[v>>>21&127,v>>>14&127,v>>>7&127,v&127];
+const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+const hex=b=>[...b].slice(0,24).map(x=>x.toString(16).padStart(2,'0')).join(' ');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const say=(id,t,c='')=>{const e=$(id);e.textContent=t;e.className='msg '+c};
+const log=t=>{const e=$('log');e.textContent+=new Date().toLocaleTimeString('it-IT')+'  '+t+'\n';e.scrollTop=e.scrollHeight};
+const need=(ok,t)=>{if(!ok)throw Error(t)};
+const sha=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const img={};let io=null,dev=null,busy=false,scrivo=false,chiuso=false;
+
+// ---- file: impronta, struttura e codifica di ogni blocco, controllate prima di toccare lo strumento
+function frame(file,i){
+ const d=file.subarray(256+i*BLK,256+(i+1)*BLK),b=[];
+ for(let p=0;p<BLK;p+=7){const g=d.subarray(p,p+7);let m=0;g.forEach((x,k)=>m|=(x>>7)<<k);b.push(m,...g.map(x=>x&127))}
+ return pk(6,...u28(i),...b,b.reduce((s,x)=>s+x&127,0));
+}
+function unframe(f){
+ const o=new Uint8Array(BLK);let n=0,m=0,s=0;
+ for(let j=11;j<f.length-2;j++){const x=f[j];s+=x;if((j-11)%8===0){m=x;continue}o[n++]=x|(m&1)<<7;m>>=1}
+ need(n===BLK&&(s&127)===f[f.length-2]&&f.length===1184,'codifica');return o;
+}
+async function prepara(){
+ need(typeof DecompressionStream==='function','Serve una versione recente di Chrome.');
+ const z=Uint8Array.from(atob($('dati').textContent.replace(/\s/g,'')),c=>c.charCodeAt(0));
+ const o=new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+ const p=o.slice();for(const [a,v] of PATCH)p[a]=v;
+ for(const [k,b] of [['orig',o],['prova',p]]){
+  need(b.length===TOT+256&&await sha(b)===SHA[k],'File «'+NOME[k]+'» danneggiato. Scarica di nuovo la pagina.');
+  const v=new DataView(b.buffer);let s=0;for(let i=256;i<256+0x80000;i+=2)s=s+v.getUint16(i,true)&65535;
+  need(!s&&v.getUint32(0x34,true)===TOT,'Struttura del file non valida.');
+  for(let i=0;i<N;i++)need(same(unframe(frame(b,i)),b.subarray(256+i*BLK,256+(i+1)*BLK)),'Errore di codifica.');
+  img[k]=b;log(NOME[k]+' · SHA-256 '+SHA[k]);
+ }
+}
+// ---- MIDI
+const nostra=p=>/prologue/i.test(p.name||'')&&p.state==='connected';
+const ERR={1:'modello non riconosciuto',3:'messaggio non valido',4:'indirizzo o richiesta non validi',5:'blocco fuori sequenza',6:'blocco danneggiato durante il trasferimento',9:'errore di scrittura nella memoria',11:'versione rifiutata'};
+let attesa=null;
+function ricevi(e,porta){
+ const b=e.data;if(!HDR.every((v,i)=>b[i]===v)||!attesa)return;
+ if(!attesa.muto)log('IN   '+hex(b));
+ if(b[6]===5&&b[7]){attesa.no(Object.assign(Error('Il prologue ha risposto con un errore: '+(ERR[b[7]]||b[7])+'.'),{codice:b[7]}));return}
+ attesa.si({b,porta});
+}
+function chiedi(tx,m,ok,ms,muto){
+ return new Promise((si,no)=>{
+  const fine=f=>x=>{clearTimeout(t);attesa=null;f(x)};
+  const t=setTimeout(()=>attesa?.no(Error('Il prologue non ha risposto in tempo.')),ms);
+  attesa={muto,no:fine(no),si:r=>{ok(r.b)?attesa.si2(r):attesa.no(Error('Risposta inattesa: '+hex(r.b)))},si2:fine(si)};
+  if(!muto)log('OUT  '+hex(m)+' · '+tx.name);
+  try{tx.send(m)}catch(e){attesa.no(Error('Invio USB non riuscito.'))}
+ });
+}
+async function trova(){
+ if(!io){
+  need(navigator.requestMIDIAccess,'Questo browser non gestisce il MIDI. Apri la pagina con Chrome.');
+  try{io=await navigator.requestMIDIAccess({sysex:true})}catch{throw Error('Permesso MIDI negato. Consentilo dall’icona a sinistra dell’indirizzo e riprova.')}
+  io.onstatechange=e=>{
+   if(!nostra(e.port)&&dev&&(e.port.id===dev.tx.id||e.port.id===dev.rx.id)){attesa?.no(Error('Il prologue si è scollegato.'));if(!busy){dev=null;say('m2','Il prologue si è scollegato. Riaccendilo con 6 + 8 e ripeti la verifica.','bad');ui()}}
+  };
+ }
+ const ins=[...io.inputs.values()].filter(nostra);let outs=[...io.outputs.values()].filter(nostra);
+ log('Porte: '+[...ins.map(p=>'IN '+p.name),...outs.map(p=>'OUT '+p.name)].join(' · '));
+ need(ins.length&&outs.length,'Nessun prologue trovato. Controlla il cavo, chiudi il Librarian e riaccendi con 6 + 8.');
+ for(const p of ins){await p.open();p.onmidimessage=e=>ricevi(e,p)}
+ const snd=outs.filter(p=>/sound/i.test(p.name));if(snd.length)outs=snd;
+ for(const tx of outs)for(let k=0;k<2;k++){
+  try{const r=await chiedi(tx,pk(16,0),b=>same(b,pk(17,0)),900);return {tx,rx:r.porta}}catch(e){log(tx.name+' · '+e.message)}
+ }
+ throw Error('Il prologue è collegato ma non è in modalità aggiornamento. Spegnilo e riaccendilo tenendo premuti 6 e 8.');
+}
+async function identifica(d){
+ const v=(await chiedi(d.tx,pk(2,0),b=>b[6]===3&&b.length===10,2000)).b,ver=v[7]+'.'+String(v[8]).padStart(2,'0');
+ await chiedi(d.tx,pk(0),b=>same(b,pk(1,1,0,0,8,0,2)),2000);
+ need(v[7]===2&&v[8]===10||!v[7]&&!v[8],'Versione '+ver+' sul prologue. Questo installer parte solo dalla 2.10: fai prima l’aggiornamento ufficiale Korg.');
+ return {vuoto:!v[7]&&!v[8],ver};
+}
+// ---- interfaccia
+const scelta=()=>document.querySelector('[name=fw]:checked').value;
+function ui(){
+ $('s1').inert=busy||chiuso||!img.prova;$('s2').inert=busy||chiuso||!img.prova;$('s3').inert=!busy&&(!dev||chiuso);
+ for(const i of ['c1','c2'])$(i).disabled=busy||chiuso;
+ $('go').disabled=busy||chiuso||!dev||!$('c1').checked||!$('c2').checked;
+ $('go').textContent='Installa '+NOME[scelta()];
+}
+document.querySelectorAll('[name=fw],#c1,#c2').forEach(e=>e.onchange=()=>{
+ if(dev?.vuoto&&scelta()!=='orig'){document.querySelector('[value=orig]').checked=true;say('m1','Il firmware sul prologue è incompleto: qui si può caricare solo l’originale.','bad')}
+ ui()});
+$('link').onclick=async()=>{
+ busy=true;dev=null;ui();say('m2','Cerco il prologue…');
+ try{const d=await trova();const i=await identifica(d);dev={...d,...i};
+  if(i.vuoto){document.querySelector('[value=orig]').checked=true;say('m2','Prologue trovato, ma il firmware è incompleto: un caricamento precedente si è interrotto. Ho selezionato l’originale Korg. Puoi installarlo ora.','bad')}
+  else say('m2','Prologue trovato, sistema 2.10, pronto per ricevere. Finora non è stato scritto niente.','ok');
+ }catch(e){log(e.message);say('m2',e.message,'bad')}
+ busy=false;ui();
+};
+$('go').onclick=async()=>{
+ const k=scelta(),f=img[k];
+ if(!confirm('Installare «'+NOME[k]+'» sul prologue?\n\nDa questo momento non spegnere e non staccare il cavo fino al messaggio finale.'))return;
+ busy=true;ui();let sveglia=null;$('s4').hidden=false;$('bar').value=0;$('s4').scrollIntoView({block:'nearest'});
+ try{
+  try{sveglia=await navigator.wakeLock?.request('screen')}catch{}
+  say('m3','Ultimo controllo…');
+  need(await sha(f)===SHA[k],'Il file in memoria è cambiato. Ricarica la pagina.');
+  Object.assign(dev,await identifica(dev));need(!dev.vuoto||k==='orig','Con il firmware incompleto si può caricare solo l’originale.');
+  log('Avvio · '+NOME[k]);scrivo=true;
+  await chiedi(dev.tx,pk(4,0,0,...u28(0),...u28(TOT),f[0x2A],f[0x2B]),b=>same(b,pk(5,0,0)),8000);
+  const ack=pk(5,0);
+  for(let i=0;i<N;i++){
+   await chiedi(dev.tx,frame(f,i),b=>same(b,ack),45000,true);
+   $('bar').value=i+1;
+   if(i%8===7)say('m3','Caricamento… '+Math.floor((i+1)*100/N)+'%. Qualche pausa è normale: il prologue sta scrivendo.');
+   if(i%64===63){log('Confermati '+(i+1)+' blocchi su '+N);await wait(1)}
+  }
+  scrivo=false;chiuso=true;log('Completato. Tutti i blocchi confermati.');
+  say('m3','Fatto. Il prologue ha confermato tutti i blocchi. Quando il display mostra «Completed!», spegni e riaccendi normalmente.'+(k==='prova'?' Poi guarda in Program Edit > OTHER SETTINGS: deve esserci «Mario Spread».':''),'ok');
+ }catch(e){
+  log('Interrotto: '+e.message);$('reg').open=true;
+  if(scrivo){scrivo=false;document.querySelector('[value=orig]').checked=true;
+   say('m3',e.message+' Il caricamento non è completo. Niente panico: spegni il prologue, riaccendilo con 6 + 8, ripeti la verifica e installa l’originale Korg, che ho già selezionato.','bad');
+  }else say('m3',e.message+' Non è stato scritto niente.','bad');
+  dev=null;say('m2','Ripeti la verifica del collegamento.');
+ }
+ sveglia?.release?.().catch?.(()=>{});busy=false;ui();
+};
+addEventListener('beforeunload',e=>{if(scrivo){e.preventDefault();e.returnValue=''}});
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('log').textContent],{type:'text/plain'}));a.download='prologue_registro.txt';a.click()};
+prepara().then(()=>{say('m1','File integri. Tutti i 768 blocchi controllati.','ok');ui()},e=>{log(e.message);say('m1',e.message,'bad');ui()});
+ui();
+</script></body></html>

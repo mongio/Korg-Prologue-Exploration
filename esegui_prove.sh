@@ -1,0 +1,8 @@
+#!/bin/sh
+# Costruisce tutto e lancia le prove. Serve il VSB Korg: vedi korg/LEGGIMI.md
+set -eu
+cd "$(dirname "$0")"
+python3 tools/costruisci.py
+python3 tests/prova_guardiano.py
+python3 tests/prova_avvio.py
+python3 tests/prova_installer.py
