@@ -28,9 +28,9 @@ Dettagli in [Specifica](docs/SPECIFICA.md) e [Cose da fare](docs/ROADMAP.md).
 | Cartella | Contenuto |
 |---|---|
 | [`docs/`](docs) | [Analisi del firmware](docs/ANALISI.md), specifica, installazione, cose da fare |
-| [`tools/`](tools) | Guardiano delle build, costruzione dei file, bootloader virtuale |
-| [`installer/`](installer) | Sorgente della pagina di installazione per Chrome, senza firmware |
-| [`tests/`](tests) | Prove su guardiano, avvio e installer |
+| [`tools/`](tools) | Guardiano delle build, costruzione dei file, prologue virtuale (bootloader e modalità normale) |
+| [`installer/`](installer) | Sorgente della pagina per Chrome: backup, ripristino e firmware. Senza codice Korg |
+| [`tests/`](tests) | Prove su guardiano, avvio, installer e backup |
 
 ## Costruire e provare
 

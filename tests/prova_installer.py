@@ -1,20 +1,10 @@
 """Pagina vera in Chrome vero <-> bootloader Korg vero in emulazione (ricezione USB a 64 byte)."""
 import asyncio,json,os,sys,time,pathlib
-R=pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0,str(R/'tools'))
+R=pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0,str(R/'tools')); sys.path.insert(0,str(R/'tests'))
 from playwright.async_api import async_playwright
 from bootloader_virtuale import Boot,ORIG
 T=(R/'build/prologue_PROVA_2.11.vsb').read_bytes(); K=ORIG[0x100:0x80100]
-FAKE='''
-(()=>{const mk=(id,name,type,cable)=>({id,name,type,cable,state:'connected',connection:'open',open(){return Promise.resolve(this)},onmidimessage:null,
- send(m){window.bootMidi(this.cable,[...m]).then(rs=>{for(const [c,b] of rs)for(const p of A.inputs.values())if(p.cable===c&&p.state==='connected')p.onmidimessage?.({data:Uint8Array.from(b)})})}});
- const N=window.__nomi; const A={sysexEnabled:true,onstatechange:null,inputs:new Map(),outputs:new Map()};
- N.i.forEach((n,k)=>A.inputs.set('i'+k,mk('i'+k,n,'input',k)));N.o.forEach((n,k)=>A.outputs.set('o'+k,mk('o'+k,n,'output',k)));
- A.outputs.set('x',mk('x','IAC Driver Bus 1','output',9));
- window.__A=A;window.__stacca=()=>{for(const p of [...A.inputs.values(),...A.outputs.values()])if(/prologue/i.test(p.name)){p.state='disconnected';A.onstatechange?.({port:p})}};
- window.__attacca=()=>{for(const p of [...A.inputs.values(),...A.outputs.values()]){p.state='connected';A.onstatechange?.({port:p})}};
- navigator.requestMIDIAccess=async()=>A})();'''
-MAC={'i':['prologue MIDI IN','prologue KBD/KNOB'],'o':['prologue MIDI OUT','prologue SOUND']}
-ALT={'i':['prologue Version up mode Port 1','prologue Version up mode Port 2'],'o':['prologue Version up mode Port 1','prologue Version up mode Port 2']}
+from finto_midi import FAKE,MAC,ALT
 async def nuova(br,st,nomi=MAC,**kw):
     c=await br.new_context(viewport=kw.get('vp',{'width':900,'height':1100}),color_scheme=kw.get('cs','light')); pg=await c.new_page(); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('dialog',lambda d:asyncio.ensure_future(d.accept()))
@@ -28,7 +18,7 @@ async def nuova(br,st,nomi=MAC,**kw):
             st['foto'] and i==st['foto'] and await pg.screenshot(path=str(R/'build/corso.png'))
         return [[c,list(b)] for c,b in st['dev'].midi(cable,m)]
     await pg.expose_function('bootMidi',bm); await pg.add_init_script('window.__nomi='+json.dumps(nomi)+';'+FAKE)
-    await pg.goto((R/'build/Prologue-Lab-Installer.html').as_uri()); await pg.wait_for_function("document.querySelector('#m1').textContent.startsWith('File')",timeout=60000)
+    await pg.goto((R/'build/Prologue-Lab-0.2.html').as_uri()); await pg.wait_for_function("document.querySelector('#m1').textContent.startsWith('File')",timeout=60000); await pg.click('#tf')
     st['sec']=await pg.evaluate('isSecureContext'); return pg,errs
 async def verifica(pg):
     await pg.click('#link'); await pg.wait_for_function("!busy",timeout=60000); return await pg.text_content('#m2')

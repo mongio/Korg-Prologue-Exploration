@@ -2,15 +2,17 @@
 
 > Non ancora provata su un prologue vero.
 
-La pagina `build/Prologue-Lab-Installer.html` si costruisce con `python3 tools/costruisci.py`. Contiene la build di prova e il firmware Korg originale. Va aperta come file locale in **Chrome**, su Mac o PC.
+La pagina `build/Prologue-Lab-0.2.html` si costruisce con `python3 tools/costruisci.py`. Contiene la build di prova e il firmware Korg originale. Va aperta come file locale in **Chrome**, su Mac o PC.
 
 ## Prima
 
-1. Salva i programmi con il Librarian Korg. Tieni da parte i file `.prlgunit` delle unità logue e annota in quali posizioni sono.
+1. Con il prologue acceso normalmente, apri la scheda **Backup** e crea il file. Contiene programmi e unità logue. Vedi [Backup e ripristino](BACKUP.md).
 2. Accendi tenendo premuto **[8]**. System deve essere 2.10, senza "-" accanto a pannello e voci. Altrimenti completa prima l'aggiornamento ufficiale.
 3. Su macOS Catalina o successivi non usare il KORG USB-MIDI Driver: basta quello di Apple.
 
 ## Installazione
+
+Nella scheda **Firmware**:
 
 1. Chiudi gli altri programmi MIDI e collega il cavo USB direttamente al computer.
 2. Accendi tenendo premuti **[6] + [8]**. Deve comparire "Version Up Mode".

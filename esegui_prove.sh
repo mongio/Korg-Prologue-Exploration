@@ -6,3 +6,4 @@ python3 tools/costruisci.py
 python3 tests/prova_guardiano.py
 python3 tests/prova_avvio.py
 python3 tests/prova_installer.py
+python3 tests/prova_backup.py

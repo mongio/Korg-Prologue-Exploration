@@ -1,0 +1,51 @@
+# Backup e ripristino
+
+> Non ancora provati su un prologue vero.
+
+La pagina legge programmi e unità dallo strumento acceso normalmente e può rimetterli al loro posto. Usa solo i comandi MIDI Korg di lettura e di invio, mai quelli di cancellazione.
+
+## Che cosa entra nel file
+
+| Dato | Salvato | Ripristinato |
+|---|---|---|
+| 500 programmi | sì | sì, solo quelli diversi |
+| Unità logue, codice compreso | sì | sì, una per una a scelta |
+| Live Set | sì | sì |
+| Accordature utente | sì | no |
+| Impostazioni generali | sì | no |
+
+Accordature e impostazioni non vengono riscritte: non è ancora verificato che i comandi MIDI le rendano permanenti.
+
+## Controlli
+
+- Ogni dato viene letto due volte e accettato solo se le due letture coincidono.
+- Il file `.prologuelab` contiene un'impronta SHA-256, controllata all'apertura.
+- Prima di scrivere, la pagina scarica un backup dello stato attuale.
+- Ogni unità e ogni programma scritto viene riletto e confrontato.
+- Le unità presenti sul prologue ma non nel file restano al loro posto.
+- Se il ripristino si interrompe, il confronto successivo mostra solo ciò che manca.
+
+## Protocollo
+
+Ricavato dal firmware 2.10 e provato sulle funzioni originali. Si usa la porta SOUND in uscita e KBD/KNOB in ingresso (cavo USB-MIDI 1). Prefisso `F0 42 3g 00 01 4B`, dove `g` è il canale MIDI globale.
+
+| Richiesta | Risposta | Contenuto |
+|---|---|---|
+| `1C ll hh` | `4C ll hh …` | programma 0–499, 336 byte |
+| `18 mm` | `48 mm 00 …` | limiti del modulo e numero di posizioni |
+| `19 mm ss` | `49 mm ss 00 …` | primi 32 byte dell'intestazione; niente se vuoto |
+| `1A mm ss` | `4A mm ss 00 …` | dimensione, codice di controllo, unità |
+| `16` | `46 …` | Live Set, 4 × 32 byte |
+| `0E` | `51 …` | impostazioni generali, 32 byte |
+| `14 nn` / `15 nn` | `44 nn …` / `45 nn …` | accordature utente 0–5, 384 e 36 byte senza codifica |
+
+Moduli: 1 modulazione (16 posizioni), 2 delay (8), 3 riverbero (8), 4 oscillatore (16). Salvo dove indicato, i dati sono a 7 bit: un byte con i bit alti, dal meno significativo, e fino a sette byte.
+
+Per scrivere si inviano gli stessi messaggi `4C`, `4A` e `46`. La conferma è `23`, gli errori vanno da `24` a `2F`.
+
+Particolarità trovate:
+
+- Nelle risposte `48`, `49` e `4A` c'è un byte `00` in più prima dei dati. Nell'invio di `4A` non ci va.
+- Il codice di controllo delle unità non dipende dal contenuto: la routine a `0x080102F0` non carica mai le parole da controllare. Non serve quindi a verificare una copia.
+- I programmi vengono scritti in flash a gruppi di 12, con un breve ritardo dopo l'ultimo. Una rilettura immediata può restituire il contenuto vecchio.
+- La calibrazione è salvata nella stessa area in cui il firmware annota ogni salvataggio, e ogni tanto quell'area viene riscritta per intero. Non bisogna mai spegnere durante una scrittura.
