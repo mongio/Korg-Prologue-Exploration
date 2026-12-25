@@ -1,6 +1,6 @@
 # Backup e ripristino
 
-> Non ancora provati su un prologue vero.
+> Backup provato su un prologue-8. Il ripristino è provato solo in emulazione.
 
 La pagina legge programmi e unità dallo strumento acceso normalmente e può rimetterli al loro posto. Usa solo i comandi MIDI Korg di lettura e di invio, mai quelli di cancellazione. Il librarian ne usa uno solo, per svuotare una singola posizione.
 

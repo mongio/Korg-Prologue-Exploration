@@ -1,15 +1,17 @@
 # Cose da fare
 
 ## Ora
-- [ ] Provare backup e ripristino su un prologue-8 vero, cominciando da una sola unità.
-- [ ] Provare librarian e Prologue Lab 1 su un prologue-8 vero.
-- [ ] Verificare se il prologue spezza i SysEx lunghi in uscita USB, come segnalato per il minilogue xd.
+- [x] Provare il backup su un prologue-8 vero.
+- [ ] Provare il ripristino su un prologue-8 vero, cominciando da una sola unità.
+- [x] Installare Prologue Lab 1.1 su un prologue-8 vero.
+- [ ] Provare a fondo motion, arpeggi nuovi, due timbri e librarian.
+- [x] Verificare se il prologue spezza i SysEx lunghi in uscita USB, come segnalato per il minilogue xd. Sì: letti a blocchi con Prologue Lab 1.1, o con il programma in `mac/`.
 - [ ] Completare la mappa delle zone protette.
 
 ## Firmware
-- [x] HOLD +/− e HOLD +, con finestra grande. Provati solo in emulazione.
+- [x] HOLD +/− e HOLD +, con finestra grande.
 - [x] Nuovi tipi di arpeggio. Provati solo in emulazione.
-- [x] Sequencer in tempo reale con motion recording. Provato solo in emulazione.
+- [x] Sequencer in tempo reale con motion recording.
 - [ ] Salvataggio delle sequenze, che oggi si perdono allo spegnimento.
 - [ ] Registrazione a passi, pause e legature, trasposizione, uscita MIDI della sequenza.
 - [ ] Scorciatoie per i due timbri.

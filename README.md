@@ -2,8 +2,7 @@
 
 Studio del firmware di sistema del **Korg prologue** (8 e 16 voci, versione 2.10) per aggiungere funzioni nuove senza togliere niente di quelle originali.
 
-> **Stato: sperimentale, niente è ancora stato provato su un prologue vero.**
-> Finora tutto è stato verificato solo in emulazione. Una scrittura del firmware andata male può rendere inutilizzabile lo strumento. Usalo solo se accetti questo rischio.
+> **Stato: sperimentale.** Prologue Lab 1.1 è installato e funziona su un solo prologue-8, con sistema 2.10 e un Mac. Le prove sullo strumento sono ancora brevi, il resto è verificato in emulazione. Una scrittura del firmware andata male può rendere inutilizzabile lo strumento. Usalo solo se accetti questo rischio.
 
 Il repository **non contiene firmware Korg**. Gli strumenti lavorano sul file ufficiale che ognuno scarica da Korg.
 
@@ -52,6 +51,6 @@ Si costruiscono Prologue Lab 1 e una build di prova che cambia **una sola scritt
 
 ## In English
 
-Research on the Korg prologue 2.10 system firmware, aimed at adding features without removing any stock ones. **Nothing here has been tested on real hardware yet**, only against Korg's own bootloader running in emulation. No Korg firmware is included: the tools patch the official file you download yourself. Documentation is in Italian.
+Research on the Korg prologue 2.10 system firmware, aimed at adding features without removing any stock ones. **Tested on a single prologue-8 so far**, with short sessions. Everything else is checked against Korg's own bootloader running in emulation. No Korg firmware is included: the tools patch the official file you download yourself. Documentation is in Italian.
 
 Progetto personale e indipendente, non legato a Korg. Korg, prologue, minilogue xd e NTS-1 sono marchi dei rispettivi proprietari.

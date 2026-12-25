@@ -1,6 +1,6 @@
 # Installazione e recupero
 
-> Non ancora provata su un prologue vero.
+> Riuscita su un prologue-8, da Mac con Chrome.
 
 La pagina `build/Prologue-Lab-0.5.html` si costruisce con `python3 tools/costruisci.py`. Contiene Prologue Lab 1, la build di prova e il firmware Korg originale. Va aperta come file locale in **Chrome**, su Mac o PC.
 
