@@ -9,3 +9,4 @@ python3 tests/prova_lab.py
 python3 tests/prova_installer.py
 python3 tests/prova_backup.py
 python3 tests/prova_librarian.py
+python3 tests/prova_blocchi.py

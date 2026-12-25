@@ -27,7 +27,7 @@ def modifiche(korg):
     m = [(INIZIO, b'\xff' * len(codice), codice, 'codice aggiunto')]
     # (indirizzo, destinazione Korg attuale, destinazione nuova, BL?)
     for a, prima, nome, bl in ((0x0801ABF6, 0x08027578, 'i_tick', 1), (0x08017814, 0x0801CCE8, 'i_suono', 1), (0x08050FD4, 0x08040A2C, 'i_grafica', 1),
-                               (0x08050FAE, 0x0800FFE4, 'i_avvio', 1), (0x08022DD2, 0x08040E34, 'i_tasti', 0), (0x08022E1A, 0x08040FBC, 'i_rotella', 0),
+                               (0x08050FAE, 0x0800FFE4, 'i_avvio', 1), (0x08022DD2, 0x08040E34, 'i_tasti', 0), (0x08022E1A, 0x08040FBC, 'i_rotella', 0), (0x080156F6, 0x08014C0C, 'sysex', 0),
                                (0x08017B0C, 0x08040E18, 'i_programma', 1), (0x08017926, 0x080197EC, 'tasto_on', 1), (0x0801795A, 0x080197FA, 'tasto_off', 1),
                                (0x0801796A, 0x080197FA, 'tasto_off', 1), (0x08017972, 0x080197FA, 'tasto_off', 1)):
         m.append((a, salto(a, prima, bl), salto(a, S[nome], bl), 'raccordo ' + nome))

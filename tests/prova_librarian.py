@@ -88,6 +88,17 @@ async def main():
         await pg.click('#gp'); await pg.click(q(40)); await pg.fill('#lq', '60'); await pg.click('#ls'); st['trucchi'] = {st['n'] + 9: 'stacca'}; r = await premi(pg, 'lw', 'ml'); ok('cavo staccato: ' + r[:90], 'scollegato' in r)
         # unita spezzate dal sistema MIDI: si lavora lo stesso, solo il codice manca
         await pg.evaluate('__attacca()'); st['spezza'] = True; r = await premi(pg, 'lr', 'ml'); ok('codice spezzato: ' + r[:120], 'arriva spezzato' in r and 'Letti 500' in r); await pg.click('#gu'); ok('nomi presenti, codice no', 'solo nome' in await pg.text_content(riga(4, 1)) and 'Nuova Onda' in await pg.text_content(riga(4, 1)))
+        # spostare senza codice: scambio fatto dal prologue
+        prima = unita_flash(A); pp = programmi(A); await pg.uncheck('#suc')
+        for x, y in (((4, 1), 9), ((4, 9), 4), ((3, 6), 3)): await pg.click(riga(*x)); await pg.fill('#lq', str(y + 1)); await pg.click('#ls')
+        r = await premi(pg, 'lw', 'ml'); att = dict(prima)
+        for m, a_, b_ in ((4, 1, 9), (4, 9, 4), (3, 6, 3)):
+            xx, yy = att.pop((m, a_), None), att.pop((m, b_), None)
+            if xx: att[m, b_] = xx
+            if yy: att[m, a_] = yy
+        ok('spostate senza leggere il codice: ' + r, r.startswith('Fatto') and unita_flash(A) == att and programmi(A) == pp and not A.errori)
+        for x, y in (((3, 3), 6), ((4, 4), 9), ((4, 9), 1)): await pg.click(riga(*x)); await pg.fill('#lq', str(y + 1)); await pg.click('#ls')
+        r = await premi(pg, 'lw', 'ml'); ok('e rimesse com’erano', unita_flash(A) == prima)
         await pg.click(riga(4, 1)); ok('esporta e copia spenti', await pg.is_disabled('#le') and await pg.is_disabled('#lk')); await pg.click(riga(4, 2)); await file('lc', fu); r = await premi(pg, 'lw', 'ml'); ok('installazione possibile lo stesso: ' + r[:150], r.startswith('Fatto') and 'solo l’intestazione' in r and unita_flash(A)[4, 2] == atteso)
         await pg.screenshot(path=str(OUT / 'l_spezzate.png'), full_page=True); await pg.click('#tb'); r = await premi(pg, 'bk', 'mb'); ok('backup dichiarato incompleto: ' + r[:60], r.startswith('Backup senza tutte le unità'))
         st['spezza'] = False; ok('nessun errore nella pagina', not er)

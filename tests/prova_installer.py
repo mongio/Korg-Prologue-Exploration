@@ -3,7 +3,7 @@ import asyncio,json,os,sys,time,pathlib
 R=pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0,str(R/'tools')); sys.path.insert(0,str(R/'tests'))
 from playwright.async_api import async_playwright
 from bootloader_virtuale import Boot,ORIG
-T=(R/'build/prologue_LAB1_2.11.vsb').read_bytes(); K=ORIG[0x100:0x80100]
+T=(R/'build/prologue_LAB1.1_2.11.vsb').read_bytes(); K=ORIG[0x100:0x80100]
 from finto_midi import FAKE,MAC,ALT
 async def nuova(br,st,nomi=MAC,**kw):
     c=await br.new_context(viewport=kw.get('vp',{'width':900,'height':1100}),color_scheme=kw.get('cs','light')); pg=await c.new_page(); errs=[]
@@ -18,7 +18,7 @@ async def nuova(br,st,nomi=MAC,**kw):
             st['foto'] and i==st['foto'] and await pg.screenshot(path=str(R/'build/corso.png'))
         return [[c,list(b)] for c,b in st['dev'].midi(cable,m)]
     await pg.expose_function('bootMidi',bm); await pg.add_init_script('window.__nomi='+json.dumps(nomi)+';'+FAKE)
-    await pg.goto((R/'build/Prologue-Lab-0.3.html').as_uri()); await pg.wait_for_function("document.querySelector('#m1').textContent.startsWith('File')",timeout=60000); await pg.click('#tf')
+    await pg.goto((R/'build/Prologue-Lab-0.4.html').as_uri()); await pg.wait_for_function("document.querySelector('#m1').textContent.startsWith('File')",timeout=60000); await pg.click('#tf')
     st['sec']=await pg.evaluate('isSecureContext'); return pg,errs
 async def verifica(pg):
     await pg.click('#link'); await pg.wait_for_function("!busy",timeout=60000); return await pg.text_content('#m2')

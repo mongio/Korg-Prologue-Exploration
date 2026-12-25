@@ -34,6 +34,13 @@ typedef unsigned int u32; typedef int s32;
 #define ARP_OUT      0x2001541c               /* anello di 32 note verso l'uscita */
 #define ARP_OUT_I    B(0x2001543c)
 
+/* SysEx in ingresso e USB in uscita */
+#define SYSEX_POS(p) H(0x20005680 + 0x1c * (p) + 0x10)              /* posizione nel messaggio: 1 = primo byte dopo F0 */
+#define k_sysex      ((u32 (*)(u32, u32))K(0x08014c0c))             /* porta, byte */
+#define k_canale     ((u32 (*)(void))K(0x08043cb8))
+#define k_usb        ((u32 (*)(u32, u32))K(0x08016b58))             /* cavo, byte */
+#define k_usb_libero ((u32 (*)(void))K(0x08016f3c))                 /* byte SysEx che entrano nella coda */
+
 /* parametri */
 struct par { u32 f, nome, nome2; u16 off, sub, min, max, pre, sempre; u8 timbro, _a, _b, _c; };
 #define PAR          ((const volatile struct par *)0x20000388)

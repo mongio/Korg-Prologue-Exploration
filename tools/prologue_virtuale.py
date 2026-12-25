@@ -27,7 +27,7 @@ def unita(modulo, nome, n, seme=1):
 
 class Prologue:
     def __init__(s, ext=None, base_programmi=0, immagine=None):
-        s.tx = []; s.scritte = []; s.cancellate = []; s.errori = []; s.popup = []; s.out = {}; s.lento = 0
+        s.tx = []; s.scritte = []; s.cancellate = []; s.errori = []; s.popup = []; s.out = {}; s.lento = 0; s.libero = 120
         s.ext = ext if ext is not None else bytearray(b'\xff' * 0x400000)
         P = (immagine or leggi_korg())[0x100:0x80100]
         u = s.u = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS); u.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M4)
@@ -59,7 +59,7 @@ class Prologue:
         zero = lambda *_: ret(0)
         def vuoto(v): return lambda *_: ret(v)
         H = {0x080170e0: legge, 0x080171a8: scrive, 0x08017264: cancella, 0x080172d0: zero, 0x08016b58: manda, 0x08047da0: scritta,
-             0x08016f3c: vuoto(120), 0x080167e4: vuoto(120), 0x0801680c: vuoto(1), 0x08016864: vuoto(1)}
+             0x08016f3c: lambda *_: ret(s.libero), 0x080167e4: vuoto(120), 0x0801680c: vuoto(1), 0x08016864: vuoto(1)}
         for a in (0x0804c088, 0x0804cf98, 0x0804cdf4, 0x0804cda4, 0x08008f30, 0x08008f74, 0x08008ebc, 0x08008a3a, 0x08045efc, 0x08049f68, 0x08049f8c, 0x08017b5c, 0x0804791c, 0x0804160c,
                   0x0804d0a6, 0x080547ac, 0x0804c34a, 0x0804fc24, 0x0804fc64, 0x080416d0, 0x0804ddcc, 0x08042844, 0x08022bdc): H[a] = zero
         s.finti = H

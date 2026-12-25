@@ -2,7 +2,7 @@
 
 > Non ancora provata su un prologue vero.
 
-La pagina `build/Prologue-Lab-0.3.html` si costruisce con `python3 tools/costruisci.py`. Contiene Prologue Lab 1, la build di prova e il firmware Korg originale. Va aperta come file locale in **Chrome**, su Mac o PC.
+La pagina `build/Prologue-Lab-0.4.html` si costruisce con `python3 tools/costruisci.py`. Contiene Prologue Lab 1, la build di prova e il firmware Korg originale. Va aperta come file locale in **Chrome**, su Mac o PC.
 
 ## Prima
 

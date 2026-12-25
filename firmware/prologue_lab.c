@@ -36,6 +36,8 @@ struct stato {
   /* arpeggio */
   u32 arp_pos; s32 arp_k;
   char testo[24];
+  /* SysEx ricevuto */
+  u8 sx[12], sx_n;
 };
 #define S ((struct stato *)0xC07F0000)
 static inline int pronto(void) { return STATO == 3 && S->magia == MAGIA; }
@@ -470,4 +472,48 @@ USA void avvio(void) {
   for (u32 i = 0; i < sizeof(struct stato); i++) ((volatile u8 *)d)[i] = 0;
   S->lun = STEP; S->gate = 100; S->motion = S->morbido = 1; S->attivi = 0xffff; S->caso = 0x2545F491; S->letti = CODA_IN;
   S->magia = MAGIA;
+}
+
+/* ---- lettura delle unita a blocchi da 128 byte. I messaggi lunghi arrivano spezzati al computer, questi no.
+   F0 42 3g 00 01 4B 7A modulo posizione blocco(7+7 bit) F7 -> stesso inizio con 7B, dati a 7 bit, somma(7+7 bit), F7.
+   Dati: dimensione, codice di controllo e unita, come nel comando Korg 1A. Modulo 0: versione. Sola lettura. ---- */
+#define BLOCCO 128
+static void manda_blocco(const u8 *q) {
+  static const u32 base[4] = { 0xc0692580, 0xc06b2580, 0xc06d2560, 0xc06f2540 };
+  static const u16 passo[4] = { 0x2000, 0x3ffc, 0x3ffc, 0x8ffc };
+  static const u8 posti[4] = { 16, 8, 8, 16 };
+  static const u8 testa[6] = { 0xf0, 0x42, 0x30, 0x00, 0x01, 0x4b };
+  u32 m = q[0], n = 0, a = 0, somma = 0;
+  if (m) {
+    if (m > 4 || q[1] >= posti[m - 1]) return;
+    a = base[m - 1] + q[1] * passo[m - 1];
+    u32 lun = W(a), da = (q[2] | q[3] << 7) * BLOCCO;
+    if (lun - 1 >= passo[m - 1] - 12u || da >= lun + 8) return;
+    n = lun + 8 - da; if (n > BLOCCO) n = BLOCCO;
+    a += da;
+  }
+  if (k_usb_libero() < 180) return;                    /* coda piena: nessuna risposta, la pagina ripete */
+  for (u32 i = 0; i < 6; i++) k_usb(1, i == 2 ? 0x30 | k_canale() : testa[i]);
+  k_usb(1, 0x7b);
+  for (u32 i = 0; i < 4; i++) { somma += q[i]; k_usb(1, q[i]); }
+  if (!m) { somma += 2; k_usb(1, 2); }
+  for (u32 i = 0; i < n; i += 7) {
+    u32 k = n - i < 7 ? n - i : 7, alti = 0;
+    for (u32 j = 0; j < k; j++) alti |= (u32)(B(a + i + j) >> 7) << j;
+    somma += alti; k_usb(1, alti);
+    for (u32 j = 0; j < k; j++) { u32 x = B(a + i + j) & 127; somma += x; k_usb(1, x); }
+  }
+  k_usb(1, somma & 127); k_usb(1, somma >> 7 & 127); k_usb(1, 0xf7);
+}
+USA u32 sysex(u32 porta, u32 byte) {
+  u32 mio = 0, r;
+  if (porta == 1 && pronto()) {
+    if (SYSEX_POS(1) == 1) S->sx_n = 0;
+    if (S->sx_n < 12) S->sx[S->sx_n++] = byte;
+    mio = byte == 0xf7 && S->sx_n == 11 && S->sx[0] == 0x42 && S->sx[1] == (0x30 | k_canale()) && !S->sx[2] && S->sx[3] == 1 && S->sx[4] == 0x4b && S->sx[5] == 0x7a;
+    if (byte == 0xf7) S->sx_n = 12;
+  }
+  r = k_sysex(porta, byte);                            /* Korg riceve sempre tutto e ignora i comandi che non conosce */
+  if (mio) manda_blocco(S->sx + 6);
+  return r;
 }

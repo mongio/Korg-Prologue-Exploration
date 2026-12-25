@@ -52,7 +52,7 @@ Particolarità trovate:
 
 ## Librarian
 
-Lavora su una copia letta dallo strumento. «Scrivi» controlla che il prologue non sia cambiato, scarica un backup, scrive solo le differenze e le rilegge. `1B modulo posizione` svuota una posizione unità. I comandi `1D` e `1E` non vengono mai usati.
+Lavora su una copia letta dallo strumento. «Scrivi» controlla che il prologue non sia cambiato, scarica un backup, scrive solo le differenze e le rilegge. `1B modulo posizione` svuota una posizione unità. `1E modulo a b` scambia due posizioni dentro lo strumento, anche se una è vuota: serve quando il codice non arriva al browser.
 
 Campi del programma che richiamano un'unità:
 
@@ -65,4 +65,19 @@ Campi del programma che richiamano un'unità:
 
 Live Set: 4 banchi da 32 byte, 8 numeri a 16 bit dal byte 4. Il valore 500 indica un posto vuoto.
 
-Un'unità inviata è formata da 1024 byte di intestazione, codice e 132 zeri. Formato confrontato con [logue-patcher](https://github.com/privatepublic-de/logue-patcher), che segnala anche un possibile problema: sul minilogue xd l'uscita USB inserisce byte `F7` nei SysEx lunghi. Se succede, la pagina conserva solo i nomi delle unità e lo dichiara.
+Un'unità inviata è formata da 1024 byte di intestazione, codice e 132 zeri. Formato confrontato con [logue-patcher](https://github.com/privatepublic-de/logue-patcher), che segnala anche un possibile problema: sul minilogue xd l'uscita USB inserisce byte `F7` nei SysEx lunghi. Lo stesso succede sul prologue-8 di prova, collegato a un Mac.
+
+## Lettura a blocchi
+
+Prologue Lab 1.1 aggiunge un comando di sola lettura. Korg ignora questo codice.
+
+- Richiesta: `F0 42 3g 00 01 4B 7A mm ss ll hh F7`, con `ll hh` numero del blocco da 128 byte.
+- Risposta: `F0 42 3g 00 01 4B 7B mm ss ll hh`, dati a 7 bit, somma su due byte da 7 bit, `F7`.
+- I dati sono quelli del comando `1A`: dimensione, codice di controllo e unità.
+- Con `mm` a 0 la risposta contiene la versione del comando, oggi 2.
+
+Con il firmware Korg la pagina salva solo i nomi delle unità spezzate e lo dichiara.
+
+## Backup parziali
+
+Il campo `parti` elenca che cosa contiene il file: `p` programmi con Live Set, accordature e impostazioni, `4` oscillatori, `1` modulazioni, `2` delay, `3` riverberi. Se manca, il backup è completo. Confronto e ripristino toccano solo quelle parti.
