@@ -2,11 +2,11 @@
 
 > Riuscita su un prologue-8, da Mac con Chrome.
 
-La pagina `build/Prologue-Lab-0.5.html` si costruisce con `python3 tools/costruisci.py`. Contiene Prologue Lab 1, la build di prova e il firmware Korg originale. Va aperta come file locale in **Chrome**, su Mac o PC.
+La pagina `build/Prologue-Lab-0.5.html` si costruisce con `python3 tools/costruisci.py`. Contiene Prologue Lab 1.1, la build di prova e il firmware Korg originale. Va aperta come file locale in **Chrome**, su Mac o PC.
 
 ## Prima
 
-1. Con il prologue acceso normalmente, apri la scheda **Backup** e crea il file. Contiene programmi e unità logue. Vedi [Backup e ripristino](BACKUP.md).
+1. Con il prologue acceso normalmente, fai il backup di programmi e unità logue. Con il firmware Korg e un Mac segui [Backup completo dal Mac](BACKUP_DAL_MAC.md). Il formato è descritto in [Backup e ripristino](BACKUP.md).
 2. Accendi tenendo premuto **[8]**. System deve essere 2.10, senza "-" accanto a pannello e voci. Altrimenti completa prima l'aggiornamento ufficiale.
 3. Su macOS Catalina o successivi non usare il KORG USB-MIDI Driver: basta quello di Apple.
 
@@ -28,4 +28,4 @@ Non usare [5] o [6] insieme a [EXIT] + [SHIFT]: avviano l'aggiornamento di voci 
 
 ## Cosa è stato provato
 
-In emulazione, contro il bootloader Korg: installazione, ritorno all'originale, blocco danneggiato, cavo staccato e recupero. Restano fuori USB elettrico, alimentazione, memoria reale e pannello.
+Su un prologue-8 vero: installazione di Prologue Lab 1.1 da Korg 2.10. In emulazione, contro il bootloader Korg: installazione, ritorno all'originale, blocco danneggiato, cavo staccato e recupero. Restano fuori USB elettrico, alimentazione, memoria reale e pannello.

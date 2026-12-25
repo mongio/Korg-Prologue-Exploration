@@ -12,7 +12,8 @@
 - [x] HOLD +/− e HOLD +, con finestra grande.
 - [x] Nuovi tipi di arpeggio. Provati solo in emulazione.
 - [x] Sequencer in tempo reale con motion recording.
-- [ ] Salvataggio delle sequenze, che oggi si perdono allo spegnimento.
+- [ ] Una sequenza per ogni programma, salvata con WRITE e compresa nel backup.
+- [ ] Correggere i [difetti noti](PROLOGUE_LAB_1.md#difetti-noti): display durante il motion, HOLD e LATCH.
 - [ ] Registrazione a passi, pause e legature, trasposizione, uscita MIDI della sequenza.
 - [ ] Scorciatoie per i due timbri.
 - [ ] Modi d'ottava, swing, Length, Step Offset, ratchet.
@@ -22,6 +23,7 @@
 ## Prologue Lab, la pagina web
 Una pagina web come quella di [MTXT-1](https://github.com/mongio/nts1-mkii-firmware-lab):
 - [x] Installer USB.
-- [x] Backup e ripristino di programmi, unità logue e Live Set. Provato solo in emulazione.
+- [x] Backup di programmi, unità logue e Live Set, anche a scelta. Provato su un prologue-8.
+- [x] Ripristino, completo o parziale. Provato solo in emulazione.
 - [ ] Ripristino di accordature utente e impostazioni generali, che oggi sono solo salvate nel file.
 - [x] Librarian: singoli programmi, unità logue e Live Set, file `.prlgunit`, `.prlgprog` e `.prlglib`. Provato solo in emulazione.

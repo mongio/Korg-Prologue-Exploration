@@ -2,6 +2,8 @@
 
 > Backup provato su un prologue-8. Il ripristino è provato solo in emulazione.
 
+Procedura da seguire prima di cambiare firmware: [Backup completo dal Mac](BACKUP_DAL_MAC.md).
+
 La pagina legge programmi e unità dallo strumento acceso normalmente e può rimetterli al loro posto. Usa solo i comandi MIDI Korg di lettura e di invio, mai quelli di cancellazione. Il librarian ne usa uno solo, per svuotare una singola posizione.
 
 ## Che cosa entra nel file
@@ -76,7 +78,7 @@ Prologue Lab 1.1 aggiunge un comando di sola lettura. Korg ignora questo codice.
 - I dati sono quelli del comando `1A`: dimensione, codice di controllo e unità.
 - Con `mm` a 0 la risposta contiene la versione del comando, oggi 2.
 
-Con il firmware Korg la pagina salva solo i nomi delle unità spezzate e lo dichiara.
+Con il firmware Korg la pagina salva solo i nomi delle unità spezzate e lo dichiara. Per completarle si usa il [programma per Mac](BACKUP_DAL_MAC.md).
 
 ## Backup parziali
 

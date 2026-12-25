@@ -1,4 +1,4 @@
-# Prologue Lab 1
+# Prologue Lab 1.1
 
 > Prime prove riuscite su un prologue-8: strumento normale, lettura delle unità, sequencer e HOLD. Il resto è provato in emulazione.
 
@@ -15,6 +15,19 @@ SHIFT + ON/LATCH: HOLD +/- (ribattere toglie), HOLD + (ribattere non toglie), sp
 ## Arpeggi
 
 Dopo i sei Korg: Fall Rise, Converge, Diverge, Conv-Div, Div-Conv, Stochastic, Up 2, Repeat, Up/Down, Chord. Un programma salvato con uno di questi tipi, sul firmware Korg originale, torna al tipo predefinito.
+
+## Lettura delle unità
+
+La versione 1.1 aggiunge un comando di sola lettura che spedisce le unità a blocchi. Vedi [Backup e ripristino](BACKUP.md).
+
+## Difetti noti
+
+Segnalati durante le prove sullo strumento, da correggere:
+
+- La sequenza è una sola: resta al cambio di programma e si perde allo spegnimento. Dovrà essercene una per programma.
+- Durante il motion il display mostra i valori che cambiano.
+- HOLD spento disattiva anche il LATCH.
+- Uscendo con SHIFT + EDIT MODE la sequenza continua: comportamento da decidere.
 
 ## Prove
 

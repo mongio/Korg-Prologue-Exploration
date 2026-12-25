@@ -16,6 +16,8 @@ Il repository **non contiene firmware Korg**. Gli strumenti lavorano sul file uf
 
 La prima versione con queste funzioni è [Prologue Lab 1](docs/PROLOGUE_LAB_1.md). La bitimbricità è ancora da fare.
 
+**Prima di installare** fai un [backup completo dal Mac](docs/BACKUP_DAL_MAC.md): con il firmware Korg il browser da solo non riceve le unità logue.
+
 Dettagli in [Specifica](docs/SPECIFICA.md) e [Cose da fare](docs/ROADMAP.md).
 
 ## Regole
@@ -32,6 +34,7 @@ Dettagli in [Specifica](docs/SPECIFICA.md) e [Cose da fare](docs/ROADMAP.md).
 | [`firmware/`](firmware) | Codice aggiunto al firmware: sequencer, motion, HOLD e arpeggi |
 | [`tools/`](tools) | Guardiano delle build, costruzione dei file, prologue virtuale (bootloader e modalità normale) |
 | [`installer/`](installer) | Sorgente della pagina per Chrome: librarian, backup, ripristino e firmware. Senza codice Korg |
+| [`mac/`](mac) | Programma per Mac che legge le unità logue con il firmware Korg |
 | [`tests/`](tests) | Prove su guardiano, avvio, funzioni nuove, installer, backup e librarian |
 
 ## Costruire e provare
@@ -47,10 +50,10 @@ playwright install chromium
 
 I file finiscono in `build/`. Contengono codice Korg: sono per uso personale e Git li ignora. Per usare un Chrome già installato, indica il percorso nella variabile `CHROME`.
 
-Si costruiscono Prologue Lab 1 e una build di prova che cambia **una sola scritta** nel menu.
+Si costruiscono Prologue Lab 1.1 e una build di prova che cambia **una sola scritta** nel menu.
 
 ## In English
 
-Research on the Korg prologue 2.10 system firmware, aimed at adding features without removing any stock ones. **Tested on a single prologue-8 so far**, with short sessions. Everything else is checked against Korg's own bootloader running in emulation. No Korg firmware is included: the tools patch the official file you download yourself. Documentation is in Italian.
+Research on the Korg prologue 2.10 system firmware, aimed at adding features without removing any stock ones. **Tested on a single prologue-8 so far**, with short sessions. Everything else is checked against Korg's own bootloader running in emulation. No Korg firmware is included: the tools patch the official file you download yourself. With the stock firmware, Chrome on macOS receives long unit dumps truncated: `mac/Leggi-unita-prologue.command` reads them through CoreMIDI, so you can make a full backup before updating. Documentation is in Italian.
 
 Progetto personale e indipendente, non legato a Korg. Korg, prologue, minilogue xd e NTS-1 sono marchi dei rispettivi proprietari.
