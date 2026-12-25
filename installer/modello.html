@@ -72,6 +72,9 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 <label class="chk"><input type="checkbox" value="2" checked><span>Delay</span></label>
 <label class="chk"><input type="checkbox" value="3" checked><span>Riverberi</span></label>
 <div class="bar" style="margin:8px 0 0"><button id="bpt" type="button">Tutto</button><button id="bpn" type="button">Niente</button></div></fieldset>
+<details id="bm" style="margin-bottom:14px"><summary>Se le unità arrivano spezzate</summary>
+<p style="margin-top:8px">Leggile con il programma per Mac, poi scegli qui il file <code>Prologue_unita_….syx</code> e crea il backup. La pagina usa il codice del file solo per le unità che sul prologue hanno la stessa intestazione.</p>
+<input type="file" id="bmf" accept=".syx" aria-label="File delle unità lette dal Mac"><div class="msg" id="mbm" role="status"></div></details>
 <button class="main" id="bk">Crea il backup completo</button>
 <progress id="bbar" max="1" value="0" hidden aria-label="Avanzamento backup"></progress>
 <div class="msg" id="mb" role="status" aria-live="polite"></div>
@@ -345,8 +348,15 @@ async function blocco(m,s,n,volte=4){
  return null;
 }
 const leggiP=n=>leggi([0x1C,n&127,n>>7],0x4C);
+const daMac=new Map;
+function registraMac(b){
+ let n=0;for(let i=0;i<b.length;){const f=b.indexOf(0xF7,i);if(b[i]!==0xF0||f<0)break;const x=b.subarray(i,f);
+  if([0x42,-1,0,1,0x4B,0x4A].every((v,k)=>v<0||x[k+1]===v)&&MOD[x[7]]&&x[8]<MOD[x[7]][1]){const d=un7(x.subarray(x[9]===0&&(x.length-10)%8!==1&&u32(un7(x.subarray(10,18)),0)===un7(x.subarray(10)).length-8?10:9)),u=d.slice(8);need(u32(d,0)===u.length&&unitOk(x[7],u),'unità non valida nella posizione '+(x[8]+1));daMac.set(x[7]+'/'+x[8],u);n++}i=f+1}
+ return n;
+}
 async function leggiU(m,s){
  const t=await leggi([0x19,m,s],0x49);if(!t)return null;const che=MOD[m][0]+' '+(s+1);
+ const fm=daMac.get(m+'/'+s);if(!nd.blocchi&&fm&&same(fm.subarray(0,t.length),t))return fm;
  if(nd.blocchi){
   let d=null,tot=1;for(let p=0,n=0;p<tot;n++){const x=await blocco(m,s,n);need(x,'Unità '+che+': il prologue non risponde.');if(!n){tot=u32(x,0)+8;need(tot>1032&&tot<=0x8ffc,'Unità '+che+': dimensione inattesa.');d=new Uint8Array(tot)}need(x.length===Math.min(128,tot-p),'Unità '+che+' ricevuta incompleta.');d.set(x,p);p+=x.length}
   const u=d.slice(8);need(same(u.subarray(0,t.length),t)&&unitOk(m,u),'Unità '+che+': contenuto inatteso.');return u;
@@ -407,6 +417,8 @@ async function lavora(bar,m,f){
  catch(e){log('Interrotto: '+e.message);$('reg').open=true;throw e}
  finally{sv?.release?.().catch?.(()=>{});$(bar).hidden=true;busy=false;ui()}
 }
+const mostraMac=()=>{$('bm').open=true;say('mbm','Codice disponibile per '+daMac.size+' unità.','ok')};
+$('bmf').onchange=async()=>{const f=$('bmf').files[0];if(!f)return;try{daMac.clear();const n=registraMac(new Uint8Array(await f.arrayBuffer()));need(n,'Nel file non ci sono unità.');mostraMac()}catch(e){daMac.clear();say('mbm',e.message,'bad')}};
 const sceltaB=()=>[...document.querySelectorAll('#bp input:checked')].map(c=>c.value);
 const nomeB=o=>o.parti?'Prologue_'+o.parti.map(x=>NPARTI[x]).join('_'):'Prologue_backup';
 const contenuto=o=>[o.programmi.length&&o.programmi.length+' programmi',(o.parti?.join()!=='p')&&(o.unita.length===1?'1 unità logue':o.unita.length+' unità logue')].filter(Boolean).join(' e ');
@@ -420,7 +432,7 @@ $('bk').onclick=async()=>{
   say('mb',(o.senzaCodice?'Backup senza tutte le unità: ':o.parti?'Backup di '+elencoP(o.parti.map(x=>NPARTI[x]))+': ':'Backup completo: ')+contenuto(o)+', letti due volte e identici. Il file «'+f+'» è nella cartella dei download.'+spezzate(o),o.senzaCodice?'bad':'ok');
  })}catch(e){say('mb',e.message+' Il backup non è stato creato. Sul prologue non è cambiato niente.','bad')}
 };
-const spezzate=o=>!o.senzaCodice?'':' Attenzione: il codice di '+o.senzaCodice.length+' unità arriva spezzato al browser e qui non c’è, solo i nomi: '+o.senzaCodice.map(u=>u.nome).join(', ')+'. Succede sul Mac: prova la stessa pagina in Chrome su un PC Windows. Con il firmware Prologue Lab 1.1 si leggono intere anche dal Mac.';
+const spezzate=o=>!o.senzaCodice?'':' Attenzione: il codice di '+o.senzaCodice.length+' unità arriva spezzato al browser e qui non c’è, solo i nomi: '+o.senzaCodice.map(u=>u.nome).join(', ')+'. Leggile con il programma per Mac e scegli il file in Backup, sotto «Se le unità arrivano spezzate». Con il firmware Prologue Lab 1.1 non serve.';
 $('bs').onclick=()=>scarica(salva,nomeB(salva));
 $('rf').onchange=async()=>{
  copia=attuale=diff=null;$('r3').hidden=$('r4').hidden=true;say('mr2','');const f=$('rf').files[0];say('mr1',f?'Controllo il file…':'');ui();
@@ -458,18 +470,18 @@ async function applica(piano,pr,esito){
  const {s:ss=[],v=[],u:us,p:ps,l}=piano,tot=ss.length*20+v.length*4+us.length*20+ps.length*2+1;let n=0;scrivo=true;
  for(const {modulo:m,a,b} of ss){
   const che=MOD[m][0]+' '+(a+1)+' e '+(b+1),t=x=>leggi([0x19,m,x],0x49),ug=(x,y)=>!x&&!y||x&&y&&same(x,y);pr(n/tot,'Scambio '+che);const x=await t(a),y=await t(b);
-  await scrivi([0x1E,m,a,b],60000,che);need(ug(await t(b),x)&&ug(await t(a),y),che+': lo scambio non risulta.');n+=20;esito.s++;log('Scambiate e verificate: '+che);
+  await scrivi([0x1E,m,a,b],60000,che);need(ug(await t(b),x)&&ug(await t(a),y),che+': lo scambio non risulta.');n+=20;esito.s++;{const ka=m+'/'+a,kb=m+'/'+b,p=daMac.get(ka),q=daMac.get(kb);q?daMac.set(ka,q):daMac.delete(ka);p?daMac.set(kb,p):daMac.delete(kb)}log('Scambiate e verificate: '+che);
  }
  for(const u of v){
   const che=MOD[u.modulo][0]+' '+(u.posizione+1);pr(n/tot,'Svuoto '+che);await scrivi([0x1B,u.modulo,u.posizione],30000,che);
-  need(!await leggi([0x19,u.modulo,u.posizione],0x49),che+': la posizione non risulta vuota.');n+=4;esito.v++;log('Svuotata e verificata: '+che);
+  need(!await leggi([0x19,u.modulo,u.posizione],0x49),che+': la posizione non risulta vuota.');n+=4;esito.v++;daMac.delete(u.modulo+'/'+u.posizione);log('Svuotata e verificata: '+che);
  }
  for(const u of us){
   const che=MOD[u.modulo][0]+' '+(u.posizione+1)+' '+u.nome,d=un64(u.dati);pr(n/tot,'Scrivo '+che);
   await scrivi([0x4A,u.modulo,u.posizione,...pk7(Uint8Array.from([...le(d.length),...le(crc32(d)),...d]))],60000,che);
-  let r;try{r=await doppia(()=>leggiU(u.modulo,u.posizione),che,esito.corte?2:6)}
+  daMac.delete(u.modulo+'/'+u.posizione);let r;try{r=await doppia(()=>leggiU(u.modulo,u.posizione),che,esito.corte?2:6)}
   catch(e){if(!e.corta)throw e;const t=await leggi([0x19,u.modulo,u.posizione],0x49);need(t&&same(t,d.subarray(0,t.length)),che+': la rilettura non coincide.');esito.corte++;r=d;log(che+': il prologue ha confermato la scrittura, rileggo solo l’intestazione')}
-  need(r&&same(r,d),che+': la rilettura non coincide.');n+=20;log('Scritta e verificata: '+che);esito.u++;
+  need(r&&same(r,d),che+': la rilettura non coincide.');n+=20;if(daMac.size)daMac.set(u.modulo+'/'+u.posizione,d);log('Scritta e verificata: '+che);esito.u++;
  }
  for(const [i,d] of ps){if(n%10<2)pr(n/tot,'Scrivo i programmi: '+(i+1));await scrivi([0x4C,i&127,i>>7,...pk7(un64(d))],20000,'Programma '+(i+1));n++}
  if(l)await scrivi([0x46,...pk7(un64(l))],20000,'Live Set');
@@ -573,14 +585,14 @@ const voceP=(d,da)=>{need(progOk(d),'non contiene un programma prologue');return
 async function voci(b,nome){
  if(/\.prologuelab$/i.test(nome)){const o=await apri(new TextDecoder().decode(b));return [...o.unita.map(u=>({t:'u',m:u.modulo,nome:u.nome,dati:u.dati,da:nome+' · '+(u.posizione+1)})),...o.programmi.filter(p=>progOk(un64(p))).map((p,i)=>({t:'p',nome:nomeP(un64(p)),dati:p,da:nome+' · '+(i+1)}))]}
  if(b.length===336)return [voceP(b,nome)];
- if(b[0]===0xF0){const r=[];for(let i=0;i<b.length;){const f=b.indexOf(0xF7,i);need(b[i]===0xF0&&f>0,'SysEx incompleto');const m=b.subarray(i,f);if(m[1]===0x42&&m[3]===0&&m[4]===1&&m[5]===0x4B&&(m[6]===0x4C||m[6]===0x40))r.push(voceP(un7(m.subarray(m[6]===0x40?7:9)),nome));i=f+1}need(r.length,'nessun programma prologue nel file');return r}
+ if(b[0]===0xF0){const k=registraMac(b);if(k)return Object.assign([],{mac:k});const r=[];for(let i=0;i<b.length;){const f=b.indexOf(0xF7,i);need(b[i]===0xF0&&f>0,'SysEx incompleto');const m=b.subarray(i,f);if(m[1]===0x42&&m[3]===0&&m[4]===1&&m[5]===0x4B&&(m[6]===0x4C||m[6]===0x40))r.push(voceP(un7(m.subarray(m[6]===0x40?7:9)),nome));i=f+1}need(r.length,'nessun programma prologue nel file');return r}
  const z=await leggiZip(b),man=[...z.keys()].filter(k=>/(^|\/)manifest\.json$/.test(k)),pr=[...z.keys()].filter(k=>/\.prog_bin$/.test(k)).sort();
  if(man.length)return man.map(k=>{const cod=z.get(k.replace(/manifest\.json$/,'payload.bin'));need(cod,'manca payload.bin');let j;try{j=JSON.parse(new TextDecoder().decode(z.get(k)))}catch{throw Error('manifest non leggibile')}need(j.header,'manifest non valido');const {m,d}=costruisciU(j.header,cod);return voceU(m,d,nome)});
  need(pr.length,'non contiene né unità né programmi');return pr.map((k,i)=>voceP(z.get(k),pr.length===1?nome:nome+' · '+(i+1)));
 }
 async function apriFile(ff){
- const nuovi=[],no=[];for(const f of ff)try{nuovi.push(...await voci(new Uint8Array(await f.arrayBuffer()),f.name))}catch(e){no.push('«'+f.name+'»: '+e.message);log(f.name+': '+e.message)}
- return {nuovi,no};
+ let mac=0;const nuovi=[],no=[];for(const f of ff)try{const v=await voci(new Uint8Array(await f.arrayBuffer()),f.name);if(v.mac)mac=v.mac;nuovi.push(...v)}catch(e){no.push('«'+f.name+'»: '+e.message);log(f.name+': '+e.message)}
+ return {nuovi,no,mac};
 }
 const errori=no=>no.length?' Non aperti: '+no.join('; ')+'.':'';
 
@@ -613,7 +625,7 @@ $('ls').onclick=$('lk').onclick=e=>{
 $('le').onclick=async()=>{try{if(vista==='u'){let n=0;for(const k of sel.u)if(lib.u[k]?.dati){await esportaU(k);n++}say('ml',conta(n,'unità esportata','unità esportate')+'. Il file è nella cartella dei download.','ok')}else{await esportaP([...sel.p].sort((a,b)=>a-b));say('ml',conta(sel.p.size,'programma esportato','programmi esportati')+'. Il file è nella cartella dei download.','ok')}}catch(e){say('ml',e.message,'bad')}};
 let qui=false;$('lf').onclick=()=>{qui=false;$('lfi').click()};$('lc').onclick=()=>{qui=true;$('lfi').click()};
 async function arrivano(ff,subito){
- const {nuovi,no}=await apriFile(ff);
+ const {nuovi,no,mac}=await apriFile(ff);if(mac){mostraMac();return say('ml','Caricato il codice di '+conta(mac,'unità','unità')+'. Ora premi «Leggi dal prologue».'+errori(no),'ok')}
  if(subito&&nuovi.length&&lib){mettiVoci(nuovi);if(no.length)say('ml',$('ml').textContent+errori(no),'bad');return}
  const da=vassoio.length;vassoio.push(...nuovi);if(nuovi.length)sel.t=new Set(nuovi.length<50?nuovi.map((_,i)=>da+i):[]);disegna();
  say('ml',(nuovi.length?'Aperti: '+[conta(nuovi.filter(v=>v.t==='u').length,'unità','unità'),conta(nuovi.filter(v=>v.t==='p').length,'programma','programmi')].filter(t=>t[0]!=='0').join(' e ')+'.'+(lib?'':' Ora leggi il prologue per metterli al loro posto.'):'')+errori(no),no.length?'bad':'ok');

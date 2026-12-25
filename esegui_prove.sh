@@ -10,3 +10,5 @@ python3 tests/prova_installer.py
 python3 tests/prova_backup.py
 python3 tests/prova_librarian.py
 python3 tests/prova_blocchi.py
+python3 tests/prova_file_mac.py
+for s in normale guasti assente; do python3 tests/prova_mac.py $s; done

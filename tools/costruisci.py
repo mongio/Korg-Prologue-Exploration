@@ -33,7 +33,7 @@ def main():
         pagina = pagina.replace(segno, valore)
     BUILD.mkdir(exist_ok=True)
     for nome, dati in (('prologue_LAB1.1_2.11.vsb', lab), ('prologue_PROVA_2.11.vsb', prova), ('prologue_ORIGINALE_2.11.vsb', ritorno),
-                       ('Prologue-Lab-0.4.html', pagina.encode('utf-8'))):
+                       ('Prologue-Lab-0.5.html', pagina.encode('utf-8'))):
         (BUILD / nome).write_bytes(dati)
         print(sha(dati), nome)
 
