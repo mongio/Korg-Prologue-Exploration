@@ -29,6 +29,13 @@ def consegna():
             p = p[len(g):]; b = len(g).to_bytes(4, 'little') + b''.join((0).to_bytes(8, 'little') + len(x).to_bytes(2, 'little') + x for x in g)
             q = C.create_string_buffer(b, len(b)); MIO['cb'](C.addressof(q), None, None)
 threading.Thread(target=consegna, daemon=True).start()
+def clock():
+    """il prologue manda sempre il clock MIDI, anche da fermo; nello scenario guasti anche knob mossi"""
+    while True:
+        time.sleep(.02)
+        if MIO['cb'] and coda.empty(): coda.put([b'\xf8']); 
+        if MIO['cb'] and scenario == 'guasti' and rn.random() < .02: coda.put([b'\xb0\x4a\x11'])
+threading.Thread(target=clock, daemon=True).start()
 P, I, L, V = C.c_void_p, C.c_uint32, C.c_ulong, C.POINTER(C.c_uint32)
 CB = C.CFUNCTYPE(None, P, P, P)
 def porta_in(cl, nome, f, rc, out): MIO['cb'] = CB(f); out[0] = 7; return 0
