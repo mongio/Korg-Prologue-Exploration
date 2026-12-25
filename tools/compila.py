@@ -1,0 +1,51 @@
+"""Compila firmware/ con clang e produce l'elenco delle modifiche per il guardiano."""
+import struct, subprocess
+from comune import BASE, BUILD, INTERNA, RADICE, TESTA
+FLAG = '--target=armv7em-none-eabi -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -ffreestanding -fno-builtin -Os -Wall -Wextra -Werror -fno-jump-tables -fno-pic -mno-unaligned-access'.split()
+INIZIO = 0x08072AC0
+
+
+def salto(da, a, collega):
+    """istruzione Thumb-2 a 4 byte: BL se collega, altrimenti B.W"""
+    o = (a & ~1) - (da + 4)
+    assert -(1 << 24) <= o < 1 << 24 and not o & 1
+    s = o >> 31 & 1; j1 = 1 ^ (o >> 23 & 1) ^ s; j2 = 1 ^ (o >> 22 & 1) ^ s
+    return struct.pack('<HH', 0xF000 | s << 10 | o >> 12 & 0x3FF, (0xD000 if collega else 0x9000) | j1 << 13 | j2 << 11 | o >> 1 & 0x7FF)
+
+
+def compila():
+    BUILD.mkdir(exist_ok=True); F = RADICE / 'firmware'; run = lambda *a: subprocess.run([str(x) for x in a], check=True, capture_output=True, text=True).stdout
+    run('clang', *FLAG, '-c', F / 'prologue_lab.c', '-o', BUILD / 'lab.o'); run('clang', *FLAG, '-c', F / 'innesti.S', '-o', BUILD / 'inn.o')
+    run('ld.lld', '-T', F / 'lab.ld', BUILD / 'inn.o', BUILD / 'lab.o', '-o', BUILD / 'lab.elf'); run('llvm-objcopy', '-O', 'binary', '-j', '.lab', BUILD / 'lab.elf', BUILD / 'lab.bin')
+    simboli = {r.split()[2]: int(r.split()[0], 16) for r in run('llvm-nm', BUILD / 'lab.elf').splitlines()}
+    return (BUILD / 'lab.bin').read_bytes(), simboli
+
+
+def modifiche(korg):
+    codice, S = compila(); codice += b'\xff' * (-len(codice) % 4)
+    orig = lambda a, n: korg[a - BASE + TESTA:][:n]
+    m = [(INIZIO, b'\xff' * len(codice), codice, 'codice aggiunto')]
+    # (indirizzo, destinazione Korg attuale, destinazione nuova, BL?)
+    for a, prima, nome, bl in ((0x0801ABF6, 0x08027578, 'i_tick', 1), (0x08017814, 0x0801CCE8, 'i_suono', 1), (0x08050FD4, 0x08040A2C, 'i_grafica', 1),
+                               (0x08050FAE, 0x0800FFE4, 'i_avvio', 1), (0x08022DD2, 0x08040E34, 'i_tasti', 0), (0x08022E1A, 0x08040FBC, 'i_rotella', 0),
+                               (0x08017B0C, 0x08040E18, 'i_programma', 1), (0x08017926, 0x080197EC, 'tasto_on', 1), (0x0801795A, 0x080197FA, 'tasto_off', 1),
+                               (0x0801796A, 0x080197FA, 'tasto_off', 1), (0x08017972, 0x080197FA, 'tasto_off', 1)):
+        m.append((a, salto(a, prima, bl), salto(a, S[nome], bl), 'raccordo ' + nome))
+    m += [(0x08044534, bytes.fromhex('2de9f04f'), salto(0x08044534, S['i_param'], 0), 'raccordo i_param'),
+          (0x0801A1AA, orig(0x0801A1AA, 6), salto(0x0801A1AA, S['i_tipo'], 0) + b'\x00\xbf', 'raccordo i_tipo'),
+          (0x0801AD52, b'\x05\x2a', b'\x0f\x2a', 'ultimo tipo di arpeggio: 15'),
+          (0x0804CF1E, b'\x05\x2b', b'\x0f\x2b', 'ultimo tipo nel giro del tasto TYPE'),
+          (0x0804CF22, orig(0x0804CF22, 2), b'\x00\x23', 'dopo l\'ultimo tipo si torna al primo'),
+          (0x08046624, struct.pack('<I', 0x08068898), struct.pack('<I', S['nomi_tipi'] - 0x10), 'nomi dei tipi')]
+    p = 0x0806EE68 + 0x388 + 0x3F * 28 + 0x12
+    m.append((p, b'\x05\x00', b'\x0f\x00', 'valore massimo del parametro tipo'))
+    assert orig(0x0801A1AA, 2) == b'\x05\x2b' and orig(0x0804CF22, 2) == b'\x53\x1f', (orig(0x0801A1AA, 6).hex(), orig(0x0804CF22, 2).hex())
+    return m
+
+
+if __name__ == '__main__':
+    from comune import leggi_korg
+    from guardiano import costruisci
+    k = leggi_korg(); l = modifiche(k); d = costruisci(k, l)
+    for a, p, n, w in l: print('%08x %5d byte  %s' % (a, len(n), w))
+    (BUILD / 'prologue_LAB_2.11.vsb').write_bytes(d); print('diversi', sum(x != y for x, y in zip(k, d)))

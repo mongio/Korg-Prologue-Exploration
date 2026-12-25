@@ -37,4 +37,4 @@ Ogni comando nuovo mostra per un po' il suo stato nella finestra grande, la stes
 
 Più avanti: modi d'ottava, swing, Length, Step Offset, ratchet con probabilità, avanzamento a colpi di TAP, frasi scritte apposta.
 
-**Da decidere:** il tipo di arpeggio è salvato nel programma. Bisogna trovare come memorizzare i valori nuovi senza disturbare i programmi esistenti e il Librarian Korg.
+**Come viene salvato:** il tipo sta nel programma, con i valori 6–15 per quelli nuovi. I programmi esistenti non cambiano. Sul firmware Korg originale un tipo nuovo torna al predefinito.

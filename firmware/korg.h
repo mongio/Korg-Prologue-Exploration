@@ -1,0 +1,53 @@
+/* Indirizzi del firmware Korg prologue 2.10 usati dal codice aggiunto. Funzioni in modalita Thumb. */
+typedef unsigned char u8; typedef signed char s8; typedef unsigned short u16; typedef short s16;
+typedef unsigned int u32; typedef int s32;
+#define B(a)  (*(volatile u8 *)(a))
+#define H(a)  (*(volatile u16 *)(a))
+#define W(a)  (*(volatile u32 *)(a))
+#define K(a)  ((a) | 1u)
+
+#define STATO        B(0x20000088)          /* 3 = strumento acceso normalmente */
+#define MODO         B(0x200115a6)          /* 1 = pagina normale di esecuzione */
+#define OCCUPATO     B(0x2001149c + 6)      /* scrittura, trasferimento o altro in corso */
+#define SHIFT        B(0x200115a8)
+#define ORA          (W(W(0x20014638 + 0xc) + 0x24))   /* contatore a 1 MHz */
+
+/* note */
+#define CODA_IN      B(0x20015416)
+#define CODA(i)      H(0x20015316 + 2 * (i))  /* 14-15 porta, 7-13 nota, 0-6 velocity */
+#define SUB_ON       B(0x20007064 + 0x12)
+#define SPLIT        B(0x20007064 + 0x14)
+#define TIPO_SUB     B(0x20007064 + 0x95)     /* 2 = split */
+#define SUB_ALTO     B(0x20007064 + 0x9a)
+#define k_tasto_on   ((void (*)(u32, u32))K(0x080197ec))
+#define k_tasto_off  ((void (*)(u32))K(0x080197fa))
+#define k_voce_on    ((s32 (*)(u32, u32, u32, u32))K(0x0801b21c))   /* porta, parte, nota, velocity */
+#define k_voce_off   ((void (*)(u32, u32, u32))K(0x0801b7c0))
+
+/* arpeggiatore */
+#define ARP          0x20007100
+#define ARP_N        B(ARP + 0xb9)
+#define ARP_RANGE    B(ARP + 0xa4)
+#define ARP_PRIMO    B(ARP + 0xb8)
+#define ARP_PARTI    B(ARP + 0xc2)
+#define ARP_LATCH    B(ARP + 0xa1)
+#define ARP_OUT      0x2001541c               /* anello di 32 note verso l'uscita */
+#define ARP_OUT_I    B(0x2001543c)
+
+/* parametri */
+struct par { u32 f, nome, nome2; u16 off, sub, min, max, pre, sempre; u8 timbro, _a, _b, _c; };
+#define PAR          ((const volatile struct par *)0x20000388)
+#define TIMBRO       B(0x200115d8 + 0x164)
+#define UN_TIMBRO    B(0x200115d8 + 0x2b8)
+#define k_leggi      ((u32 (*)(u32, u32))K(0x08044354))             /* timbro, parametro */
+
+/* display e LED */
+#define k_scritta    ((void (*)(u32, const char *, u32, u32))K(0x080479d4))
+#define POPUP_MS     W(0x2001220c + 0xc)
+#define k_led        ((void (*)(u32, u32, u32))K(0x08047f1c))       /* strato, LED, acceso */
+#define k_led_tasto  ((void (*)(u32, u32, u32))K(0x08047fcc))       /* strato, tasto 0-7, acceso */
+#define LED_BASE     W(0x20012118)
+#define k_led_latch  ((void (*)(u32))K(0x080465a0))
+#define k_dialogo    ((u32 (*)(u32))K(0x0804b748))
+#define k_bloccato   ((u32 (*)(void))K(0x080212d4))
+#define k_live       ((u32 (*)(void))K(0x0804e588))

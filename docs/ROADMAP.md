@@ -2,20 +2,24 @@
 
 ## Ora
 - [ ] Provare backup e ripristino su un prologue-8 vero, cominciando da una sola unità.
-- [ ] Provare la build con una sola scritta cambiata su un prologue-8 vero.
+- [ ] Provare librarian e Prologue Lab 1 su un prologue-8 vero.
+- [ ] Verificare se il prologue spezza i SysEx lunghi in uscita USB, come segnalato per il minilogue xd.
 - [ ] Completare la mappa delle zone protette.
-- [ ] Misurare la RAM libera.
 
 ## Firmware
-- [ ] HOLD +/− e HOLD +, finestra grande, scorciatoie per i due timbri.
-- [ ] Nuovi tipi di arpeggio.
+- [x] HOLD +/− e HOLD +, con finestra grande. Provati solo in emulazione.
+- [x] Nuovi tipi di arpeggio. Provati solo in emulazione.
+- [x] Sequencer in tempo reale con motion recording. Provato solo in emulazione.
+- [ ] Salvataggio delle sequenze, che oggi si perdono allo spegnimento.
+- [ ] Registrazione a passi, pause e legature, trasposizione, uscita MIDI della sequenza.
+- [ ] Scorciatoie per i due timbri.
 - [ ] Modi d'ottava, swing, Length, Step Offset, ratchet.
-- [ ] Frasi e sequencer: registrazione a passi, pause e legature, play/stop, trasposizione. Motion in una seconda fase.
+- [ ] Modulazione, delay e riverbero insieme e in serie, come su minilogue xd e NTS-1. Da capire perché Korg l'ha escluso: memoria, tempo di calcolo, comandi o formato dei programmi.
+- [ ] Frasi per l'arpeggiatore.
 
-## Prologue Editor
+## Prologue Lab, la pagina web
 Una pagina web come quella di [MTXT-1](https://github.com/mongio/nts1-mkii-firmware-lab):
-- [ ] Editor MIDI.
 - [x] Installer USB.
 - [x] Backup e ripristino di programmi, unità logue e Live Set. Provato solo in emulazione.
 - [ ] Ripristino di accordature utente e impostazioni generali, che oggi sono solo salvate nel file.
-- [ ] Caricare ed esportare singoli programmi e file `.prlgunit`.
+- [x] Librarian: singoli programmi, unità logue e Live Set, file `.prlgunit`, `.prlgprog` e `.prlglib`. Provato solo in emulazione.

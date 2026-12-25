@@ -7,6 +7,6 @@
 /build/
 /korg/*
 !/korg/LEGGIMI.md
-Prologue-Lab-Installer*.html
+Prologue-Lab-*.html
 __pycache__/
 .venv/

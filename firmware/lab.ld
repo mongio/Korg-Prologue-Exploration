@@ -1,0 +1,20 @@
+/* punti del firmware Korg raggiunti dai raccordi */
+K_TICK = 0x08027578;
+K_SUONO = 0x0801cce8;
+K_GRAFICA = 0x08040a2c;
+K_STATO = 0x0800ffe4;
+K_TASTI = 0x08040e34;
+K_ROTELLA = 0x08040fbc;
+K_PARAM = 0x08044538;
+K_PROGRAMMA = 0x08040e18;
+K_TIPO = 0x0801a1b0;
+K_NOTA = 0x0801a222;
+ENTRY(i_tick)
+SECTIONS {
+  . = 0x08072AC0;
+  .lab : { *(.text*) *(.rodata.nomi) *(.rodata*) }
+  .vietato : { *(.data*) *(.bss*) *(COMMON) *(.got*) }
+  ASSERT(SIZEOF(.vietato) == 0, "variabili fuori dalla SDRAM")
+  ASSERT(. <= 0x0807B000, "spazio finito")
+  /DISCARD/ : { *(.ARM.*) *(.comment*) *(.note*) }
+}

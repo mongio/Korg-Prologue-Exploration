@@ -26,10 +26,10 @@ def unita(modulo, nome, n, seme=1):
 
 
 class Prologue:
-    def __init__(s, ext=None, base_programmi=0):
+    def __init__(s, ext=None, base_programmi=0, immagine=None):
         s.tx = []; s.scritte = []; s.cancellate = []; s.errori = []; s.popup = []; s.out = {}; s.lento = 0
         s.ext = ext if ext is not None else bytearray(b'\xff' * 0x400000)
-        P = leggi_korg()[0x100:0x80100]
+        P = (immagine or leggi_korg())[0x100:0x80100]
         u = s.u = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS); u.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M4)
         u.mem_map(0x08000000, 0x100000); u.mem_write(0x08000000, P + b'\xff' * 0x80000)
         u.mem_map(0x20000000, 0x40000); u.mem_map(0x40000000, 0x100000); u.mem_map(0x42000000, 0x2000000)

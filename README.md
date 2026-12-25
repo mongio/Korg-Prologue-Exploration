@@ -13,7 +13,9 @@ Il repository **non contiene firmware Korg**. Gli strumenti lavorano sul file uf
 - **Nuovi tipi di arpeggio** dopo i sei originali.
 - **Bitimbricità più comoda sul prologue-8**, che non ha i comandi a pannello del 16.
 - **Sequencer** ispirato a quello del minilogue xd.
-- **Editor web** con installer e librarian, unità logue comprese.
+- **Pagina web** con installer e librarian, unità logue comprese.
+
+La prima versione con queste funzioni è [Prologue Lab 1](docs/PROLOGUE_LAB_1.md). La bitimbricità è ancora da fare.
 
 Dettagli in [Specifica](docs/SPECIFICA.md) e [Cose da fare](docs/ROADMAP.md).
 
@@ -28,13 +30,14 @@ Dettagli in [Specifica](docs/SPECIFICA.md) e [Cose da fare](docs/ROADMAP.md).
 | Cartella | Contenuto |
 |---|---|
 | [`docs/`](docs) | [Analisi del firmware](docs/ANALISI.md), specifica, installazione, cose da fare |
+| [`firmware/`](firmware) | Codice aggiunto al firmware: sequencer, motion, HOLD e arpeggi |
 | [`tools/`](tools) | Guardiano delle build, costruzione dei file, prologue virtuale (bootloader e modalità normale) |
-| [`installer/`](installer) | Sorgente della pagina per Chrome: backup, ripristino e firmware. Senza codice Korg |
-| [`tests/`](tests) | Prove su guardiano, avvio, installer e backup |
+| [`installer/`](installer) | Sorgente della pagina per Chrome: librarian, backup, ripristino e firmware. Senza codice Korg |
+| [`tests/`](tests) | Prove su guardiano, avvio, funzioni nuove, installer, backup e librarian |
 
 ## Costruire e provare
 
-Servono Python 3, Chrome e il file `prologue_SYSTEM_ver0210.vsb` dell'aggiornamento ufficiale, da mettere in [`korg/`](korg/LEGGIMI.md).
+Servono Python 3, Chrome, `clang` con `lld` e `llvm`, e il file `prologue_SYSTEM_ver0210.vsb` dell'aggiornamento ufficiale, da mettere in [`korg/`](korg/LEGGIMI.md).
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
@@ -45,7 +48,7 @@ playwright install chromium
 
 I file finiscono in `build/`. Contengono codice Korg: sono per uso personale e Git li ignora. Per usare un Chrome già installato, indica il percorso nella variabile `CHROME`.
 
-L'unica build disponibile oggi cambia **una sola scritta** nel menu. Serve a capire se un firmware modificato si carica e riparte.
+Si costruiscono Prologue Lab 1 e una build di prova che cambia **una sola scritta** nel menu.
 
 ## In English
 

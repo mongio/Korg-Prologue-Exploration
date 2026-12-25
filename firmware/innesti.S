@@ -1,0 +1,76 @@
+/* Raccordi tra il codice Korg e prologue_lab.c */
+  .syntax unified
+  .thumb
+  .section .text.innesti,"ax"
+  .macro FN n
+  .global \n
+  .type \n,%function
+  .thumb_func
+\n:
+  .endm
+
+FN i_tick
+  push {r4, lr}
+  bl K_TICK
+  bl tick
+  pop {r4, pc}
+FN i_suono
+  push {r4, lr}
+  bl suono
+  pop {r4, lr}
+  b.w K_SUONO
+FN i_grafica
+  push {r4, lr}
+  bl grafica
+  pop {r4, lr}
+  b.w K_GRAFICA
+FN i_avvio
+  push {r0, lr}
+  bl avvio
+  pop {r0, lr}
+  b.w K_STATO
+FN i_tasti
+  push {r0-r3, r4, lr}
+  bl pannello
+  cmp r0, #0
+  pop {r0-r3, r4, lr}
+  beq 1f
+  bx lr
+1: b.w K_TASTI
+FN i_rotella
+  push {r0-r3, r4, lr}
+  bl rotella
+  cmp r0, #0
+  pop {r0-r3, r4, lr}
+  beq 1f
+  bx lr
+1: b.w K_ROTELLA
+FN i_param
+  push {r0-r3, r12, lr}
+  ldr r12, [sp, #24]
+  push {r12, lr}
+  bl param
+  add sp, #8
+  pop {r0-r3, r12, lr}
+  push.w {r4-r11, lr}
+  b.w K_PARAM
+FN i_programma
+  push {r0-r3, r4, lr}
+  bl cambio_programma
+  pop {r0-r3, r4, lr}
+  b.w K_PROGRAMMA
+/* dentro il passo dell'arpeggiatore: r3 = tipo, r4 = stato, [sp,#4] = ottava */
+FN i_tipo
+  cmp r3, #5
+  bhi 1f
+  b.w K_TIPO
+1: mov r0, r3
+  bl arpeggio
+  uxtb r2, r0
+  mov r8, r2
+  lsls r7, r2, #3
+  ubfx r5, r0, #8, #8
+  str r5, [sp, #4]
+  mov.w r6, #-1
+  mov r9, r6
+  b.w K_NOTA

@@ -2,7 +2,7 @@
 
 > Non ancora provati su un prologue vero.
 
-La pagina legge programmi e unità dallo strumento acceso normalmente e può rimetterli al loro posto. Usa solo i comandi MIDI Korg di lettura e di invio, mai quelli di cancellazione.
+La pagina legge programmi e unità dallo strumento acceso normalmente e può rimetterli al loro posto. Usa solo i comandi MIDI Korg di lettura e di invio, mai quelli di cancellazione. Il librarian ne usa uno solo, per svuotare una singola posizione.
 
 ## Che cosa entra nel file
 
@@ -49,3 +49,20 @@ Particolarità trovate:
 - Il codice di controllo delle unità non dipende dal contenuto: la routine a `0x080102F0` non carica mai le parole da controllare. Non serve quindi a verificare una copia.
 - I programmi vengono scritti in flash a gruppi di 12, con un breve ritardo dopo l'ultimo. Una rilettura immediata può restituire il contenuto vecchio.
 - La calibrazione è salvata nella stessa area in cui il firmware annota ogni salvataggio, e ogni tanto quell'area viene riscritta per intero. Non bisogna mai spegnere durante una scrittura.
+
+## Librarian
+
+Lavora su una copia letta dallo strumento. «Scrivi» controlla che il prologue non sia cambiato, scarica un backup, scrive solo le differenze e le rilegge. `1B modulo posizione` svuota una posizione unità. I comandi `1D` e `1E` non vengono mai usati.
+
+Campi del programma che richiamano un'unità:
+
+| Unità | Condizione | Numero |
+|---|---|---|
+| Oscillatore, Main e Sub | byte 109 e 235 = 2 | byte 113 e 239 |
+| Modulazione | byte 41 = 5 | byte 50 |
+| Delay | byte 62 = 1 | byte 68, da 12 in su |
+| Riverbero | byte 62 = 2 | byte 67, da 10 in su |
+
+Live Set: 4 banchi da 32 byte, 8 numeri a 16 bit dal byte 4. Il valore 500 indica un posto vuoto.
+
+Un'unità inviata è formata da 1024 byte di intestazione, codice e 132 zeri. Formato confrontato con [logue-patcher](https://github.com/privatepublic-de/logue-patcher), che segnala anche un possibile problema: sul minilogue xd l'uscita USB inserisce byte `F7` nei SysEx lunghi. Se succede, la pagina conserva solo i nomi delle unità e lo dichiara.
