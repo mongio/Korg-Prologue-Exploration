@@ -6,11 +6,11 @@ import prova_backup_comune as C
 from comune import leggi_korg; from guardiano import costruisci; from compila import modifiche, compila
 K = leggi_korg(); LAB = costruisci(K, modifiche(K)); SIM = compila()[1]
 async def main():
-    A, ua = riempi(1, ogni=5); L = Prologue(ext=bytearray(A.ext), immagine=LAB); L.w8(0x20000088, 3); L.f(SIM['i_avvio'], 3); L.w8(0x20000088, 3); L.scritte.clear(); L.cancellate.clear()
+    A, ua = riempi(1, ogni=5); L = Vivo(bytearray(A.ext), LAB, SIM); L.libero = 120
     ok('coda USB piena: nessuna risposta', not L.midi(1, H() + b'\x7a\x04\x00\x00\x00\xf7')); L.libero = 383      # coda Korg vuota: 511 pacchetti da 3 byte su 4
     # stesse risposte di Korg a tutto il resto
     U = Prologue(ext=bytearray(A.ext)); 
-    for m in (b'\x16', b'\x0e', b'\x18\x04', b'\x19\x04\x00', b'\x1a\x04\x00', b'\x1a\x01\x03', b'\x1c\x05\x00', b'\x14\x00', b'\x7c\x01', b'\x7a', b'\x7a\x01\x01', b'\x7a\x05\x00\x00\x00', b'\x7a\x01\x10\x00\x00', b'\x7a\x01\x00\x7f\x7f', b'\x7a\x01\x01\x00\x00\x00'):
+    for m in (b'\x16', b'\x0e', b'\x18\x04', b'\x19\x04\x00', b'\x1a\x04\x00', b'\x1a\x01\x03', b'\x1c\x05\x00', b'\x14\x00', b'\x7c\x01', b'\x7a', b'\x7a\x01\x01', b'\x7a\x08\x00\x00\x00', b'\x7a\x05\x74\x00\x03', b'\x7a\x01\x10\x00\x00', b'\x7a\x01\x00\x7f\x7f', b'\x7a\x01\x01\x00\x00\x00'):
         a, b = L.midi(1, H() + m + b'\xf7'), U.midi(1, H() + m + b'\xf7'); assert a == b, (m, a, b)
     ok('comandi Korg e richieste sbagliate: risposte identiche', True)
     ok('altro canale ignorato', not L.midi(1, H(3) + b'\x7a\x04\x00\x00\x00\xf7')); r = L.midi(1, H() + b'\x7a\x04\x00\x00\x00\xf7'); ok('blocco: %d byte' % len(r[0][1]), len(r) == 1 and r[0][0] == 1 and len(r[0][1]) < 170)
@@ -19,7 +19,7 @@ async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch(executable_path=os.environ.get('CHROME') or None)
         st = dict(dev=L, spezza=True); pg, er = await nuova(br, st); t = time.time(); r = await premi(pg, 'bk', 'mb'); ok('backup con i messaggi lunghi spezzati: ' + r[:80], r.startswith('Backup completo: 500 programmi e %d' % len(ua))); print('   %d messaggi, %.0f s' % (st['n'], time.time() - t))
-        J = json.loads(st['file'][-1].read_text())['dati']; ok('tutte le unità identiche', {(u['modulo'], u['posizione']): D(u['dati']) for u in J['unita']} == ua and 'senzaCodice' not in J); ok('niente scritto', bytes(L.ext) == e and not L.cancellate)
+        J = json.loads(st['file'][-1].read_text())['dati']; ok('tutte le unità identiche', {(u['modulo'], u['posizione']): D(u['dati']) for u in J['unita']} == ua and 'senzaCodice' not in J); ok('niente scritto', bytes(L.ext) == e and not L.cancellate and J['sequenze'] == {})
         st['trucchi'] = {st['n'] + 20: 'bit', st['n'] + 31: 'perde', st['n'] + 45: 'muto'}; r = await premi(pg, 'bk', 'mb'); J = json.loads(st['file'][-1].read_text())['dati']; ok('blocchi guasti ripetuti', r.startswith('Backup completo') and {(u['modulo'], u['posizione']): D(u['dati']) for u in J['unita']} == ua)
         await pg.click('#tl'); await premi(pg, 'lr', 'ml'); await pg.click('#vu > div:nth-child(1) li:nth-child(1)'); await pg.fill('#lq', '6'); await pg.click('#ls'); r = await premi(pg, 'lw', 'ml'); ok('scambio scritto e riletto per intero: ' + r, r.startswith('Fatto') and 'intestazione' not in r); f = unita_flash(L); ok('unità scambiate in memoria', f[4, 0] == ua[4, 5] and f[4, 5] == ua[4, 0] and not L.errori and not er)
         # backup a scelta

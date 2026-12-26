@@ -9,8 +9,8 @@ CUTOFF, RESO = 0x11, 0x12
 
 
 class Strumento(Prologue):
-    def __init__(s, img=LAB, vero=False):
-        super().__init__(immagine=img); s.lab = img is LAB
+    def __init__(s, img=LAB, vero=False, ext=None):
+        super().__init__(immagine=img, ext=ext); s.lab = img is LAB
         s.voci = []; s.motore = []; s.scritte_popup = []; s.t = 0; s.led = {}
         u = s.u; R_ = u.reg_read
         def ret(v=0): u.reg_write(UC_ARM_REG_R0, v & 0xffffffff); u.reg_write(UC_ARM_REG_PC, R_(UC_ARM_REG_LR) | 1)
@@ -35,7 +35,10 @@ class Strumento(Prologue):
         s.w16(0x20007100 + 0xac, 72); s.w16(0x20007100 + 0xae, 72); s.w8(0x20007100 + 0xaa, 50)
         s.f(0x0801ad90, 0, 0, 3)                                            # arpeggio su entrambi i timbri, come da programma
         s.ora = 1000000; s.w32(0x40000024, s.ora)
-        s.f(0x08050fae + 0 if False else SIM['i_avvio'], 3) if s.lab else None
+        if s.lab:
+            s.f(SIM['i_avvio'], 3)
+            for _ in range(4): s.f(SIM['i_grafica']); s.f(SIM['i_suono'])     # apre l'archivio e carica la sequenza del programma
+            s.voci.clear(); s.scritte_popup.clear()
 
     def pannello(s, tipo, *b): s.u.mem_write(0x2003f800, bytes((tipo,) + b)); s.f(0x08022d88, 0x2003f800, 0, 0, tipo)
     def premi(s, c): s.pannello(0, c, 1)

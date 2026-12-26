@@ -64,9 +64,9 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 <div role="tabpanel" id="pb" aria-labelledby="tb" hidden>
 <section><h2>Salva in un file</h2>
 <p>Scegli che cosa salvare. Con tutte le spunte il backup è completo. La pagina legge soltanto, due volte ogni dato, e non scrive niente sul prologue.</p>
-<ol><li>Accendi il prologue normalmente e collega il cavo USB.</li><li>Chiudi il Librarian Korg e gli altri programmi MIDI.</li><li>Salva il programma che stai modificando: le modifiche non salvate non entrano nel backup.</li></ol>
+<ol><li>Accendi il prologue normalmente e collega il cavo USB.</li><li>Chiudi il Librarian Korg e gli altri programmi MIDI.</li><li>Salva il programma che stai modificando: suono e sequenza non salvati non entrano nel backup.</li></ol>
 <fieldset id="bp" style="border:0;padding:0;margin:0 0 14px"><legend style="font-weight:600;padding:0;margin-bottom:4px">Che cosa salvare</legend>
-<label class="chk"><input type="checkbox" value="p" checked><span>Programmi, con Live Set, accordature e impostazioni</span></label>
+<label class="chk"><input type="checkbox" value="p" checked><span>Programmi, con sequenze, Live Set, accordature e impostazioni</span></label>
 <label class="chk"><input type="checkbox" value="4" checked><span>Oscillatori</span></label>
 <label class="chk"><input type="checkbox" value="1" checked><span>Modulazioni</span></label>
 <label class="chk"><input type="checkbox" value="2" checked><span>Delay</span></label>
@@ -100,22 +100,26 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 <div role="tabpanel" id="pf" aria-labelledby="tf" hidden>
 
 <section id="s1"><h2>1. Firmware</h2>
-<label class="op"><input type="radio" name="fw" value="lab" checked><b>Prologue Lab 1.1</b><span>Sequencer con motion, HOLD, nuovi arpeggi e lettura completa delle unità logue. Provato solo in emulazione.</span></label>
+<label class="op"><input type="radio" name="fw" value="lab" checked><b>Prologue Lab 1.2</b><span>Sequencer fino a 64 passi con motion, salvato in ogni programma. HOLD, nuovi arpeggi, lettura completa di unità e sequenze. Questa versione è provata solo in emulazione.</span></label>
 <label class="op"><input type="radio" name="fw" value="prova"><b>Prova 2.11</b><span>Cambia solo una scritta: «Voice Spread» diventa «Mario Spread».</span></label>
 <label class="op"><input type="radio" name="fw" value="orig"><b>Originale Korg 2.10</b><span>Il file Korg intatto. Serve per tornare indietro o rimediare a un caricamento interrotto.</span></label>
 <div class="msg" id="m1">Controllo dei file…</div>
-<details style="margin-top:14px"><summary>Comandi di Prologue Lab 1.1</summary>
+<details style="margin-top:14px"><summary>Comandi di Prologue Lab 1.2</summary>
 <table class="k"><tbody>
-<tr><td><kbd>SHIFT</kbd> + <kbd>EDIT MODE</kbd></td><td>Entra ed esce dalla pagina SEQ. La sequenza continua anche fuori.</td></tr>
-<tr><td><kbd>EDIT MODE</kbd> in SEQ</td><td>Registrazione. Da fermo aspetta la prima nota. Vale per note e knob.</td></tr>
+<tr><td><kbd>SHIFT</kbd> + <kbd>EDIT MODE</kbd></td><td>Entra nella pagina SEQ. Di nuovo: esce e ferma la sequenza.</td></tr>
+<tr><td><kbd>EXIT</kbd> in SEQ</td><td>Esce e la sequenza continua. Fuori dalla pagina non si registra mai.</td></tr>
+<tr><td><kbd>EDIT MODE</kbd> in SEQ</td><td>Registrazione. Da fermo scorre: tempo reale, che parte alla prima nota; a passi; spento.</td></tr>
 <tr><td><kbd>ON/LATCH</kbd> in SEQ</td><td>Avvia e ferma.</td></tr>
-<tr><td><kbd>1</kbd>–<kbd>8</kbd> in SEQ</td><td>Accende e spegne i passi. <kbd>RANGE</kbd> passa da 1–8 a 9–16.</td></tr>
-<tr><td><kbd>TYPE</kbd> tenuto, in registrazione</td><td>Cancella le note mentre passano.</td></tr>
-<tr><td><kbd>SHIFT</kbd> + <kbd>TYPE</kbd> in SEQ</td><td>Motion acceso o spento.</td></tr>
-<tr><td><kbd>SHIFT</kbd> + <kbd>1</kbd>–<kbd>8</kbd> in SEQ, poi manopola</td><td>Lunghezza, durata del passo, direzione, swing, gate, destinazione, smooth, cancella. Per cancellare premi di nuovo <kbd>SHIFT</kbd> + <kbd>8</kbd>.</td></tr>
-<tr><td><kbd>SHIFT</kbd> + <kbd>ON/LATCH</kbd></td><td>HOLD +/−, HOLD +, spento.</td></tr>
+<tr><td><kbd>1</kbd>–<kbd>8</kbd> in SEQ</td><td>Accende e spegne i passi. <kbd>RANGE</kbd> cambia pagina. Nella registrazione a passi scelgono il passo da scrivere.</td></tr>
+<tr><td><kbd>TYPE</kbd> in registrazione</td><td>Tempo reale: finché lo tieni cancella le note che passano. A passi: pausa, oppure legatura se tieni i tasti.</td></tr>
+<tr><td><kbd>SHIFT</kbd> + <kbd>TYPE</kbd> in SEQ</td><td>Motion acceso o spento. Da spento non registra i knob.</td></tr>
+<tr><td><kbd>SHIFT</kbd> + <kbd>1</kbd>–<kbd>8</kbd> in SEQ, poi manopola</td><td>Lunghezza da 1 a 64, durata del passo, direzione, swing, gate, destinazione, smooth, cancella. <kbd>SHIFT</kbd> + <kbd>2</kbd> due volte: quantizzazione. Per confermare la cancellazione premi di nuovo <kbd>SHIFT</kbd> + <kbd>8</kbd>.</td></tr>
+<tr><td><kbd>WRITE</kbd></td><td>Salva il programma e la sua sequenza, anche in un’altra posizione.</td></tr>
+<tr><td>Cambio programma dal pannello</td><td>Con una sequenza non salvata si blocca: <kbd>WRITE</kbd> salva, <kbd>EXIT</kbd> due volte rinuncia. Dal MIDI il programma cambia sempre.</td></tr>
+<tr><td>GLOBAL 5, ultima voce «MIDI Start/Stop»</td><td>Su On la sequenza ubbidisce a Start, Stop e Continue MIDI, se Clock Source segue il MIDI. Su Off li ignora.</td></tr>
+<tr><td><kbd>SHIFT</kbd> + <kbd>ON/LATCH</kbd></td><td>HOLD +/−, HOLD +, spento. Il LATCH Korg resta com’è.</td></tr>
 <tr><td><kbd>TYPE</kbd></td><td>Dopo i sei arpeggi Korg: Fall Rise, Converge, Diverge, Conv-Div, Div-Conv, Stochastic, Up 2, Repeat, Up/Down, Chord.</td></tr>
-</tbody></table><p class="dim">In questa versione la sequenza resta in memoria finché il prologue è acceso. Allo spegnimento si perde.</p></details></section>
+</tbody></table><p class="dim">Il Librarian Korg non vede le sequenze. Per salvarle usa il backup di questa pagina.</p></details></section>
 
 <section id="s2" inert><h2>2. Collegamento</h2>
 <ol><li>Chiudi il Librarian Korg e gli altri programmi MIDI.</li>
@@ -140,7 +144,7 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 'use strict';
 const $=i=>document.getElementById(i);
 const SHA=@@SHA@@,PATCH=@@PATCH@@;
-const NOME={orig:'Originale Korg 2.10',prova:'Prova 2.11',lab:'Prologue Lab 1.1'};
+const NOME={orig:'Originale Korg 2.10',prova:'Prova 2.11',lab:'Prologue Lab 1.2'};
 const HDR=[0xF0,0x42,0x23,0,1,0x4B],BLK=1024,TOT=0xC0000,N=TOT/BLK;
 const pk=(...b)=>Uint8Array.from([...HDR,...b,0xF7]);
 const u28=v=>[v>>>21&127,v>>>14&127,v>>>7&127,v&127];
@@ -310,7 +314,7 @@ async function collega(){
    nd.h=[0xF0,0x42,0x30|b[2]&15,0,1,0x4B];nd.ver=b[10]+'.'+String(b[12]).padStart(2,'0');
    need(nd.ver==='2.10','Sistema '+nd.ver+' sul prologue. Backup e ripristino sono verificati solo con il 2.10.');
    for(const [m,[n,c]] of Object.entries(MOD)){const x=await leggi([0x18,+m],0x48);need(x[x.length-1]===c,'Numero di posizioni inatteso per '+n+'.')}
-   nd.blocchi=(await blocco(0,0,0,2))?.[0]>=2;log(nd.blocchi?'Prologue Lab 1.1: leggo le unità a blocchi':'Leggo le unità con il comando Korg');
+   const vl=(await blocco(0,0,0,2))?.[0]||0;nd.blocchi=vl>1;nd.seq=vl>2;log(nd.seq?'Prologue Lab 1.2: leggo unità e sequenze a blocchi':nd.blocchi?'Prologue Lab 1.1: leggo le unità a blocchi':'Leggo le unità con il comando Korg');
    return;
   }catch(e){log(tx.name+' · '+e.message);if(!e.muta)throw e}
  }
@@ -342,12 +346,30 @@ async function doppia(f,che,volte=6){
 async function blocco(m,s,n,volte=4){
  const h=[...nd.h,0x7B,m,s,n&127,n>>7];
  for(let k=0;k<volte;k++)try{
-  const {b}=await dialogo(msg([0x7A,m,s,n&127,n>>7]),b=>b.length>h.length+3&&h.every((v,i)=>b[i]===v),k?1200:500,true),d=b.subarray(h.length,-3),z=h.slice(7).reduce((a,x)=>a+x,0)+d.reduce((a,x)=>a+x,0);
-  if((z&0x3FFF)===(b[b.length-3]|b[b.length-2]<<7))return m?un7(d):d.slice();log('Blocco da ripetere: '+MOD[m]?.[0]+' '+(s+1)+' / '+n);
+  const {b}=await dialogo(msg([0x7A,m,s,n&127,n>>7]),b=>b.length>=h.length+(m===5?3:4)&&h.every((v,i)=>b[i]===v),k?1200:500,true),d=b.subarray(h.length,-3),z=h.slice(7).reduce((a,x)=>a+x,0)+d.reduce((a,x)=>a+x,0);
+  if((z&0x3FFF)===(b[b.length-3]|b[b.length-2]<<7))return m?un7(d):d.slice();log('Blocco da ripetere: '+(MOD[m]?.[0]||'sequenza')+' '+(s+1)+' / '+n);
  }catch(e){if(ferma(e))throw e}
  return null;
 }
 const leggiP=n=>leggi([0x1C,n&127,n>>7],0x4C);
+/* Sequenze di Prologue Lab 1.2: una per programma, lunghezza e controllo in testa. null = nessuna. */
+const seqOk=d=>d.length>=24&&d.length<=1360&&(d[0]|d[1]<<8)===d.length&&(d[2]|d[3]<<8)===1&&u32(d,4)===crc32(d.subarray(8));
+async function leggiS(i){
+ let d=null;for(let k=0,tot=1;k*128<tot;k++){const x=await blocco(5,i&127,k+(i>>7)*128);need(x,'Sequenza del programma '+(i+1)+': il prologue non risponde.');if(!k){if(!x.length)return null;tot=x[0]|x[1]<<8;need(tot>=24&&tot<=1360,'Sequenza del programma '+(i+1)+' non valida.');d=new Uint8Array(tot)}need(k*128+x.length>=Math.min(tot,k*128+128),'Sequenza del programma '+(i+1)+' incompleta.');d.set(x.subarray(0,tot-k*128),k*128)}
+ need(seqOk(d),'Sequenza del programma '+(i+1)+' rovinata.');return d;
+}
+async function leggiSequenze(pr){
+ const m=await doppia(()=>blocco(6,0,0),'elenco delle sequenze');need(m?.length===64,'Elenco delle sequenze non leggibile. Riaccendi il prologue e riprova.');
+ const r={},ii=[];for(let i=0;i<NP;i++)if(m[i>>3]>>(i&7)&1)ii.push(i);
+ for(const [n,i] of ii.entries()){pr?.(n/ii.length,'Leggo le sequenze: '+(n+1)+' di '+ii.length);const d=await doppia(()=>leggiS(i),'sequenza del programma '+(i+1));need(d,'Sequenza del programma '+(i+1)+' non leggibile.');r[i]=b64(d)}return r;
+}
+async function scriviS(i,t){
+ const d=t?un64(t):new Uint8Array,che='Sequenza del programma '+(i+1),manda=async(k,c)=>{const b=[i&127,i>>7,k,...c],z=b.reduce((a,x)=>a+x,0),h=[...nd.h,0x7D,i&127,i>>7,k];
+  for(let n=0;;n++)try{await dialogo(msg([0x7C,...b,z&127,z>>7&127]),b=>b.length===12&&h.every((v,j)=>b[j]===v)&&b[10]===1,1500,true);return}catch(e){if(ferma(e)||n>4)throw Error(che+': '+e.message)}};
+ for(let k=0;k*128<d.length;k++){const b=new Uint8Array(128).fill(255);b.set(d.subarray(k*128,k*128+128));await manda(k,pk7(b))}
+ await manda(127,[d.length&127,d.length>>7]);
+ for(let k=0;;k++){const x=await blocco(7,0,0,12);if(x?.[0]===1)return;need(!x||!x[0],che+': '+(x?.[0]===4?'la memoria è occupata da altri dati':'il prologue non l’ha salvata')+'.');need(k<100,che+': il prologue non risponde.');await wait(100)}
+}
 const daMac=new Map;
 function registraMac(b){
  let n=0;for(let i=0;i<b.length;){const f=b.indexOf(0xF7,i);if(b[i]!==0xF0||f<0)break;const x=b.subarray(i,f);
@@ -387,8 +409,9 @@ async function leggiTutto(passo,parti=PARTI){
  o.liveset=b64(await doppia(()=>leggi([0x16],0x46),'Live Set'));
  o.generali=b64(await doppia(()=>leggi([0x0E],0x51),'impostazioni'));
  o.scale=[];o.ottave=[];
- for(let i=0;i<6;i++){o.scale.push(b64(await doppia(()=>leggi([0x14,i],0x44,true),'scala '+(i+1))));o.ottave.push(b64(await doppia(()=>leggi([0x15,i],0x45,true),'ottava '+(i+1))))}}
- controlla(o);log('Letto: '+o.programmi.length+' programmi, '+o.unita.length+' unità.');return o;
+ for(let i=0;i<6;i++){o.scale.push(b64(await doppia(()=>leggi([0x14,i],0x44,true),'scala '+(i+1))));o.ottave.push(b64(await doppia(()=>leggi([0x15,i],0x45,true),'ottava '+(i+1))))}
+ if(nd.seq)o.sequenze=await leggiSequenze(passo)}
+ controlla(o);log('Letto: '+o.programmi.length+' programmi, '+o.unita.length+' unità'+(o.sequenze?', '+Object.keys(o.sequenze).length+' sequenze':'')+'.');return o;
 }
 function controlla(o){
  need(o&&o.formato==='prologue-lab-backup'&&o.versione===1,'Questo non è un backup di Prologue Lab.');
@@ -397,6 +420,7 @@ function controlla(o){
  need(Array.isArray(o.unita)&&o.unita.length<=48,'Elenco unità non valido.');const v=new Set;
  for(const u of o.unita){const k=u.modulo+'/'+u.posizione;need(MOD[u.modulo]&&partiDi(o).includes(String(u.modulo))&&Number.isInteger(u.posizione)&&u.posizione>=0&&u.posizione<MOD[u.modulo][1]&&!v.has(k)&&unitOk(u.modulo,un64(u.dati)),'Unità non valida nel file.');v.add(k)}
  need(!conP||un64(o.liveset).length===128,'Live Set non validi nel file.');
+ need(o.sequenze===undefined||conP&&o.sequenze&&typeof o.sequenze==='object'&&Object.entries(o.sequenze).every(([i,d])=>String(+i)===i&&+i>=0&&+i<NP&&Number.isInteger(+i)&&seqOk(un64(d))),'Sequenze non valide nel file.');
 }
 async function impacca(o){return JSON.stringify({sha256:await sha(new TextEncoder().encode(JSON.stringify(o))),dati:o})}
 async function apri(t){
@@ -421,7 +445,8 @@ const mostraMac=()=>{$('bm').open=true;say('mbm','Codice disponibile per '+daMac
 $('bmf').onchange=async()=>{const f=$('bmf').files[0];if(!f)return;try{daMac.clear();const n=registraMac(new Uint8Array(await f.arrayBuffer()));need(n,'Nel file non ci sono unità.');mostraMac()}catch(e){daMac.clear();say('mbm',e.message,'bad')}};
 const sceltaB=()=>[...document.querySelectorAll('#bp input:checked')].map(c=>c.value);
 const nomeB=o=>o.parti?'Prologue_'+o.parti.map(x=>NPARTI[x]).join('_'):'Prologue_backup';
-const contenuto=o=>[o.programmi.length&&o.programmi.length+' programmi',(o.parti?.join()!=='p')&&(o.unita.length===1?'1 unità logue':o.unita.length+' unità logue')].filter(Boolean).join(' e ');
+const nSeq=o=>Object.keys(o.sequenze||{}).length;
+const contenuto=o=>[o.programmi.length&&o.programmi.length+' programmi'+(nSeq(o)?' con '+conta(nSeq(o),'sequenza','sequenze'):''),(o.parti?.join()!=='p')&&(o.unita.length===1?'1 unità logue':o.unita.length+' unità logue')].filter(Boolean).join(' e ');
 function etichettaB(){const n=sceltaB();$('bk').disabled=busy||!n.length;$('bp').disabled=busy;$('bk').textContent=n.length===PARTI.length?'Crea il backup completo':n.length?'Crea il backup di '+elencoP(n.map(x=>NPARTI[x])):'Scegli che cosa salvare'}
 $('bp').onchange=etichettaB;for(const [b,v] of [['bpt',true],['bpn',false]])$(b).onclick=()=>{for(const c of document.querySelectorAll('#bp input'))c.checked=v;etichettaB()};
 $('bk').onclick=async()=>{
@@ -432,7 +457,7 @@ $('bk').onclick=async()=>{
   say('mb',(o.senzaCodice?'Backup senza tutte le unità: ':o.parti?'Backup di '+elencoP(o.parti.map(x=>NPARTI[x]))+': ':'Backup completo: ')+contenuto(o)+', letti due volte e identici. Il file «'+f+'» è nella cartella dei download.'+spezzate(o),o.senzaCodice?'bad':'ok');
  })}catch(e){say('mb',e.message+' Il backup non è stato creato. Sul prologue non è cambiato niente.','bad')}
 };
-const spezzate=o=>!o.senzaCodice?'':' Attenzione: il codice di '+o.senzaCodice.length+' unità arriva spezzato al browser e qui non c’è, solo i nomi: '+o.senzaCodice.map(u=>u.nome).join(', ')+'. Leggile con il programma per Mac e scegli il file in Backup, sotto «Se le unità arrivano spezzate». Con il firmware Prologue Lab 1.1 non serve.';
+const spezzate=o=>!o.senzaCodice?'':' Attenzione: il codice di '+o.senzaCodice.length+' unità arriva spezzato al browser e qui non c’è, solo i nomi: '+o.senzaCodice.map(u=>u.nome).join(', ')+'. Leggile con il programma per Mac e scegli il file in Backup, sotto «Se le unità arrivano spezzate». Con Prologue Lab 1.1 o successivo non serve.';
 $('bs').onclick=()=>scarica(salva,nomeB(salva));
 $('rf').onchange=async()=>{
  copia=attuale=diff=null;$('r3').hidden=$('r4').hidden=true;say('mr2','');const f=$('rf').files[0];say('mr1',f?'Controllo il file…':'');ui();
@@ -444,10 +469,12 @@ function confronta(){
  const ora=new Map([...attuale.unita,...attuale.senzaCodice||[]].map(u=>[u.modulo+'/'+u.posizione,u])),nel=new Set(copia.unita.map(u=>u.modulo+'/'+u.posizione));
  diff={u:copia.unita.filter(u=>ora.get(u.modulo+'/'+u.posizione)?.dati!==u.dati).map(u=>({...u,ora:ora.get(u.modulo+'/'+u.posizione)?.nome})),
   p:copia.programmi.map((p,i)=>i).filter(i=>copia.programmi[i]!==attuale.programmi[i]&&progOk(un64(copia.programmi[i]))),
+  q:copia.sequenze&&nd.seq?Array.from({length:NP},(_,i)=>i).filter(i=>copia.sequenze[i]!==attuale.sequenze?.[i]):[],
   l:copia.liveset!==attuale.liveset&&testaLS(copia.liveset)===testaLS(attuale.liveset),solo:attuale.unita.filter(u=>!nel.has(u.modulo+'/'+u.posizione)).length};
  const v=(id,p,t)=>{const l=document.createElement('li'),b=document.createElement('label'),c=document.createElement('input'),a=document.createElement('span'),x=document.createElement('span');c.type='checkbox';c.checked=true;c.dataset.k=id;c.onchange=contaScelte;a.className='p';a.textContent=p;x.textContent=t;b.append(c,a,x);l.append(b);return l};
  const el=diff.u.map((u,i)=>v('u'+i,MOD[u.modulo][0]+' '+(u.posizione+1),u.nome+(u.ora===undefined?' (ora vuoto)':u.ora===u.nome?' (ora una versione diversa)':' (ora '+u.ora+')')));
  if(diff.p.length){const n=diff.p.slice(0,6).map(i=>i+1+' '+nomeP(un64(copia.programmi[i]))).join(', ');el.push(v('p','Programmi',diff.p.length===1?'1 diverso: '+n:diff.p.length+' diversi: '+n+(diff.p.length>6?'…':'')))}
+ if(diff.q.length)el.push(v('q','Sequenze',conta(diff.q.length,'programma','programmi')+': '+diff.q.slice(0,8).map(i=>i+1+(copia.sequenze[i]?'':' (da togliere)')).join(', ')+(diff.q.length>8?'…':'')));
  if(diff.l)el.push(v('l','Live Set','Diversi'));
  $('rl').replaceChildren(...el);$('r3').hidden=!el.length;return el.length;
 }
@@ -456,8 +483,8 @@ function contaScelte(){const k=scelte().length;$('rg').disabled=busy||!k}
 $('cf').onclick=async()=>{
  $('r3').hidden=$('r4').hidden=true;attuale=diff=null;
  try{await lavora('cbar','mr2',async()=>{
-  await collega();attuale=await leggiTutto(passo('cbar','mr2'),partiDi(copia));const n=confronta(),solo=diff.solo?' Sul prologue ci sono anche '+(diff.solo===1?'1 unità che non è':diff.solo+' unità che non sono')+' nel file: non le tocco.':'';
-  say('mr2',n?'Confronto finito. Qui sotto trovi le differenze. Finora non è stato scritto niente.'+solo:'Programmi, unità e Live Set sono identici al file. Non c’è niente da ripristinare.'+solo,'ok');
+  await collega();attuale=await leggiTutto(passo('cbar','mr2'),partiDi(copia));const n=confronta(),solo=diff.solo?' Sul prologue ci sono anche '+(diff.solo===1?'1 unità che non è':diff.solo+' unità che non sono')+' nel file: non le tocco.':'',senza=nSeq(copia)&&!nd.seq?' Il file contiene anche '+conta(nSeq(copia),'sequenza','sequenze')+': per ripristinarle serve Prologue Lab 1.2.':'';
+  say('mr2',n?'Confronto finito. Qui sotto trovi le differenze. Finora non è stato scritto niente.'+solo+senza:'Programmi, unità e Live Set sono identici al file. Non c’è niente da ripristinare.'+solo+senza,'ok');
  })}catch(e){attuale=null;say('mr2',e.message+' Non è stato scritto niente.','bad')}
 };
 async function scrivi(c,ms,che){
@@ -465,9 +492,9 @@ async function scrivi(c,ms,che){
  catch(e){if(e.nak!==0x24||k>4)throw Error(che+': '+e.message);await wait(800)}
 }
 const conta=(n,a,b)=>n===1?'1 '+a:n+' '+b;
-/* Scrive e rilegge. piano: s = scambi fatti dal prologue, v = posizioni unità da svuotare, u = unità, p = [posizione, dati], l = Live Set. */
+/* Scrive e rilegge. piano: s = scambi fatti dal prologue, v = posizioni unità da svuotare, u = unità, p = [posizione, dati], q = sequenze [posizione, dati o null], l = Live Set. */
 async function applica(piano,pr,esito){
- const {s:ss=[],v=[],u:us,p:ps,l}=piano,tot=ss.length*20+v.length*4+us.length*20+ps.length*2+1;let n=0;scrivo=true;
+ const {s:ss=[],v=[],u:us,p:ps,q:qs=[],l}=piano,tot=ss.length*20+v.length*4+us.length*20+ps.length*2+qs.length*6+1;let n=0;scrivo=true;
  for(const {modulo:m,a,b} of ss){
   const che=MOD[m][0]+' '+(a+1)+' e '+(b+1),t=x=>leggi([0x19,m,x],0x49),ug=(x,y)=>!x&&!y||x&&y&&same(x,y);pr(n/tot,'Scambio '+che);const x=await t(a),y=await t(b);
   await scrivi([0x1E,m,a,b],60000,che);need(ug(await t(b),x)&&ug(await t(a),y),che+': lo scambio non risulta.');n+=20;esito.s++;{const ka=m+'/'+a,kb=m+'/'+b,p=daMac.get(ka),q=daMac.get(kb);q?daMac.set(ka,q):daMac.delete(ka);p?daMac.set(kb,p):daMac.delete(kb)}log('Scambiate e verificate: '+che);
@@ -489,17 +516,18 @@ async function applica(piano,pr,esito){
  if(ps.length){pr(n/tot,'Aspetto che il prologue finisca di scrivere');await wait(1500)}
  for(const [i,d] of ps){if(n%10<2)pr(n/tot,'Verifico i programmi: '+(i+1));for(let k=0;;k++){if(b64(await leggiP(i))===d)break;need(k<20,'Programma '+(i+1)+': la rilettura non coincide.');await wait(1000)}n++;esito.p++}
  if(l){need(b64(await leggi([0x16],0x46))===l,'Live Set: la rilettura non coincide.');esito.l=1}
+ for(const [i,d] of qs){pr(n/tot,(d?'Scrivo':'Tolgo')+' la sequenza del programma '+(i+1));await scriviS(i,d);const r=await doppia(()=>leggiS(i),'sequenza del programma '+(i+1));need((r?b64(r):null)===(d||null),'Sequenza del programma '+(i+1)+': la rilettura non coincide.');n+=6;esito.q++}
  scrivo=false;
 }
-const nuovoEsito=()=>({s:0,v:0,u:0,p:0,l:0,corte:0}),elenca=e=>[e.s&&conta(e.s,'scambio di unità','scambi di unità'),e.v&&conta(e.v,'posizione svuotata','posizioni svuotate'),e.u&&conta(e.u,'unità logue','unità logue'),e.p&&conta(e.p,'programma','programmi'),e.l&&'Live Set'].filter(Boolean).join(', ');
+const nuovoEsito=()=>({s:0,v:0,u:0,p:0,q:0,l:0,corte:0}),elenca=e=>[e.s&&conta(e.s,'scambio di unità','scambi di unità'),e.v&&conta(e.v,'posizione svuotata','posizioni svuotate'),e.u&&conta(e.u,'unità logue','unità logue'),e.p&&conta(e.p,'programma','programmi'),e.q&&conta(e.q,'sequenza','sequenze'),e.l&&'Live Set'].filter(Boolean).join(', ');
 const corte=e=>e.corte?' Di '+conta(e.corte,'unità','unità')+' ho riletto solo l’intestazione, perché il codice arriva spezzato al browser.':'';
 $('rg').onclick=async()=>{
- const sc=scelte(),us=diff.u.filter((u,i)=>sc.includes('u'+i)),ps=sc.includes('p')?diff.p:[],ls=sc.includes('l'),es=nuovoEsito();
- if(!confirm('Scrivere sul prologue '+[us.length&&conta(us.length,'unità','unità'),ps.length&&conta(ps.length,'programma','programmi'),ls&&'i Live Set'].filter(Boolean).join(', ')+'?\n\nQuello che c’è ora in quelle posizioni viene sostituito.'))return;
+ const sc=scelte(),us=diff.u.filter((u,i)=>sc.includes('u'+i)),ps=sc.includes('p')?diff.p:[],qs=sc.includes('q')?diff.q:[],ls=sc.includes('l'),es=nuovoEsito();
+ if(!confirm('Scrivere sul prologue '+[us.length&&conta(us.length,'unità','unità'),ps.length&&conta(ps.length,'programma','programmi'),qs.length&&conta(qs.length,'sequenza','sequenze'),ls&&'i Live Set'].filter(Boolean).join(', ')+'?\n\nQuello che c’è ora in quelle posizioni viene sostituito.'))return;
  $('r4').hidden=false;const pr=passo('rbar','mr3');
  try{await lavora('rbar','mr3',async()=>{
   await collega();await scarica(attuale,'Prologue_prima_del_ripristino');
-  await applica({u:us,p:ps.map(i=>[i,copia.programmi[i]]),l:ls&&copia.liveset},pr,es);log('Ripristino verificato: '+elenca(es));
+  await applica({u:us,p:ps.map(i=>[i,copia.programmi[i]]),q:qs.map(i=>[i,copia.sequenze[i]||null]),l:ls&&copia.liveset},pr,es);log('Ripristino verificato: '+elenca(es));
   say('mr3','Fatto. Riscritti e riletti senza differenze: '+elenca(es)+'.'+corte(es)+' Ora puoi spegnere e riaccendere il prologue. Per un ultimo controllo ripeti il confronto.','ok');
  })}catch(e){
   scrivo=false;say('mr3',e.message+(elenca(es)?' Già ripristinati e verificati: '+elenca(es)+'.':'')+' Lascia acceso il prologue per qualche secondo, poi ripeti il confronto: ti mostrerà solo ciò che manca.','bad');
@@ -510,14 +538,15 @@ $('rg').onclick=async()=>{
 // ---- librarian: si lavora su una copia, lo strumento cambia solo con «Scrivi»
 let lib=null,orig=null,passato=[],vassoio=[],vista='u',ancora=null;const sel={u:new Set,p:new Set,t:new Set};
 const PIATT={1:['prologue','prlgunit'],2:['minilogue-xd','mnlgxdunit'],3:['nutekt-digital','ntkdigunit']},NMOD={1:'modfx',2:'delfx',3:'revfx',4:'osc'},FIRMA={1:'UMOD',2:'UDEL',3:'UREV',4:'UOSC'};
-const clona=o=>({u:{...o.u},p:o.p.slice(),l:o.l}),daBackup=o=>({u:Object.fromEntries([...o.unita,...o.senzaCodice||[]].map(u=>[u.modulo+'/'+u.posizione,{nome:u.nome,dati:u.dati||null}])),p:o.programmi.slice(),l:o.liveset});
+const clona=o=>({u:{...o.u},p:o.p.slice(),q:{...o.q},l:o.l}),daBackup=o=>({u:Object.fromEntries([...o.unita,...o.senzaCodice||[]].map(u=>[u.modulo+'/'+u.posizione,{nome:u.nome,dati:u.dati||null}])),p:o.programmi.slice(),q:{...o.sequenze},l:o.liveset});
+const metteS=(i,d)=>{if(d&&nd?.seq)lib.q[i]=d;else delete lib.q[i]};
 const modulo=k=>+k.split('/')[0],posto=k=>+k.split('/')[1],nomeK=k=>MOD[modulo(k)][0]+' '+(posto(k)+1);
 function modifiche(){
- if(!lib)return {n:0,s:[],v:[],u:[],p:[],l:null};const s=[],v=[],u=[],p=[],ora={...orig.u};
+ if(!lib)return {n:0,s:[],v:[],u:[],p:[],q:[],l:null};const qq=[...new Set([...Object.keys(orig.q),...Object.keys(lib.q)])].filter(i=>orig.q[i]!==lib.q[i]).map(i=>[+i,lib.q[i]||null]).sort((a,b)=>a[0]-b[0]);const s=[],v=[],u=[],p=[],ora={...orig.u};
  // le unità di cui manca il codice si spostano con il comando di scambio del prologue
  for(const [k,x] of Object.entries(lib.u))if(!x.dati){const da=Object.keys(ora).find(j=>ora[j]===x);if(da===k)continue;s.push({modulo:modulo(k),a:posto(da),b:posto(k)});const y=ora[k];ora[k]=x;if(y)ora[da]=y;else delete ora[da]}
  for(const k of new Set([...Object.keys(ora),...Object.keys(lib.u)])){const a=ora[k],b=lib.u[k],q={modulo:modulo(k),posizione:posto(k)};if(a===b||a&&b&&a.dati&&a.dati===b.dati)continue;if(!b)v.push(q);else u.push({...q,nome:b.nome,dati:b.dati})}
- lib.p.forEach((d,i)=>{if(d!==orig.p[i])p.push([i,d])});const l=lib.l!==orig.l?lib.l:null;return {n:s.length+v.length+u.length+p.length+(l?1:0),s,v,u,p,l};
+ lib.p.forEach((d,i)=>{if(d!==orig.p[i])p.push([i,d])});const l=lib.l!==orig.l?lib.l:null;return {n:s.length+v.length+u.length+p.length+qq.length+(l?1:0),s,v,u,p,q:qq,l};
 }
 const cambia=f=>{passato.push(clona(lib));if(passato.length>100)passato.shift();f();disegna()};
 /* Un programma usa un'unità solo se la sta richiamando: oscillatore dei due timbri, modulazione, delay o riverbero. */
@@ -583,7 +612,7 @@ async function esportaP(ii){
 }
 const voceP=(d,da)=>{need(progOk(d),'non contiene un programma prologue');return {t:'p',nome:nomeP(d),dati:b64(d),da}},voceU=(m,d,da)=>({t:'u',m,nome:nomeU(d),dati:b64(d),da});
 async function voci(b,nome){
- if(/\.prologuelab$/i.test(nome)){const o=await apri(new TextDecoder().decode(b));return [...o.unita.map(u=>({t:'u',m:u.modulo,nome:u.nome,dati:u.dati,da:nome+' · '+(u.posizione+1)})),...o.programmi.filter(p=>progOk(un64(p))).map((p,i)=>({t:'p',nome:nomeP(un64(p)),dati:p,da:nome+' · '+(i+1)}))]}
+ if(/\.prologuelab$/i.test(nome)){const o=await apri(new TextDecoder().decode(b));return [...o.unita.map(u=>({t:'u',m:u.modulo,nome:u.nome,dati:u.dati,da:nome+' · '+(u.posizione+1)})),...o.programmi.map((p,i)=>({t:'p',nome:nomeP(un64(p)),dati:p,seq:o.sequenze?.[i],da:nome+' · '+(i+1)+(o.sequenze?.[i]?' · sequenza':'')})).filter(v=>progOk(un64(v.dati)))]}
  if(b.length===336)return [voceP(b,nome)];
  if(b[0]===0xF0){const k=registraMac(b);if(k)return Object.assign([],{mac:k});const r=[];for(let i=0;i<b.length;){const f=b.indexOf(0xF7,i);need(b[i]===0xF0&&f>0,'SysEx incompleto');const m=b.subarray(i,f);if(m[1]===0x42&&m[3]===0&&m[4]===1&&m[5]===0x4B&&(m[6]===0x4C||m[6]===0x40))r.push(voceP(un7(m.subarray(m[6]===0x40?7:9)),nome));i=f+1}need(r.length,'nessun programma prologue nel file');return r}
  const z=await leggiZip(b),man=[...z.keys()].filter(k=>/(^|\/)manifest\.json$/.test(k)),pr=[...z.keys()].filter(k=>/\.prog_bin$/.test(k)).sort();
@@ -603,7 +632,7 @@ function mettiVoci(vv,verso){
  if(pp.length&&pos===null&&verso===undefined)return say('ml','Scegli prima, nell’elenco Programmi, la posizione da cui cominciare.','bad');
  cambia(()=>{
   for(const u of uu){let k=uu.length===1&&punto&&modulo(punto)===u.m?punto:null;if(!k)for(let s=0;s<MOD[u.m][1]&&!k;s++)if(!lib.u[u.m+'/'+s])k=u.m+'/'+s;if(!k){no.push(u.nome);continue}lib.u[k]={nome:u.nome,dati:u.dati};fatte.push(u.nome+' in '+nomeK(k));sel.u=new Set([k])}
-  if(pp.length){const p=lib.p.slice(),da=pos;for(const v of pp){if(pos>=NP){no.push(v.nome);continue}p[pos++]=v.dati}lib.p=p;if(pos>da)fatte.push(pos-da===1?pp[0].nome+' nella posizione '+(da+1):pos-da+' programmi nelle posizioni '+(da+1)+'–'+pos)}
+  if(pp.length){const p=lib.p.slice(),da=pos;for(const v of pp){if(pos>=NP){no.push(v.nome);continue}metteS(pos,v.seq);p[pos++]=v.dati}lib.p=p;if(pos>da)fatte.push(pos-da===1?pp[0].nome+' nella posizione '+(da+1):pos-da+' programmi nelle posizioni '+(da+1)+'–'+pos)}
  });
  if(!fatte.length)passato.pop();say('ml',(fatte.length?'Messi nel librarian: '+fatte.join(', ')+'.':'')+(no.length?' Senza posto: '+no.join(', ')+'.':''),no.length?'bad':'ok');
 }
@@ -615,7 +644,7 @@ function scambia(a,b,copia){
   cambia(()=>{const x=lib.u[a],y=lib.u[b];lib.u[b]=x;if(!copia)lib.u[a]=y;for(const k of [a,b])if(!lib.u[k])delete lib.u[k];if(!copia&&$('suc').checked)n=segui(modulo(a),posto(a),posto(b));sel.u=new Set([b])});
   return say('ml',copia?'Copiata in '+nomeK(b)+'.':'Scambiate '+nomeK(a)+' e '+nomeK(b)+'.'+(n?' Aggiornati '+conta(n,'programma','programmi')+'.':''),'ok');
  }
- cambia(()=>{const p=lib.p.slice();[p[a],p[b]]=copia?[p[a],p[a]]:[p[b],p[a]];lib.p=p;if(!copia&&$('spc').checked)refLS().forEach((r,x)=>r.forEach((n,i)=>{if(n===a||n===b)metteLS(x,i,n===a?b:a)}));sel.p=new Set([b])});
+ cambia(()=>{const p=lib.p.slice();[p[a],p[b]]=copia?[p[a],p[a]]:[p[b],p[a]];lib.p=p;const x=lib.q[a],y=lib.q[b];metteS(b,x);if(!copia)metteS(a,y);if(!copia&&$('spc').checked)refLS().forEach((r,x)=>r.forEach((n,i)=>{if(n===a||n===b)metteLS(x,i,n===a?b:a)}));sel.p=new Set([b])});
  say('ml',copia?'Copiato nella posizione '+(b+1)+'.':'Scambiate le posizioni '+(a+1)+' e '+(b+1)+'.','ok');
 }
 $('ls').onclick=$('lk').onclick=e=>{
@@ -650,7 +679,7 @@ $('lr').onclick=async()=>{
  catch(e){say('ml',e.message+' Sul prologue non è cambiato niente.','bad')}
 };
 $('lw').onclick=async()=>{
- const m=modifiche(),es=nuovoEsito(),t=[m.s.length&&'scambiare '+conta(m.s.length,'coppia di posizioni','coppie di posizioni'),m.v.length&&'svuotare '+conta(m.v.length,'posizione','posizioni'),m.u.length&&'scrivere '+conta(m.u.length,'unità','unità'),m.p.length&&'scrivere '+conta(m.p.length,'programma','programmi'),m.l&&'aggiornare i Live Set'].filter(Boolean).join(', ');
+ const m=modifiche(),es=nuovoEsito(),t=[m.s.length&&'scambiare '+conta(m.s.length,'coppia di posizioni','coppie di posizioni'),m.v.length&&'svuotare '+conta(m.v.length,'posizione','posizioni'),m.u.length&&'scrivere '+conta(m.u.length,'unità','unità'),m.p.length&&'scrivere '+conta(m.p.length,'programma','programmi'),m.q.length&&'aggiornare '+conta(m.q.length,'sequenza','sequenze'),m.l&&'aggiornare i Live Set'].filter(Boolean).join(', ');
  const restano=new Set(Object.values(lib.u)),perse=Object.values(orig.u).filter(u=>!u.dati&&!restano.has(u));
  if(!confirm('Sul prologue sto per '+t+'.\n\nPrima scarico un backup di com’è ora.'+(perse.length?'\n\nAttenzione, nel backup manca il codice di: '+perse.map(u=>u.nome).join(', ')+'.':'')+'\n\nNon spegnere e non staccare il cavo fino al messaggio finale.'))return;
  try{await lavora('lbar','ml',async()=>{
@@ -658,8 +687,9 @@ $('lw').onclick=async()=>{
   const diverso=()=>Error('Il prologue è cambiato dopo la lettura: rileggilo e ripeti le modifiche.');
   for(const q of [...m.v,...m.u,...m.s.flatMap(x=>[{modulo:x.modulo,posizione:x.a},{modulo:x.modulo,posizione:x.b}])]){const a=orig.u[q.modulo+'/'+q.posizione],x=await leggi([0x19,q.modulo,q.posizione],0x49);if(!a!==!x||a&&(a.dati?!same(x,un64(a.dati).subarray(0,x.length)):nomeU(x)!==a.nome))throw diverso()}
   for(const [i] of m.p)if(b64(await leggiP(i))!==orig.p[i])throw diverso();
+  for(const [i] of m.q){const x=await leggiS(i);if((x?b64(x):undefined)!==orig.q[i])throw diverso()}
   await scarica(orig.grezzo,'Prologue_prima_del_librarian');await applica(m,pr,es);
-  const g=orig.grezzo;orig=clona(lib);orig.grezzo={...g,creato:new Date().toISOString(),programmi:lib.p.slice(),liveset:lib.l,unita:[],senzaCodice:[]};
+  const g=orig.grezzo;orig=clona(lib);orig.grezzo={...g,creato:new Date().toISOString(),programmi:lib.p.slice(),...g.sequenze?{sequenze:{...lib.q}}:{},liveset:lib.l,unita:[],senzaCodice:[]};
   for(const [k,u] of Object.entries(lib.u))(u.dati?orig.grezzo.unita:orig.grezzo.senzaCodice).push({modulo:modulo(k),posizione:posto(k),nome:u.nome,...u.dati?{dati:u.dati}:{}});if(!orig.grezzo.senzaCodice.length)delete orig.grezzo.senzaCodice;
   passato=[];disegna();log('Librarian, scritto e verificato: '+elenca(es));say('ml','Fatto. Scritti e riletti: '+elenca(es)+'.'+corte(es),'ok');
  })}catch(e){const s=scrivo;scrivo=false;if(s){lib=orig=null;passato=[];disegna()}say('ml',e.message+(s?(elenca(es)?' Già scritti e verificati: '+elenca(es)+'.':'')+' Leggi di nuovo il prologue per vedere che cosa manca. Il backup di prima è nei download.':' Non è stato scritto niente.'),'bad')}
@@ -695,7 +725,7 @@ function disegnaU(){
   d.append(h,l);return d}));
 }
 function disegnaP(){
- const c=$('lh').value.trim().toLowerCase(),y=$('pl2').scrollTop,el=[];lib.p.forEach((t,i)=>{const d=un64(t),n=nomeP(d);if(c&&!n.toLowerCase().includes(c)&&String(i+1)!==c)return;const us=[4,1,2,3].flatMap(m=>[...new Set(richiami(d,m).map(([o,b])=>d[o]-b))].map(s=>lib.u[m+'/'+s]?.nome||MOD[m][0]+' '+(s+1)+' vuota'));const x=voce('p',i,i+1,n,us.join(', '),t!==orig.p[i]?'mod':'');x.draggable=true;el.push(x)});
+ const c=$('lh').value.trim().toLowerCase(),y=$('pl2').scrollTop,el=[];lib.p.forEach((t,i)=>{const d=un64(t),n=nomeP(d);if(c&&!n.toLowerCase().includes(c)&&String(i+1)!==c)return;const us=[4,1,2,3].flatMap(m=>[...new Set(richiami(d,m).map(([o,b])=>d[o]-b))].map(s=>lib.u[m+'/'+s]?.nome||MOD[m][0]+' '+(s+1)+' vuota'));if(lib.q[i])us.push('sequenza');const x=voce('p',i,i+1,n,us.join(', '),t!==orig.p[i]||lib.q[i]!==orig.q[i]?'mod':'');x.draggable=true;el.push(x)});
  $('pl2').replaceChildren(...el);$('pl2').scrollTop=y;
 }
 function disegnaL(){

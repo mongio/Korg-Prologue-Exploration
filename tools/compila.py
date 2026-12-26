@@ -29,7 +29,9 @@ def modifiche(korg):
     for a, prima, nome, bl in ((0x0801ABF6, 0x08027578, 'i_tick', 1), (0x08017814, 0x0801CCE8, 'i_suono', 1), (0x08050FD4, 0x08040A2C, 'i_grafica', 1),
                                (0x08050FAE, 0x0800FFE4, 'i_avvio', 1), (0x08022DD2, 0x08040E34, 'i_tasti', 0), (0x08022E1A, 0x08040FBC, 'i_rotella', 0), (0x080156F6, 0x08014C0C, 'sysex', 0),
                                (0x08017B0C, 0x08040E18, 'i_programma', 1), (0x08017926, 0x080197EC, 'tasto_on', 1), (0x0801795A, 0x080197FA, 'tasto_off', 1),
-                               (0x0801796A, 0x080197FA, 'tasto_off', 1), (0x08017972, 0x080197FA, 'tasto_off', 1)):
+                               (0x0801796A, 0x080197FA, 'tasto_off', 1), (0x08017972, 0x080197FA, 'tasto_off', 1),
+                               (0x08042678, 0x080429A2, 'scegli', 1), (0x08042344, 0x08041BCC, 'preferito', 1), (0x0804243E, 0x08041BCC, 'preferito', 1), (0x0804AF5C, 0x08043644, 'scrivi', 1),
+                               (0x0804C048, 0x08043B88, 'voce_leggi', 1), (0x0804C050, 0x08043B58, 'voce_min', 1), (0x0804C058, 0x08043B70, 'voce_max', 1), (0x0804BE6C, 0x08043BA8, 'voce_scrivi', 0), (0x0804BCB4, 0x080418F4, 'voce_testo', 1)):
         m.append((a, salto(a, prima, bl), salto(a, S[nome], bl), 'raccordo ' + nome))
     m += [(0x08044534, bytes.fromhex('2de9f04f'), salto(0x08044534, S['i_param'], 0), 'raccordo i_param'),
           (0x0801A1AA, orig(0x0801A1AA, 6), salto(0x0801A1AA, S['i_tipo'], 0) + b'\x00\xbf', 'raccordo i_tipo'),
@@ -37,6 +39,11 @@ def modifiche(korg):
           (0x0804CF1E, b'\x05\x2b', b'\x0f\x2b', 'ultimo tipo nel giro del tasto TYPE'),
           (0x0804CF22, orig(0x0804CF22, 2), b'\x00\x23', 'dopo l\'ultimo tipo si torna al primo'),
           (0x08046624, struct.pack('<I', 0x08068898), struct.pack('<I', S['nomi_tipi'] - 0x10), 'nomi dei tipi')]
+    for a in (0x08015698, 0x080156AE, 0x080156C2):         # Start, Continue, Stop MIDI: ldrb.w r3, [r6, #0x8d]
+        m.append((a, bytes.fromhex('96f88d30'), salto(a, S['i_midi'], 1), 'raccordo i_midi'))
+    g = 0x080695F4 + 4 * 0x8C                              # GLOBAL 5: da quattro a cinque voci
+    m += [(g + 4, b'\x04\0\0\0', b'\x05\0\0\0', 'GLOBAL 5: numero di voci'), (g + 0x18, b'\0' * 4, struct.pack('<I', S['nome_voce']), 'GLOBAL 5: nome della voce aggiunta'),
+          (g + 0x40, b'\0\0', b'\x19\0', 'GLOBAL 5: numero della voce aggiunta')]
     p = 0x0806EE68 + 0x388 + 0x3F * 28 + 0x12
     m.append((p, b'\x05\x00', b'\x0f\x00', 'valore massimo del parametro tipo'))
     assert orig(0x0801A1AA, 2) == b'\x05\x2b' and orig(0x0804CF22, 2) == b'\x53\x1f', (orig(0x0801A1AA, 6).hex(), orig(0x0804CF22, 2).hex())

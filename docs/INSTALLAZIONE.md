@@ -2,7 +2,7 @@
 
 > Riuscita su un prologue-8, da Mac con Chrome.
 
-La pagina `build/Prologue-Lab-0.5.html` si costruisce con `python3 tools/costruisci.py`. Contiene Prologue Lab 1.1, la build di prova e il firmware Korg originale. Va aperta come file locale in **Chrome**, su Mac o PC.
+La pagina `build/Prologue-Lab-0.6.html` si costruisce con `python3 tools/costruisci.py`. Contiene Prologue Lab 1.2, la build di prova e il firmware Korg originale. Va aperta come file locale in **Chrome**, su Mac o PC.
 
 ## Prima
 
@@ -28,4 +28,4 @@ Non usare [5] o [6] insieme a [EXIT] + [SHIFT]: avviano l'aggiornamento di voci 
 
 ## Cosa è stato provato
 
-Su un prologue-8 vero: installazione di Prologue Lab 1.1 da Korg 2.10. In emulazione, contro il bootloader Korg: installazione, ritorno all'originale, blocco danneggiato, cavo staccato e recupero. Restano fuori USB elettrico, alimentazione, memoria reale e pannello.
+Su un prologue-8 vero: installazione di Prologue Lab 1.1 da Korg 2.10. La 1.2 non è ancora stata installata. In emulazione, contro il bootloader Korg: installazione, ritorno all'originale, blocco danneggiato, cavo staccato e recupero. Restano fuori USB elettrico, alimentazione, memoria reale e pannello.

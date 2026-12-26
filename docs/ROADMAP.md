@@ -12,9 +12,10 @@
 - [x] HOLD +/− e HOLD +, con finestra grande.
 - [x] Nuovi tipi di arpeggio. Provati solo in emulazione.
 - [x] Sequencer in tempo reale con motion recording.
-- [ ] Una sequenza per ogni programma, salvata con WRITE e compresa nel backup.
-- [ ] Correggere i [difetti noti](PROLOGUE_LAB_1.md#difetti-noti): display durante il motion, HOLD e LATCH.
-- [ ] Registrazione a passi, pause e legature, trasposizione, uscita MIDI della sequenza.
+- [x] Una sequenza per ogni programma, salvata con WRITE e compresa nel backup. Provata solo in emulazione.
+- [x] 64 passi, terzine, quantizzazione disattivabile, registrazione a passi con pause e legature, Start e Stop MIDI disattivabili da GLOBAL. Provati solo in emulazione.
+- [ ] Provare la 1.2 su un prologue-8 vero: salvataggio, display durante il motion, HOLD e LATCH.
+- [ ] Trasposizione e uscita MIDI della sequenza.
 - [ ] Scorciatoie per i due timbri.
 - [ ] Modi d'ottava, swing, Length, Step Offset, ratchet.
 - [ ] Modulazione, delay e riverbero insieme e in serie, come su minilogue xd e NTS-1. Da capire perché Korg l'ha escluso: memoria, tempo di calcolo, comandi o formato dei programmi.

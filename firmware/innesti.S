@@ -59,6 +59,13 @@ FN i_programma
   bl cambio_programma
   pop {r0-r3, r4, lr}
   b.w K_PROGRAMMA
+/* al posto di ldrb.w r3, [r6, #0x8d] nei tre rami di tempo reale: r4 = messaggio - F8 */
+FN i_midi
+  push {r4, lr}
+  mov r0, r4
+  bl midi_tempo
+  ldrb.w r3, [r6, #0x8d]
+  pop {r4, pc}
 /* dentro il passo dell'arpeggiatore: r3 = tipo, r4 = stato, [sp,#4] = ottava */
 FN i_tipo
   cmp r3, #5

@@ -46,6 +46,8 @@ struct par { u32 f, nome, nome2; u16 off, sub, min, max, pre, sempre; u8 timbro,
 #define PAR          ((const volatile struct par *)0x20000388)
 #define TIMBRO       B(0x200115d8 + 0x164)
 #define UN_TIMBRO    B(0x200115d8 + 0x2b8)
+#define VM_DEPTH     0x44                   /* VOICE MODE DEPTH */
+#define VM_MUTO      B(0x20007714 + 0x7ee)  /* 1 = il prossimo cambio non apre la finestra; Korg lo usa in 0x08020990 */
 #define k_leggi      ((u32 (*)(u32, u32))K(0x08044354))             /* timbro, parametro */
 
 /* display e LED */
@@ -58,3 +60,24 @@ struct par { u32 f, nome, nome2; u16 off, sub, min, max, pre, sempre; u8 timbro,
 #define k_dialogo    ((u32 (*)(u32))K(0x0804b748))
 #define k_bloccato   ((u32 (*)(void))K(0x080212d4))
 #define k_live       ((u32 (*)(void))K(0x0804e588))
+
+/* programmi: numero corrente, elenco mostrato sul pannello, scelta con la manopola e con i tasti, scrittura */
+#define PROGRAMMA    H(0x2001220c)
+#define ELENCO       W(0x20013c8c + 0x10)
+#define ELENCO_I     H(0x20013c8c + 0x14)
+#define ELENCO_N     H(0x20013c8c + 0x16)
+#define k_scegli     ((u32 (*)(s32))K(0x080429a2))                  /* 1 = programma cambiato */
+#define k_preferito  ((void (*)(void))K(0x08041bcc))
+#define k_scrivi_programma ((u32 (*)(u32, u32))K(0x08043644))       /* posto, 8 = programma in uso; 1 = scritto */
+
+/* memoria esterna, con la protezione Korg per l'uso da piu compiti. 0 = riuscito */
+#define k_leggi_flash ((u32 (*)(u32, void *, u32))K(0x0801730c))
+#define k_scrivi     ((u32 (*)(u32, const void *, u32))K(0x08017338))
+#define k_cancella   ((u32 (*)(u32))K(0x08017364))                  /* settore da 4 KB */
+
+/* menu GLOBAL: valore, limiti e scrittura di una voce; numero in testo */
+#define k_globale        ((s32 (*)(u32))K(0x08043b88))
+#define k_globale_min    ((s32 (*)(u32))K(0x08043b58))
+#define k_globale_max    ((s32 (*)(u32))K(0x08043b70))
+#define k_globale_scrivi ((void (*)(u32, s32, u32))K(0x08043ba8))
+#define k_numero         ((void (*)(char *, s32))K(0x080418f4))

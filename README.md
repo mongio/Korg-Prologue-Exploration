@@ -2,7 +2,7 @@
 
 Studio del firmware di sistema del **Korg prologue** (8 e 16 voci, versione 2.10) per aggiungere funzioni nuove senza togliere niente di quelle originali.
 
-> **Stato: sperimentale.** Prologue Lab 1.1 è installato e funziona su un solo prologue-8, con sistema 2.10 e un Mac. Le prove sullo strumento sono ancora brevi, il resto è verificato in emulazione. Una scrittura del firmware andata male può rendere inutilizzabile lo strumento. Usalo solo se accetti questo rischio.
+> **Stato: sperimentale.** Prologue Lab 1.1 è installato e funziona su un solo prologue-8, con sistema 2.10 e un Mac. La versione 1.2, nel codice attuale, è verificata solo in emulazione. Una scrittura del firmware andata male può rendere inutilizzabile lo strumento. Usalo solo se accetti questo rischio.
 
 Il repository **non contiene firmware Korg**. Gli strumenti lavorano sul file ufficiale che ognuno scarica da Korg.
 
@@ -50,7 +50,7 @@ playwright install chromium
 
 I file finiscono in `build/`. Contengono codice Korg: sono per uso personale e Git li ignora. Per usare un Chrome già installato, indica il percorso nella variabile `CHROME`.
 
-Si costruiscono Prologue Lab 1.1 e una build di prova che cambia **una sola scritta** nel menu.
+Si costruiscono Prologue Lab 1.2 e una build di prova che cambia **una sola scritta** nel menu.
 
 ## In English
 

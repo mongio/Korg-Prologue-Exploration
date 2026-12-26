@@ -71,15 +71,24 @@ Un'unità inviata è formata da 1024 byte di intestazione, codice e 132 zeri. Fo
 
 ## Lettura a blocchi
 
-Prologue Lab 1.1 aggiunge un comando di sola lettura. Korg ignora questo codice.
+Prologue Lab 1.1 e successivi aggiungono un comando di sola lettura. Korg ignora questo codice.
 
 - Richiesta: `F0 42 3g 00 01 4B 7A mm ss ll hh F7`, con `ll hh` numero del blocco da 128 byte.
 - Risposta: `F0 42 3g 00 01 4B 7B mm ss ll hh`, dati a 7 bit, somma su due byte da 7 bit, `F7`.
 - I dati sono quelli del comando `1A`: dimensione, codice di controllo e unità.
-- Con `mm` a 0 la risposta contiene la versione del comando, oggi 2.
+- Con `mm` a 0 la risposta contiene la versione del comando: 2 con la 1.1, 3 con la 1.2.
 
 Con il firmware Korg la pagina salva solo i nomi delle unità spezzate e lo dichiara. Per completarle si usa il [programma per Mac](BACKUP_DAL_MAC.md).
 
+## Sequenze
+
+Con Prologue Lab 1.2 il backup dei programmi comprende le loro sequenze, nel campo `sequenze`: numero del programma da 0 e dati in base64. Il ripristino le confronta come il resto e toglie quelle che nel file non ci sono. Un backup senza questo campo non le tocca. Nel librarian la sequenza segue il proprio programma.
+
+- `7A 05 pp bb hh`: blocco `bb` della sequenza del programma `pp + 128 × hh`. Nessun dato se non c'è.
+- `7A 06 00 00 00`: elenco dei programmi con sequenza, un bit ciascuno.
+- `7C pp hh bb`, 128 byte a 7 bit, somma: scrive un blocco. Risposta `7D pp hh bb 01`. Il blocco 127, con la lunghezza su due byte, controlla e salva.
+- `7A 07 00 00 00`: esito dell'ultima scrittura. 0 in corso, 1 riuscita, altri valori errore.
+
 ## Backup parziali
 
-Il campo `parti` elenca che cosa contiene il file: `p` programmi con Live Set, accordature e impostazioni, `4` oscillatori, `1` modulazioni, `2` delay, `3` riverberi. Se manca, il backup è completo. Confronto e ripristino toccano solo quelle parti.
+Il campo `parti` elenca che cosa contiene il file: `p` programmi con sequenze, Live Set, accordature e impostazioni, `4` oscillatori, `1` modulazioni, `2` delay, `3` riverberi. Se manca, il backup è completo. Confronto e ripristino toccano solo quelle parti.

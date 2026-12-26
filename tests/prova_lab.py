@@ -42,16 +42,18 @@ import re, subprocess
 from comune import BUILD
 def offsets():
     """posizioni dei campi, chieste al compilatore: la prova legge la stessa struttura del firmware"""
-    campi = 'magia seq play rec motion pagina lun ris dir swing gate dest morbido scelta hold passo dopo t attivi p c attesa'.split()
-    src = '#include "%s"\n' % (R / 'firmware/prologue_lab.c') + ''.join('unsigned X_%s=__builtin_offsetof(struct stato,%s);' % (c, c) for c in campi) + 'unsigned X__passo=sizeof(struct passo),X__corsia=sizeof(struct corsia),X__stato=sizeof(struct stato);'
+    campi = 'magia seq play rec pagina scelta hold passo dopo t attesa q banco sporca passi qui usati archivio pieno colma fermo rx_esito salva pacco'.split(); dentro = 'lun ris dir swing gate dest morbido motion quant attivi p c'.split()
+    src = '#include "%s"\n' % (R / 'firmware/prologue_lab.c') + ''.join('unsigned X_%s=__builtin_offsetof(struct stato,%s);' % (c, c) for c in campi) + ''.join('unsigned X_%s=__builtin_offsetof(struct seq,%s);' % (c, c) for c in dentro) + 'unsigned X__seq=sizeof(struct seq),X__passo=sizeof(struct passo),X__corsia=sizeof(struct corsia),X__stato=sizeof(struct stato);'
     from compila import FLAG
     out = subprocess.run(['clang'] + [f for f in FLAG if f != '-Werror'] + ['-S', '-xc', '-', '-o', '-'], input=src, capture_output=True, text=True, check=True).stdout
     d = {m[0]: int(m[1]) for m in re.findall(r'X_(\w+):\n\s+\.long\s+(\d+)', out)}
     for m in re.findall(r'\.comm\s+X_(\w+)|\bX_(\w+):\n\s+\.space', out): pass
-    return d
-OFF = offsets(); OFF.setdefault('magia', 0)
-g8 = lambda s, c: s.u.mem_read(ST + OFF[c], 1)[0]
-def p8(s, c, v): s.w8(ST + OFF[c], v & 255)
+    return {**{c: 0 for c in campi + dentro}, **d}, dentro
+OFF, DENTRO = offsets()
+def dove(s, c): return (s.r(ST + OFF['q']) if c in DENTRO else ST) + OFF[c]
+g8 = lambda s, c: s.u.mem_read(dove(s, c), 1)[0]
+def p8(s, c, v): s.w8(dove(s, c), v & 255)
+assert OFF['_stato'] < 0x10000
 
 def sequencer():
     s = Strumento(); rec(s); ok('REC da fermo: attende la prima nota', g8(s, 'rec') and not g8(s, 'play') and s.popup_() == ['SEQ ON', 'REC Ready'])
@@ -95,11 +97,11 @@ def parametri():
         s.prendi(); t = s.t + 1; s.tasto(ON); s.tick(n); s.tasto(ON); s.suono(); v = s.prendi()
         return [(a - t, b - 48) for a, b in soloon(v)], v
     a, v = gira(72 * 32); ok('sequenza piena in ordine', [b for _, b in a] == list(range(16)) * 2, a)
-    for sel, mossa, attesi in ((0, -8, 'Length 8'), (1, -1, 'Step 1/8'), (3, 5, 'Swing 5'), (4, -4, 'Gate 96'), (5, 2, 'Play Main'), (6, -1, 'Smooth OFF')):
+    for sel, mossa, attesi in ((0, -8, 'Length 8'), (3, 5, 'Swing 5'), (4, -4, 'Gate 96'), (5, 2, 'Play Main'), (6, -1, 'Smooth OFF')):
         s.popup_(); s.tasto(sel, True); s.rotella(mossa); q = s.popup_(); ok('SHIFT+%d e manopola: %s' % (sel + 1, attesi), q[-1] == attesi, q)
-    ok('valori scritti', (g8(s, 'lun'), g8(s, 'ris'), g8(s, 'swing'), g8(s, 'gate'), g8(s, 'dest'), g8(s, 'morbido')) == (8, 1, 5, 96, 1, 0))
-    p8(s, 'swing', 0); a, _ = gira(144 * 8); ok('1/8, 8 passi', a == [(i * 144, i) for i in range(8)], a)
-    p8(s, 'ris', 0); p8(s, 'lun', 6)
+    ok('valori scritti', (g8(s, 'lun'), g8(s, 'ris'), g8(s, 'swing'), g8(s, 'gate'), g8(s, 'dest'), g8(s, 'morbido')) == (8, 2, 5, 96, 1, 0))
+    p8(s, 'ris', 4); p8(s, 'swing', 0); a, _ = gira(144 * 8); ok('1/8, 8 passi', a == [(i * 144, i) for i in range(8)], a)
+    p8(s, 'ris', 2); p8(s, 'lun', 6)
     atteso = {0: [0, 1, 2, 3, 4, 5] * 3, 1: [5, 4, 3, 2, 1, 0] * 3, 2: ([0, 1, 2, 3, 4, 5, 4, 3, 2, 1] * 2)[:18]}
     for d, x in atteso.items(): p8(s, 'dir', d); a, _ = gira(72 * 18); ok('direzione %s' % ('Forward', 'Reverse', 'Bounce')[d], [b for _, b in a] == x, a)
     p8(s, 'dir', 3); a, _ = gira(72 * 400); q = [b for _, b in a]; z = [(y - x) % 6 for x, y in zip(q, q[1:])]; ok('Stochastic: va avanti, resta o torna', set(z) <= {0, 1, 5} and 120 < z.count(1) and z.count(5) > 30 and z.count(0) > 30, (z.count(1), z.count(0), z.count(5)))
@@ -144,11 +146,17 @@ def motion():
     alto = s.f(0x08044354, 0, 0x60); s.tick(giro + 90); reg.clear(); s.tick(giro); ok('il nuovo giro sostituisce il vecchio', all(v > 800 for _, _, v in solo()) , (alto, solo()[:5]))
     # quattro corsie, poi pieno
     for k in (13, 15, 16): s.knob(k, 9000); s.tick(20)
-    s.popup_(); s.tick(20); ok('quattro parametri insieme', all(s.u.mem_read(ST + OFF['c'] + i * OFF['_corsia'], 1)[0] for i in range(4)))
-    s.knob(18, 9000); s.tick(150); ok('quinto parametro: Motion Full', 'Motion Full' in s.popup_())
-    s.knob(3, 9000); s.tick(150); ok('parametri non registrabili ignorati', 'Motion Full' not in s.popup_())
-    s.tasto(7, True); [s.rotella(1) for _ in range(3)]; q = s.popup_(); ok('SHIFT+8 elenca cosa cancellare', q[:3] == ['Clear All?', 'Clr Notes?', 'Clr Motion?'] and len(q) == 4, q); s.tasto(7, True); s.tick(60); ok('cancella un solo motion', s.popup_() == ['Cleared'] and [s.u.mem_read(ST + OFF['c'] + i * OFF['_corsia'], 1)[0] for i in range(4)] == [0, 1, 1, 1])
-    s.tasto(7, True); s.tasto(7, True); s.tick(60); s.prendi(); s.tick(giro); ok('Clear All', not s.prendi() and not any(s.u.mem_read(ST + OFF['c'] + i * OFF['_corsia'], 1)[0] for i in range(4)))
+    s.popup_(); s.tick(20); ok('quattro parametri insieme', all(s.u.mem_read(dove(s, 'c') + i * OFF['_corsia'], 1)[0] for i in range(4)))
+    B = lambda: [s.u.mem_read(dove(s, 'c') + i * OFF['_corsia'], 1)[0] for i in range(8)]; altri = []
+    for k in range(4, 40):
+        n = sum(B()); s.knob(k, 9000); s.tick(3); s.knob(k, 5000); s.tick(20)
+        if sum(B()) > n: altri.append(k)
+        if sum(B()) == 8: break
+    ok('otto parametri insieme', sum(B()) == 8 and 'Motion Full' not in s.popup_(), altri); q = []
+    for k in range(k + 1, 40): s.knob(k, 9000); s.tick(3); s.knob(k, 3000); s.tick(150); q += s.popup_()
+    ok('nono parametro: Motion Full, una volta sola', q.count('Motion Full') == 1, q); s.knob(3, 9000); s.tick(150); ok('parametri non registrabili ignorati', 'Motion Full' not in s.popup_())
+    s.tasto(7, True); [s.rotella(1) for _ in range(3)]; q = s.popup_(); V = [('Clr' in x or x[-1] == '?') and len(x) < 12 for x in q]; ok('SHIFT+8 elenca cosa cancellare', q[:3] == ['Clear All?', 'Clr Notes?', 'Clr Motion?'] and len(q) == 4 and all(V), q); s.tasto(7, True); s.tick(60); ok('cancella un solo motion', s.popup_() == ['Cleared'] and B() == [0] + [1] * 7)
+    s.tasto(7, True); s.tasto(7, True); s.tick(60); s.prendi(); s.tick(giro); ok('Clear All', not s.prendi() and not any(B()))
     # due timbri
     s = Strumento(); pieno(s); reg2 = []
     s.u.hook_add(UC_HOOK_CODE, lambda uc, a, n, _: reg2.append((uc.reg_read(UC_ARM_REG_R0), uc.reg_read(UC_ARM_REG_R1))), begin=f, end=f)

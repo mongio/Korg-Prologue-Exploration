@@ -8,7 +8,7 @@ Con il firmware Korg il prologue spedisce ogni unità logue in un unico messaggi
 
 Programmi, Live Set e impostazioni sono messaggi corti e si leggono bene da Chrome. Per le unità c'è [`mac/Leggi-unita-prologue.command`](../mac/Leggi-unita-prologue.command), che riceve il MIDI senza passare dal browser e toglie gli `F7` in più. Funziona con il firmware Korg e manda **solo richieste di lettura**.
 
-Con Prologue Lab 1.1 già installato questo passaggio non serve: le unità arrivano a blocchi e la pagina le legge da sola.
+Con Prologue Lab 1.1 o successivo già installato questo passaggio non serve: le unità arrivano a blocchi e la pagina le legge da sola.
 
 ## 1. Leggere le unità
 
