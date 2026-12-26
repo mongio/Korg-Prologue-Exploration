@@ -18,7 +18,7 @@ async def nuova(br,st,nomi=MAC,**kw):
             st['foto'] and i==st['foto'] and await pg.screenshot(path=str(R/'build/corso.png'))
         return [[c,list(b)] for c,b in st['dev'].midi(cable,m)]
     await pg.expose_function('bootMidi',bm); await pg.add_init_script('window.__nomi='+json.dumps(nomi)+';'+FAKE)
-    await pg.goto((R/'build/Prologue-Lab-0.6.html').as_uri()); await pg.wait_for_function("document.querySelector('#m1').textContent.startsWith('File')",timeout=60000); await pg.click('#tf')
+    await pg.goto((R/'build/Prologue-Lab-0.7-personale.html').as_uri()); await pg.wait_for_function("document.querySelector('#m1').textContent.startsWith('File')",timeout=60000); await pg.click('#tf')
     st['sec']=await pg.evaluate('isSecureContext'); return pg,errs
 async def verifica(pg):
     await pg.click('#link'); await pg.wait_for_function("!busy",timeout=60000); return await pg.text_content('#m2')
@@ -55,4 +55,4 @@ async def main():
         o=bytearray(K); o[0x7fc0c:0x7fc0e]=b'\2\0'; st=dict(dev=Boot(flash=o),foto=0); pg,er=await nuova(br,st); r=await verifica(pg); ok('versione vecchia bloccata: '+r[:40],'2.00' in r and await pg.is_disabled('#go'))
         st=dict(dev=Boot(),foto=0); pg,er=await nuova(br,st,vp={'width':390,'height':800},cs='dark'); await pg.screenshot(path=str(R/'build/scuro.png'),full_page=True); ok('nessuno scorrimento orizzontale',await pg.evaluate('document.documentElement.scrollWidth<=innerWidth'))
         await br.close()
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())

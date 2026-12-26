@@ -2,9 +2,11 @@
 
 Studio del firmware di sistema del **Korg prologue** (8 e 16 voci, versione 2.10) per aggiungere funzioni nuove senza togliere niente di quelle originali.
 
-> **Stato: sperimentale.** Prologue Lab 1.1 è installato e funziona su un solo prologue-8, con sistema 2.10 e un Mac. La versione 1.2, nel codice attuale, è verificata solo in emulazione. Una scrittura del firmware andata male può rendere inutilizzabile lo strumento. Usalo solo se accetti questo rischio.
+> **Stato: sperimentale.** Prologue Lab 1.2 è installato e funziona su un solo prologue-8, con sistema 2.10 e un Mac. Le prove sullo strumento sono ancora brevi, il resto è verificato in emulazione. Una scrittura del firmware andata male può rendere inutilizzabile lo strumento. Usalo solo se accetti questo rischio.
 
 Il repository **non contiene firmware Korg**. Gli strumenti lavorano sul file ufficiale che ognuno scarica da Korg.
+
+**[Apri Prologue Lab nel browser](https://mongio.github.io/Editor-Lab/prologue-lab/0.7/)**: librarian, backup e installer per Chrome, su Mac o PC. Per installare serve il file ufficiale Korg 2.10, che scegli tu.
 
 ## Obiettivi
 
@@ -48,12 +50,12 @@ playwright install chromium
 ./esegui_prove.sh
 ```
 
-I file finiscono in `build/`. Contengono codice Korg: sono per uso personale e Git li ignora. Per usare un Chrome già installato, indica il percorso nella variabile `CHROME`.
+I file finiscono in `build/`. `Prologue-Lab-0.7.html` non contiene codice Korg e si può distribuire. I file `.vsb` e `Prologue-Lab-0.7-personale.html` lo contengono: sono solo per uso personale e Git li ignora. Per usare un Chrome già installato, indica il percorso nella variabile `CHROME`.
 
 Si costruiscono Prologue Lab 1.2 e una build di prova che cambia **una sola scritta** nel menu.
 
 ## In English
 
-Research on the Korg prologue 2.10 system firmware, aimed at adding features without removing any stock ones. **Tested on a single prologue-8 so far**, with short sessions. Everything else is checked against Korg's own bootloader running in emulation. No Korg firmware is included: the tools patch the official file you download yourself. With the stock firmware, Chrome on macOS receives long unit dumps truncated: `mac/Leggi-unita-prologue.command` reads them through CoreMIDI, so you can make a full backup before updating. Documentation is in Italian.
+Research on the Korg prologue 2.10 system firmware, aimed at adding features without removing any stock ones. **Prologue Lab 1.2 runs on a single prologue-8 so far**, with short sessions. Everything else is checked against Korg's own bootloader running in emulation. No Korg firmware is included: the tools patch the official file you download yourself. With the stock firmware, Chrome on macOS receives long unit dumps truncated: `mac/Leggi-unita-prologue.command` reads them through CoreMIDI, so you can make a full backup before updating. The [browser page](https://mongio.github.io/Editor-Lab/prologue-lab/0.7/) (librarian, backup, installer) asks you for Korg's own 2.10 updater ZIP. Page and documentation are in Italian.
 
 Progetto personale e indipendente, non legato a Korg. Korg, prologue, minilogue xd e NTS-1 sono marchi dei rispettivi proprietari.

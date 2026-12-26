@@ -67,7 +67,7 @@ async def nuova(br, st, **kw):
         disturbo = [[1, [0xB0, 74, 3]], [1, [0xF0, 0x7E, 0, 9, 1, 0xF7]]] if st['n'] % 97 == 0 else []
         return disturbo + [[c, list(b)] for c, b in r]
     await pg.expose_function('bootMidi', bm); await pg.add_init_script('window.__nomi=' + json.dumps(MAC) + ';' + FAKE)
-    await pg.goto((OUT / 'Prologue-Lab-0.6.html').as_uri()); await pg.wait_for_function("document.querySelector('#m1').textContent.startsWith('File')", timeout=60000); await pg.click('#tb')
+    await pg.goto((OUT / 'Prologue-Lab-0.7-personale.html').as_uri()); await pg.wait_for_function("document.querySelector('#m1').textContent.startsWith('File')", timeout=60000); await pg.click('#tb')
     return pg, errs
 async def premi(pg, b, m, fine=600000):
     await pg.click('#' + b); await pg.wait_for_function('!busy', timeout=fine); await pg.wait_for_timeout(150); return await pg.text_content('#' + m)

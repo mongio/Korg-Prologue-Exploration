@@ -12,9 +12,12 @@
 - [x] HOLD +/− e HOLD +, con finestra grande.
 - [x] Nuovi tipi di arpeggio. Provati solo in emulazione.
 - [x] Sequencer in tempo reale con motion recording.
-- [x] Una sequenza per ogni programma, salvata con WRITE e compresa nel backup. Provata solo in emulazione.
-- [x] 64 passi, terzine, quantizzazione disattivabile, registrazione a passi con pause e legature, Start e Stop MIDI disattivabili da GLOBAL. Provati solo in emulazione.
-- [ ] Provare la 1.2 su un prologue-8 vero: salvataggio, display durante il motion, HOLD e LATCH.
+- [x] Una sequenza per ogni programma, salvata con WRITE e compresa nel backup.
+- [x] 64 passi, terzine, quantizzazione disattivabile, registrazione a passi con pause e legature, Start e Stop MIDI disattivabili da GLOBAL.
+- [x] Prima prova della 1.2 su un prologue-8 vero.
+- [ ] Prove lunghe: molte sequenze salvate, clock e Start da un computer, HOLD e LATCH insieme.
+- [ ] Numero massimo di note tenute da HOLD regolabile da 1 a 14: oltre il limite la nota nuova ne sostituisce una.
+- [ ] Da valutare: registrare nel sequencer, a scelta, le note suonate dall'arpeggiatore.
 - [ ] Trasposizione e uscita MIDI della sequenza.
 - [ ] Scorciatoie per i due timbri.
 - [ ] Modi d'ottava, swing, Length, Step Offset, ratchet.

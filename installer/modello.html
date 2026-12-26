@@ -37,7 +37,7 @@ main:has(#pl:not([hidden])){max-width:1080px}
 .due{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px}.due h3,.ls h3{font-size:15px;margin:0 0 6px}
 #vp .lista{max-height:560px}#lt .lista{max-height:260px}
 .ls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}.ls label{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ls input{width:76px}.ls label>span{flex:0 0 12px;color:var(--dim)}.ls output{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-table.k{border-collapse:collapse;width:100%;font-size:15px}table.k td{border-top:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top}table.k td:first-child{width:42%}
+a{color:var(--acc)}table.k{border-collapse:collapse;width:100%;font-size:15px}table.k td{border-top:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top}table.k td:first-child{width:42%}
 code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 </style></head><body><main>
 <h1>Prologue Lab</h1>
@@ -100,7 +100,9 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 <div role="tabpanel" id="pf" aria-labelledby="tf" hidden>
 
 <section id="s1"><h2>1. Firmware</h2>
-<label class="op"><input type="radio" name="fw" value="lab" checked><b>Prologue Lab 1.2</b><span>Sequencer fino a 64 passi con motion, salvato in ogni programma. HOLD, nuovi arpeggi, lettura completa di unità e sequenze. Questa versione è provata solo in emulazione.</span></label>
+<div id="kf" hidden><p>Questa pagina non contiene firmware Korg: serve il tuo file ufficiale 2.10. Dal <a href="https://www.korg.com/us/support/download/product/0/778/" target="_blank" rel="noopener">sito Korg</a> scarica «System Updater 2.10» per Win, anche se usi un Mac, e scegli qui lo ZIP. Va bene anche il file .vsb che contiene. Il file resta sul tuo computer. Conservalo: serve anche per tornare all’originale.</p>
+<div class="bar"><button class="main" id="kb">Scegli il file Korg…</button></div><input type="file" id="ki" hidden accept=".zip,.vsb"></div>
+<label class="op"><input type="radio" name="fw" value="lab" checked><b>Prologue Lab 1.2</b><span>Sequencer fino a 64 passi con motion, salvato in ogni programma. HOLD, nuovi arpeggi, lettura completa di unità e sequenze. Sperimentale: provato su un solo prologue-8.</span></label>
 <label class="op"><input type="radio" name="fw" value="prova"><b>Prova 2.11</b><span>Cambia solo una scritta: «Voice Spread» diventa «Mario Spread».</span></label>
 <label class="op"><input type="radio" name="fw" value="orig"><b>Originale Korg 2.10</b><span>Il file Korg intatto. Serve per tornare indietro o rimediare a un caricamento interrotto.</span></label>
 <div class="msg" id="m1">Controllo dei file…</div>
@@ -168,10 +170,30 @@ function unframe(f){
  for(let j=11;j<f.length-2;j++){const x=f[j];s+=x;if((j-11)%8===0){m=x;continue}o[n++]=x|(m&1)<<7;m>>=1}
  need(n===BLK&&(s&127)===f[f.length-2]&&f.length===1184,'codifica');return o;
 }
-async function prepara(){
+const espandi=async(b,come)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream(come))).arrayBuffer());
+/* il .vsb dentro lo ZIP di Korg, trovato dall'indice in fondo al file */
+async function daZip(b){
+ const v=new DataView(b.buffer,b.byteOffset,b.length);let e=b.length-22;
+ while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+ need(e>=0,'Lo ZIP non è completo. Scaricalo di nuovo.');
+ for(let k=v.getUint16(e+10,true),p=v.getUint32(e+16,true);k--;){
+  need(p+46<=b.length&&v.getUint32(p,true)===0x02014b50,'Lo ZIP non è completo. Scaricalo di nuovo.');
+  const come=v.getUint16(p+10,true),lun=v.getUint32(p+20,true),n=v.getUint16(p+28,true),q=v.getUint32(p+42,true),nome=new TextDecoder().decode(b.subarray(p+46,p+46+n));
+  if(/\.vsb$/i.test(nome)&&!/(^|\/)\._/.test(nome)){const i=q+30+v.getUint16(q+26,true)+v.getUint16(q+28,true),d=b.subarray(i,i+lun);return come===8?espandi(d,'deflate-raw'):d.slice()}
+  p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+ }
+ throw Error('Nello ZIP non c’è nessun file .vsb. Scarica «System Updater 2.10» per Win.');
+}
+async function prepara(file){
  need(typeof DecompressionStream==='function','Serve una versione recente di Chrome.');
- const z=Uint8Array.from(atob($('dati').textContent.replace(/\s/g,'')),c=>c.charCodeAt(0));
- const o=new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+ const testo=$('dati').textContent.replace(/\s/g,'');let o;
+ if(file){
+  need(file.size<8e6,'Questo non è l’aggiornamento Korg 2.10.');
+  o=new Uint8Array(await file.arrayBuffer());if(o[0]===0x50&&o[1]===0x4B)o=await daZip(o);
+  need(o.length===TOT+256&&await sha(o)===SHA.orig,'Questo non è il firmware Korg prologue 2.10 originale. Non lo uso.');
+ }
+ else if(testo)o=await espandi(Uint8Array.from(atob(testo),c=>c.charCodeAt(0)),'gzip');
+ else return false;
  const con=p=>{const b=o.slice();for(const [a,t] of p)b.set(Uint8Array.from(atob(t),c=>c.charCodeAt(0)),a);return b};
  for(const [k,b] of [['orig',o],...Object.entries(PATCH).map(([k,p])=>[k,con(p)])]){
   need(b.length===TOT+256&&await sha(b)===SHA[k],'File «'+NOME[k]+'» danneggiato. Scarica di nuovo la pagina.');
@@ -180,6 +202,7 @@ async function prepara(){
   for(let i=0;i<N;i++)need(same(unframe(frame(b,i)),b.subarray(256+i*BLK,256+(i+1)*BLK)),'Errore di codifica.');
   img[k]=b;log(NOME[k]+' · SHA-256 '+SHA[k]);
  }
+ return true;
 }
 // ---- MIDI
 const nostra=p=>/prologue/i.test(p.name||'')&&p.state==='connected';
@@ -231,7 +254,7 @@ async function identifica(d){
 // ---- interfaccia
 const scelta=()=>document.querySelector('[name=fw]:checked').value;
 function ui(){
- $('s1').inert=busy||chiuso||!img.lab;$('s2').inert=busy||chiuso||!img.lab;$('s3').inert=!busy&&(!dev||chiuso);
+ $('s1').inert=busy||chiuso;$('s2').inert=busy||chiuso||!img.lab;$('s3').inert=!busy&&(!dev||chiuso);
  for(const i of ['c1','c2'])$(i).disabled=busy||chiuso;
  $('go').disabled=busy||chiuso||!dev||!$('c1').checked||!$('c2').checked;
  $('go').textContent='Installa '+NOME[scelta()];
@@ -751,6 +774,9 @@ for(const [t,p] of SCHEDE)$(t).onclick=()=>{for(const [a,b] of SCHEDE){$(b).hidd
 addEventListener('beforeunload',e=>{if(scrivo||modifiche().n){e.preventDefault();e.returnValue=''}});
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('log').textContent],{type:'text/plain'}));a.download='prologue_registro.txt';a.click()};
 disegna();
-prepara().then(()=>{say('m1','File integri. Tutti i 768 blocchi controllati.','ok');ui()},e=>{log(e.message);say('m1',e.message,'bad');ui()});
+const carica=f=>prepara(f).then(c=>{$('kf').hidden=c;say('m1',c?'File integri. Tutti i 768 blocchi controllati.':'Librarian, backup e ripristino funzionano anche senza il file Korg.',c?'ok':'');ui()},e=>{log(e.message);say('m1',e.message,'bad');ui()});
+$('kb').onclick=()=>$('ki').click();
+$('ki').onchange=()=>{const f=$('ki').files[0];$('ki').value='';if(f){say('m1','Controllo del file…');carica(f)}};
+carica();
 ui();
 </script></body></html>

@@ -11,11 +11,11 @@ def sha(b):
 
 
 def tratti(a, b):
-    """differenze come [posizione, base64], unendo quelle vicine"""
+    """differenze come [posizione, base64]: solo i byte cambiati, nessun byte Korg in mezzo"""
     t = []
     for i in range(len(a)):
         if a[i] != b[i]:
-            if t and i - t[-1][1] < 16: t[-1][1] = i + 1
+            if t and i == t[-1][1]: t[-1][1] = i + 1
             else: t.append([i, i + 1])
     return [[x, base64.b64encode(b[x:y]).decode()] for x, y in t]
 
@@ -26,14 +26,17 @@ def main():
     ritorno = costruisci(korg, [])          # per l'updater Korg, che rifiuta di ricaricare la stessa versione
     lab = costruisci(korg, compila.modifiche(korg))
     pagina = (RADICE / 'installer' / 'modello.html').read_text(encoding='utf-8')
-    for segno, valore in (('@@DATI@@', base64.b64encode(gzip.compress(korg, 9, mtime=0)).decode()),
-                          ('@@SHA@@', json.dumps({'orig': sha(korg), 'prova': sha(prova), 'lab': sha(lab)})),
+    for segno, valore in (('@@SHA@@', json.dumps({'orig': sha(korg), 'prova': sha(prova), 'lab': sha(lab)})),
                           ('@@PATCH@@', json.dumps({'prova': tratti(korg, prova), 'lab': tratti(korg, lab)}, separators=(',', ':')))):
         assert pagina.count(segno) == 1, segno
         pagina = pagina.replace(segno, valore)
+    assert pagina.count('@@DATI@@') == 1
+    # pubblica: chiede il file Korg a chi la usa. Personale: lo contiene, da non distribuire
+    pubblica = pagina.replace('@@DATI@@', '')
+    personale = pagina.replace('@@DATI@@', base64.b64encode(gzip.compress(korg, 9, mtime=0)).decode())
     BUILD.mkdir(exist_ok=True)
     for nome, dati in (('prologue_LAB1.2_2.11.vsb', lab), ('prologue_PROVA_2.11.vsb', prova), ('prologue_ORIGINALE_2.11.vsb', ritorno),
-                       ('Prologue-Lab-0.6.html', pagina.encode('utf-8'))):
+                       ('Prologue-Lab-0.7.html', pubblica.encode('utf-8')), ('Prologue-Lab-0.7-personale.html', personale.encode('utf-8'))):
         (BUILD / nome).write_bytes(dati)
         print(sha(dati), nome)
 
