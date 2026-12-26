@@ -33,7 +33,7 @@ def modifiche(korg):
                                (0x08042678, 0x080429A2, 'scegli', 1), (0x08042344, 0x08041BCC, 'preferito', 1), (0x0804243E, 0x08041BCC, 'preferito', 1), (0x0804AF5C, 0x08043644, 'scrivi', 1),
                                (0x0804C048, 0x08043B88, 'voce_leggi', 1), (0x0804C050, 0x08043B58, 'voce_min', 1), (0x0804C058, 0x08043B70, 'voce_max', 1), (0x0804BE6C, 0x08043BA8, 'voce_scrivi', 0), (0x0804BCB4, 0x080418F4, 'voce_testo', 1),
                                (0x080178F0, 0x08016462, 'midi_on', 1), (0x08017916, 0x08016462, 'midi_on', 1), (0x08017872, 0x0801651C, 'midi_off', 1),
-                               (0x080178C6, 0x0801651C, 'midi_off', 1), (0x08017934, 0x0801651C, 'midi_off', 1), (0x08049B88, 0x080227E4, 'logo', 0), (0x08050F5E, 0x080409D4, 'prima_pagina', 1)):
+                               (0x080178C6, 0x0801651C, 'midi_off', 1), (0x08017934, 0x0801651C, 'midi_off', 1)):
         m.append((a, salto(a, prima, bl), salto(a, S[nome], bl), 'raccordo ' + nome))
     m += [(0x08044534, bytes.fromhex('2de9f04f'), salto(0x08044534, S['i_param'], 0), 'raccordo i_param'),
           (0x0801F29C, bytes.fromhex('2de9f84f'), salto(0x0801F29C, S['i_piega'], 0), 'raccordo i_piega'),

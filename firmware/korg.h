@@ -8,6 +8,8 @@ typedef unsigned int u32; typedef int s32;
 
 #define STATO        B(0x20000088)          /* 3 = strumento acceso normalmente */
 #define MODO         B(0x200115a6)          /* 1 = pagina normale di esecuzione */
+#define SUONO        (MODO == 1 || MODO == 12)   /* 12 = la stessa pagina con l'elenco SHIFT COMMANDS, aperto tenendo SHIFT da solo */
+#define k_shift_usato ((void (*)(void))K(0x0804293c))   /* SHIFT serve a una combinazione: l'elenco non si apre, o si chiude */
 #define OCCUPATO     B(0x2001149c + 6)      /* scrittura, trasferimento o altro in corso */
 #define SHIFT        B(0x200115a8)
 #define ORA          (W(W(0x20014638 + 0xc) + 0x24))   /* contatore a 1 MHz */
@@ -114,7 +116,3 @@ struct par { u32 f, nome, nome2; u16 off, sub, min, max, pre, sempre; u8 timbro,
 #define MW_VIVA      H(PROGRAMMA_ORA + 0x8a4)                       /* posizione + 1; 0 = mai mossa */
 #define k_valore     ((u32 (*)(u32, u32, u32))K(0x08044100))        /* timbro, parametro, programma */
 #define k_mw_gate    ((void (*)(u32, s32))K(0x0801ae48))
-/* testo: strato, carattere, allineamento, x, y, larghezza, altezza */
-#define k_testo      ((u32 (*)(u32, u32, u32, u32, u32, u32, u32, const char *))K(0x080225f8))
-#define k_pulisci    ((void (*)(void))K(0x08048d16))                /* tutto lo schermo */
-#define k_prima_pagina ((void (*)(u32))K(0x080409d4))

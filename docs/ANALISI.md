@@ -104,4 +104,5 @@ Con il latch attivo e nessun tasto tenuto, da 0x0801A97A tutte le note vengono s
 - Modulation e aftertouch: 0x0804596C(valore, sorgente, vera), con sorgente 0 per la rotella e 2 per l'aftertouch di canale. Quello polifonico è ignorato. Parametro assegnato a 0x2001172C, un byte per timbro ogni 8.
 - Note in uscita: 0x08016462(nota, forza) e 0x0801651C(nota), chiamate dalla scansione dei tasti 0x08017798. L'arpeggiatore Korg non le chiama. Presa MIDI 0x0801680C, USB 0x08016B58, tempo reale 0x08015720.
 - Scansione dei tasti, arpeggiatore, clock e note girano nello stesso compito. Il clock MIDI esce ogni 12 tick, contati a 0x20006F55.
-- Schermata iniziale: 0x08049B4C, che chiede al pannello l'immagine 0 con 0x080227E4. Testo: 0x080225F8. Pulizia di tutto lo schermo: 0x08048D16.
+- Schermata iniziale: 0x08049B4C, che chiede al pannello l'immagine 0 con 0x080227E4. Non modificata.
+- SHIFT da solo per 500 ms porta la modalità 0x200115A6 da 1 a 12, elenco «SHIFT COMMANDS» (0x08048644). 0x0804293C annulla l'attesa o chiude l'elenco: Korg la chiama a ogni combinazione.

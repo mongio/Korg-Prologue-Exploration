@@ -334,13 +334,15 @@ def start_uscita():
     s = nuovo(); s.w8(CK + 1, 2); pieno(s); s.tasto(ON); s.tick(20); s.tasto(ON); s.suono(); ok('con il clock MIDI non si manda nulla', not s.rt, s.rt)
     s = nuovo(); s.w8(CK, 3); s.w8(CK + 0x45, 7); pieno(s); s.rt.clear(); s.tasto(ON); s.tick(20); ok('con SYNC: Start si, clock non spostato', [x for _, x in s.rt] == [0xfa] and s.r(CK + 0x45, '<B') == 7, s.rt)
 
-def logo():
-    """la schermata iniziale usa solo la funzione di testo Korg"""
+def accensione():
+    """avvio e schermata iniziale: codice e comandi al display identici a Korg"""
+    a = 0x08049b4c - 0x08000000 + 0x100; ok('codice della schermata iniziale intatto', KORG[a:a + 0x100] == LAB[a:a + 0x100]); a = 0x080409d4 - 0x08000000 + 0x100; ok('codice della prima pagina intatto', KORG[a:a + 0x60] == LAB[a:a + 0x60])
+    a = 0x08050bb0 - 0x08000000 + 0x100; d = [hex(0x08050bb0 + i) for i in range(0x450) if KORG[a + i] != LAB[a + i]]; ok('nel programma principale cambiano solo i due agganci di sempre', {int(x, 16) & ~3 for x in d} <= {0x08050fac, 0x08050fb0, 0x08050fd4}, d)
+    T_ = {}
     for img in (KORG, LAB):
-        s = Strumento(img); T_ = []; s.u.hook_add(UC_HOOK_CODE, lambda u, *_: (T_.append((u.reg_read(UC_ARM_REG_R0) & 63, bytes(u.mem_read(u.reg_read(UC_ARM_REG_R1), u.reg_read(UC_ARM_REG_R2) & 255)))), u.reg_write(UC_ARM_REG_R0, 1), u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR) | 1)), begin=0x080217c0, end=0x080217c0)
-        for m in (0, 6, 0x15): T_.clear(); s.f(0x08049b4c, m); T_.append(None) if 0 else None; s.log_ = list(T_); (img is LAB and m == 0) and ok('accensione: nome e versione', [b'prologue xd' in x[1] for x in T_].count(True) == 1 and [b'Lab 1.4' in x[1] for x in T_].count(True) == 1 and not s.errori, T_); setattr(s, 'm%d' % m, list(T_))
-        if img is KORG: k = s
-    ok('schermata della versione Korg: identica', k.m21 == s.m21 and len(k.m21) > 3); P_ = []; s = Strumento(); [s.u.hook_add(UC_HOOK_CODE, lambda u, a, *_: (P_.append((a, u.reg_read(UC_ARM_REG_R0))), u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR) | 1)), begin=x, end=x) for x in (0x08048d16, 0x080409d4)]; s.f(SIM['prima_pagina'], 5); ok('prima della pagina di suono lo schermo si pulisce, una volta', [a for a, _ in P_] == [0x08048d16, 0x080409d4] and P_[1][1] == 5, P_)
+        s = Strumento(img); T_[img is LAB] = v = []; s.u.hook_add(UC_HOOK_CODE, lambda u, *_: (v.append(bytes(u.mem_read(u.reg_read(UC_ARM_REG_R1), u.reg_read(UC_ARM_REG_R2) & 255))), u.reg_write(UC_ARM_REG_R0, 1), u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR) | 1)), begin=0x080217c0, end=0x080217c0)
+        for m in (0, 6, 0x15): s.f(0x08049b4c, m)
+    ok('stessi comandi al display', T_[0] == T_[1] and len(T_[0]) > 4, T_)
 
 def salva():
     s = Strumento(); s.w16(CUR, 7); base = fuori(s); riempi(s, random.Random(1)); a = tutto(s)
@@ -506,7 +508,7 @@ def caos2():
 TUTTE = set(); _p = Strumento.popup_
 def popup_(s): v = _p(s); TUTTE.update(v); return v
 Strumento.popup_ = popup_
-for f in ARG or ['passi', 'libero', 'a_passi', 'uscite', 'display', 'tempo_midi', 'menu', 'rotelle_korg', 'rotelle', 'uscita', 'start_uscita', 'logo', 'salva', 'blocco', 'estraneo', 'formato', 'dialogo', 'corrente', 'caos2']:
+for f in ARG or ['passi', 'libero', 'a_passi', 'uscite', 'display', 'tempo_midi', 'menu', 'rotelle_korg', 'rotelle', 'uscita', 'start_uscita', 'accensione', 'salva', 'blocco', 'estraneo', 'formato', 'dialogo', 'corrente', 'caos2']:
     t = time.time(); print('##', f); globals()[f](); print('   %.0f s' % (time.time() - t), flush=True)
 ok('nessuna scritta oltre 11 caratteri', all(len(x) < 12 for x in TUTTE), {x for x in TUTTE if len(x) > 11})
 print('PROVE %d/%d' % (sum(ESITI), len(ESITI))); sys.exit(not all(ESITI))

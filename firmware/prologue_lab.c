@@ -565,11 +565,12 @@ static void sfoltisci(void) {
 /* 1 = movimento usato qui, 0 = lo gestisce Korg */
 USA u32 rotella(u32 r, u32 quale, u32 mossa) {
   (void)r; s32 m = entro((s16)mossa, -8, 8);
-  if (pronto() && S->tenuto == 0x10 && !quale && m && MODO == 1 && !OCCUPATO) {      /* SHIFT + ON premuti: limite di HOLD */
+  if (pronto() && S->tenuto == 0x10 && !quale && m && SUONO && !OCCUPATO) {      /* SHIFT + ON premuti: limite di HOLD */
     S->usato = 1; S->tenute = entro(S->tenute + (m > 0 ? 1 : -1), 1, TENUTE); S->opzioni = 2; S->t_opzioni = ORA; sfoltisci();
     numero(metti(S->testo, "HOLD Max "), S->tenute); mostra(S->testo); return 1;
   }
-  if (!pronto() || !S->seq || !S->scelta || quale || MODO != 1 || OCCUPATO || !m) return 0;
+  if (!pronto() || !S->seq || !S->scelta || quale || !SUONO || OCCUPATO || !m) return 0;
+  if (MODO == 12) k_shift_usato();
   switch (S->scelta) {
     case 1: Q->lun = entro(Q->lun + m, 1, STEP); break;
     case 2: Q->ris = entro(Q->ris - (m > 0 ? 1 : -1), 0, 8); break;
@@ -683,7 +684,7 @@ static void timbri(void) {
   }
 }
 /* SHIFT + knob PORTAMENTO = MAIN/SUB BALANCE */
-USA u32 knob(u32 p) { return p == 0x42 && pronto() && MODO == 1 && !OCCUPATO && SHIFT ? T_BILANCIO : p; }
+USA u32 knob(u32 p) { return p == 0x42 && pronto() && SUONO && !OCCUPATO && SHIFT ? T_BILANCIO : p; }
 /* 1 = tasto usato qui, 0 = lo gestisce Korg */
 USA u32 pannello(u32 r, u32 c, u32 premuto) {
   (void)r;
@@ -694,17 +695,18 @@ USA u32 pannello(u32 r, u32 c, u32 premuto) {
     S->mangiati &= ~b; if (c == 0x11) S->cancella = 0;
     if (c && S->tenuto == c) {                           /* il tasto 1 ha codice 0 */
       S->tenuto = 0;
-      if (!S->usato && MODO == 1 && !OCCUPATO) { if (c == 0x10) ciclo_hold(); else if (c == 0x13) timbro_tipo(); else timbro_sub(); }
+      if (!S->usato && SUONO && !OCCUPATO) { if (c == 0x10) ciclo_hold(); else if (c == 0x13) timbro_tipo(); else timbro_sub(); }
     }
     return 1;
   }
-  if (MODO != 1 || OCCUPATO || k_bloccato() || k_live() || k_dialogo(0x20012278)) return 0;
+  if (!SUONO || OCCUPATO || k_bloccato() || k_live() || k_dialogo(0x20012278)) return 0;
   if (S->blocco && c == 0x0a && !SHIFT && ORA - S->t_blocco < 5000000) {     /* EXIT due volte: rinuncia alle modifiche */
     if (S->blocco == 1) { S->blocco = 2; S->t_blocco = ORA; mostra("Discard?"); }
     else { S->blocco = 0; ricarica(PROGRAMMA); mostra("Discarded"); }
     S->mangiati |= b; return 1;
   }
   S->blocco = 0;
+  if (SHIFT && (c == 0x08 || c == 0x10 || c == 0x13 || c == 0x16 || c == 0x17 || (S->seq && (c < 8 || c == 0x11 || c == 0x12)))) k_shift_usato();      /* come fa Korg a ogni combinazione */
   if (SHIFT && (c == 0x10 || c == 0x13 || c == 0x16)) { S->tenuto = c; S->usato = 0; S->t_tenuto = ORA; }
   else if (SHIFT && c == 0x17) timbro_edit();
   else if (SHIFT && c == 0x08) { if (S->seq) { S->c_stop = 1; esci(); mostra("SEQ OFF"); } else entra(); }
@@ -951,6 +953,7 @@ USA void grafica(void) {
     }
   }
   if (!S->seq) return;
+  if (MODO == 12) return;                              /* elenco SHIFT COMMANDS: la pagina SEQ aspetta sotto */
   if (MODO != 1) { S->seq = S->rec = S->attesa = S->passi = 0; return; }
   if (S->scelta && o - S->t_scelta > 5000000) S->scelta = 0;
   luci();
@@ -979,14 +982,6 @@ USA void voce_testo(char *d, s32 x) {
 __attribute__((used, section(".rodata.nomi"))) const char nome_voce[] = "MIDI Rx StartStop";
 __attribute__((used, section(".rodata.nomi"))) const char nome_voce2[] = "MIDI Tx Seq/Arp";
 __attribute__((used, section(".rodata.nomi"))) const char nome_voce3[] = "MIDI Tx StartStop";
-
-/* ---- accensione: nome e versione al posto dell'immagine, con la funzione di testo e i caratteri della schermata della versione Korg ---- */
-USA void logo(void) {
-  k_testo(0, 4, 1, 0, 12, 0x80, 20, "prologue xd");
-  k_testo(0, 2, 1, 0, 40, 0x80, 14, "Lab 1.4");
-}
-/* prima della prima pagina di suono si pulisce tutto lo schermo: Korg ridisegna a fasce */
-USA void prima_pagina(u32 m) { k_pulisci(); k_prima_pagina(m); }
 
 /* ---- HOLD: un solo punto, all'ingresso della tastiera, valido anche per l'arpeggiatore ---- */
 static int suonata(u32 n) {

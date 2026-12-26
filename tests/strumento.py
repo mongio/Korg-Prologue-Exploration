@@ -9,7 +9,7 @@ CUTOFF, RESO = 0x11, 0x12
 
 
 class Strumento(Prologue):
-    def __init__(s, img=LAB, vero=False, ext=None):
+    def __init__(s, img=LAB, vero=False, ext=None, elenco=False):      # elenco: la pagina SHIFT COMMANDS si apre davvero
         super().__init__(immagine=img, ext=ext); s.lab = img is LAB
         s.voci = []; s.motore = []; s.scritte_popup = []; s.t = 0; s.led = {}
         u = s.u; R_ = u.reg_read
@@ -27,6 +27,11 @@ class Strumento(Prologue):
         H[0x08040e34] = tasti
         for z in (0x0801cce8, 0x08040a2c, 0x0801956e, 0x0804293c, 0x08046ab0, 0x080495dc, 0x0804e6a8, 0x0800ffe4, 0x08040e18, 0x08041ca6, 0x08043718, 0x0804e65e, 0x080157dc, 0x0804ad42,
                   0x080421a0, 0x08046728, 0x0804670c, 0x080467d8, 0x0804731c, 0x08047298, 0x08024b7c, 0x080248fc, 0x0800918e, 0x08040fbc, 0x0804b548): H[z] = lambda *_: ret(0)
+        if elenco:
+            del H[0x0804293c]; s.pagine = []
+            def pag(*_): m = 12 if R_(UC_ARM_REG_LR) & ~1 == 0x08047e82 else 1; s.pagine.append(m); s.w8(0x200115a6, m); ret(0)
+            H[0x08042844] = pag; H[0x08048644] = lambda *_: ret(0)
+        s.elenco = elenco
         for z, g in H.items(): u.hook_add(UC_HOOK_CODE, g, begin=z, end=z)
         s.w8(0x20000088, 3); s.w8(0x200115a6, 1); s.w8(0x20009000 + 0x790, 0); s.w8(0x20009000 + 0x791, 0)
         s.w8(0x20007064 + 0x10, 1); s.w8(0x20007064 + 0x11, 8); s.f(0x0801acb0, 0)
@@ -57,6 +62,7 @@ class Strumento(Prologue):
     def tick(s, n=1, us=1736):
         for _ in range(n):
             s.t += 1; s.ora += us; s.w32(0x40000024, s.ora); s.suono(); s.f(0x0801abf4)
+            if s.elenco: s.f(0x08047da8)
             if s.lab: s.f(SIM['i_grafica'])
     def prendi(s): v, s.voci = s.voci, []; return v
     def popup_(s): v, s.scritte_popup = s.scritte_popup, []; return v

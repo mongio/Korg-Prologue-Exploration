@@ -36,10 +36,6 @@ Due voci in fondo a GLOBAL 5, spente di partenza e salvate da sole.
 - **MIDI Tx Seq/Arp** (Off, SEQ, ARP, SEQ+ARP): manda note e velocity della sequenza e dell'arpeggiatore, su USB e presa MIDI, sul canale del prologue. Usa le funzioni con cui Korg manda i tasti, nello stesso compito e dopo che tutte le voci di quell'istante sono partite. Con ARP non escono i tasti che alimentano l'arpeggio. Una nota tenuta da più parti si chiude quando l'ultima la lascia. Bend, modulation e motion della sequenza non escono.
 - **MIDI Tx StartStop**: Start con il primo passo, Stop quando la sequenza si ferma. Il clock MIDI Korg viene messo in fase: il primo clock cade un tick dopo Start. Con SYNC in ingresso il clock non si sposta. Se si segue il clock MIDI non si manda nulla.
 
-## Accensione
-
-Al posto dell'immagine compaiono «prologue xd» e «Lab 1.4», scritti con la funzione di testo e i caratteri della schermata della versione Korg. L'immagine sta nel firmware del pannello, che non viene modificato. Prima della pagina di suono lo schermo si pulisce per intero.
-
 ## Una sequenza per programma
 
 WRITE salva il programma e la sua sequenza nella posizione scelta. Al cambio programma si carica quella nuova; se la precedente suonava, riparte dal primo passo.
@@ -91,6 +87,11 @@ Comandi SysEx 7A (lettura) e 7C (scrittura di una sequenza), a blocchi da 128 by
 - Avviso «Motion Full» ripetuto fino a 66 volte al secondo. Insieme al punto precedente è la causa più probabile di display e LED spenti.
 - Scritte più lunghe del riquadro, che lasciavano pezzi di lettere.
 - HOLD spento che disattivava il LATCH: segnalato sullo strumento, mai riprodotto in emulazione. Ora HOLD ripristina comunque lo stato del LATCH.
+
+## Corretti dalla 1.3
+
+- Tenere SHIFT da solo per mezzo secondo apre l'elenco «SHIFT COMMANDS» di Korg. Prima chiudeva anche la pagina SEQ e fermava la registrazione, e da lì le combinazioni aggiunte non rispondevano. Ora SEQ resta aperto e le combinazioni valgono comunque.
+- PGM FETCH con SHIFT + OCTAVE − a lungo non partiva, per lo stesso motivo.
 
 ## Prove
 

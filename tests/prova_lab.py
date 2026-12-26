@@ -259,6 +259,26 @@ def timbri():
     s = Strumento(); s.w8(0x200115a6, 6); K = []; s.u.hook_add(UC_HOOK_CODE, lambda *_: K.append(1), begin=0x08040e34, end=0x08040e34); s.tasto(SU, True); ok('nei menu Korg SHIFT+OCTAVE resta di Korg', len(K) == 4 and not s.popup_(), K)
     s = Strumento(); s.tasto(EDIT, True); s.tasto(EDIT); s.popup_(); s.tasto(GIU, True); s.tasto(TEMPO, True); ok('valgono anche con il SEQ acceso', s.popup_() == ['SUB ON', 'XFade'])
 
+def shift_lungo():
+    """SHIFT tenuto da solo apre l'elenco SHIFT COMMANDS di Korg: SEQ resta, e le combinazioni valgono anche da li"""
+    M = 0x200115a6; modo = lambda s: s.u.mem_read(M, 1)[0]; L = lambda s, i: s.f(0x08044354, 0, i)
+    def nuovo(seq=1, img=LAB): s = Strumento(img, elenco=True); seq and s.tasto(EDIT, True); s.popup_(); return s
+    for img in (KORG, LAB): s = nuovo(0, img); s.premi(SHIFT); s.tick(200); a = modo(s); s.tick(200); b = modo(s); s.lascia(SHIFT); s.tick(5); ok('fuori da SEQ l\'elenco si apre e si chiude come in Korg', (a, b, modo(s)) == (1, 12, 1), (a, b, modo(s)))
+    for rec in (0, 1, 2):
+        s = nuovo(); [s.tasto(EDIT) for _ in range(rec)]
+        if rec == 1: s.giu(60); s.tick(20); s.su(60)
+        p = [g8(s, x) for x in ('seq', 'rec', 'passi', 'play')]; s.premi(SHIFT); s.tick(500); m = modo(s); q = [g8(s, x) for x in ('seq', 'rec', 'passi', 'play')]; s.lascia(SHIFT); s.tick(30); ok('SHIFT a lungo in SEQ (%s): elenco aperto, poi tutto come prima' % ('fermo', 'in registrazione', 'Step REC')[rec], m == 12 and modo(s) == 1 and p == q == [g8(s, x) for x in ('seq', 'rec', 'passi', 'play')] and p[0] == 1, (m, p, q))
+    s = nuovo(); s.premi(SHIFT); s.tick(500); s.premi(1); s.lascia(1); s.tick(3); ok('dall\'elenco SHIFT+2 apre la durata del passo', s.popup_()[-1:] == ['Step 1/16'] and modo(s) == 1 and g8(s, 'scelta') == 2); s.tick(600); ok('e con SHIFT ancora giu l\'elenco non torna sopra', modo(s) == 1); s.lascia(SHIFT); s.rotella(1); ok('la manopola cambia il valore', s.popup_()[-1] == 'Step 1/16T'); s.premi(SHIFT); s.tick(500); s.rotella(1); ok('anche con l\'elenco aperto', s.popup_()[-1] == 'Step 1/32' and modo(s) == 1); s.lascia(SHIFT)
+    for attesa in (0, 500):
+        A = ' dopo %d ms' % (attesa * 1.736)
+        s = nuovo(0); s.premi(SHIFT); s.tick(attesa); s.premi(ON); s.tick(500); [s.rotella(-1) for _ in range(8)]; s.tick(400); s.rotella(1); s.lascia(ON); s.lascia(SHIFT); ok('HOLD Max' + A, s.popup_()[-1] == 'HOLD Max 7' and not g8(s, 'hold') and modo(s) == 1)
+        s = nuovo(0); s.premi(SHIFT); s.tick(attesa); s.tasto(ON); s.lascia(SHIFT); ok('HOLD' + A, s.popup_() == ['HOLD +/-'])
+        s = nuovo(0); s.premi(SHIFT); s.tick(attesa); s.tasto(0x16); s.tasto(0x17); s.tasto(TEMPO); s.lascia(SHIFT); ok('timbri' + A, s.popup_() == ['SUB ON', 'Edit M+S', 'XFade'])
+        s = nuovo(0); s.premi(SHIFT); s.tick(attesa); s.knob(5, 16383); s.lascia(SHIFT); ok('bilanciamento' + A, L(s, 0x14) == 127, L(s, 0x14))
+        s = nuovo(0); s.premi(SHIFT); s.tick(attesa); s.premi(0x16); s.tick(600); s.lascia(0x16); s.lascia(SHIFT); ok('PGM FETCH' + A, s.r(0x20012278) == 0x08069194 and L(s, 0xf) == 1, hex(s.r(0x20012278)))
+        s = nuovo(0); s.premi(SHIFT); s.tick(attesa); s.tasto(EDIT); s.lascia(SHIFT); s.tick(20); ok('entra in SEQ' + A, g8(s, 'seq') == 1); s.premi(SHIFT); s.tick(attesa); s.tasto(EDIT); s.lascia(SHIFT); ok('ed esce' + A, not g8(s, 'seq'))
+    s = nuovo(); s.tasto(EXIT); ok('EXIT esce ancora', not g8(s, 'seq')); s = nuovo(); s.w8(M, 5); s.tick(20); ok('un menu vero chiude ancora la pagina SEQ', not g8(s, 'seq'))
+
 def reg_arp():
     """registrazione di cio che suona l'arpeggiatore"""
     def nuovo(tipo=1, arp=1, sorg=1):
@@ -356,6 +376,6 @@ def caos():
             s.tasto(ON)
         s.tick(600); v += s.prendi(); a = accese(v); ok('caos %d: %d eventi, nulla appeso' % (giro, len(v)), not a, (a, g8(s, 'play'), g8(s, 'hold')))
 
-for f in (sys.argv[1:] or ['identico', 'sequencer', 'parametri', 'motion', 'hold', 'tenute', 'timbri', 'reg_arp', 'arpeggi', 'pannello', 'caos']):
+for f in (sys.argv[1:] or ['identico', 'sequencer', 'parametri', 'motion', 'hold', 'tenute', 'timbri', 'shift_lungo', 'reg_arp', 'arpeggi', 'pannello', 'caos']):
     t = time.time(); print('##', f); globals()[f](); print('   %.0f s' % (time.time() - t))
 print('PROVE %d/%d' % (sum(ESITI), len(ESITI))); sys.exit(not all(ESITI))
