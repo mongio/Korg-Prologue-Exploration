@@ -18,7 +18,7 @@ def note(s):
     return r
 def corsie(s):
     q = s.r(ST + OFF['q']); r = {}
-    for i in range(8):
+    for i in range(10):
         b = bytes(s.u.mem_read(q + OFF['c'] + i * OFF['_corsia'], OFF['_corsia'])); n = OFF['_corsia'] - 512; val = struct.unpack_from('<8I', b, n - 32)
         if b[0] and not b[4]: r[b[1], b[2]] = [struct.unpack_from('<H', b, n + 2 * k)[0] if val[k >> 5] >> (k & 31) & 1 else None for k in range(256)]
     return r
@@ -155,16 +155,192 @@ def menu():
     def apri_(s, p, v): s.w8(0x200115a6, 8); s.w8(M + 4, p); s.w8(M + 5, v); s.f(0x0804bf50); return tuple(s.r(U + o, '<h') for o in (0x2c, 0x32, 0x30))
     def testo(s): s.u.mem_write(0x2003e000, bytes(40)); s.f(0x0804b94c, 0x2003e000, 0); return bytes(s.u.mem_read(0x2003e000, 40)).split(b'\0')[0]
     def cambia(s, p, v, x): apri_(s, p, v); s.w16(U + 0x2c, x & 0xffff); s.f(0x0804bde4)
-    voci = [(p, v) for p in range(8) for v in range(s.r(0x080695F4 + p * 0x8C + 4)) if (p, v) != (4, 4)]; ok('voci Korg: %d, tutte uguali' % len(voci), len(voci) == 24 and all((apri_(s, p, v), p and testo(s)) == (apri_(K, p, v), p and testo(K)) for p, v in voci), [(p, v, apri_(s, p, v), apri_(K, p, v)) for p, v in voci if apri_(s, p, v) != apri_(K, p, v)])
+    voci = [(p, v) for p in range(8) for v in range(s.r(0x080695F4 + p * 0x8C + 4)) if p != 4 or v < 4]; ok('voci Korg: %d, tutte uguali' % len(voci), len(voci) == 24 and all((apri_(s, p, v), p and testo(s)) == (apri_(K, p, v), p and testo(K)) for p, v in voci), [(p, v, apri_(s, p, v), apri_(K, p, v)) for p, v in voci if apri_(s, p, v) != apri_(K, p, v)])
     for p, v in voci:
         if (p, v) in ((7, 0), (0, 0), (0, 1), (2, 0)): continue
         a, lo, hi = apri_(s, p, v)
         for z in (s, K): cambia(z, p, v, hi)
     ok('e si scrivono nello stesso modo', bytes(s.u.mem_read(0xc079fbf0, 32)) == bytes(K.u.mem_read(0xc079fbf0, 32)))
-    ok('nome', bytes(s.u.mem_read(s.r(g + 0x18), 16)) == b'MIDI Start/Stop\0'); ok('voce nuova: ON, da 0 a 1', apri_(s, 4, 4) == (1, 0, 1) and testo(s) == b'On', (apri_(s, 4, 4), testo(s)))
+    ok('nome', bytes(s.u.mem_read(s.r(g + 0x18), 18)) == b'MIDI Rx StartStop\0'); ok('voce nuova: ON, da 0 a 1', apri_(s, 4, 4) == (1, 0, 1) and testo(s) == b'On', (apri_(s, 4, 4), testo(s)))
     s = Strumento(); pieno(s); cambia(s, 4, 4, 0); ok('OFF', apri_(s, 4, 4) == (0, 0, 1) and testo(s) == b'Off'); G = bytes(s.u.mem_read(0xc079fbf0, 32)); ok('le impostazioni Korg non cambiano', G == bytes(Strumento(KORG).u.mem_read(0xc079fbf0, 32)))
     s.f(0x0801532c, 1, 0xFA); s.suono(); ok('OFF: Start ignorato', not g8(s, 'play')); s.w8(0x200115a6, 1); s.tick(10); z = Strumento(ext=bytearray(s.ext)); ok('resta dopo la riaccensione', apri_(z, 4, 4)[0] == 0 and not z.errori and z.popup_() == []); e = bytes(z.ext)
     cambia(z, 4, 4, 1); cambia(z, 4, 4, 0); z.w8(0x200115a6, 1); z.tick(10); cambia(z, 4, 4, 1); z.w8(0x200115a6, 1); z.tick(10); z = Strumento(ext=bytearray(z.ext)); ok('di nuovo ON', apri_(z, 4, 4)[0] == 1); riempi(z, random.Random(1)); a = tutto(z); z.w8(0x200115a6, 1); scrive(z, 499); z = Strumento(ext=bytearray(z.ext)); programma_(z, 499); ok('convive con la sequenza del programma 500', tutto(z) == a and apri_(z, 4, 4)[0] == 1)
+
+def rotelle_korg():
+    """i miei calcoli per un timbro solo danno gli stessi valori delle funzioni Korg, per ogni parametro che la rotella puo muovere"""
+    r = random.Random(4); prove = 0; no = []; s = Strumento(KORG); z = Strumento(LAB); PB = 0x200115d8; C = {}
+    for x in (s, z):
+        C[id(x)] = []; ind = {}
+        for p in range(0x9f):
+            f = x.r(0x20000388 + p * 28)
+            if f: ind.setdefault(f & ~1, p)
+        def g(u, a, _, y): C[y].append((a,) + tuple(u.reg_read(q) for q in (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2)[:2 if a == 0x0801ae48 else 3])); u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR) | 1)
+        for f in list(ind) + [0x0801ae48]: x.u.hook_add(UC_HOOK_CODE, g, begin=f, end=f, user_data=id(x))
+        x.w8(0x20007714, 2)
+    ass = [p for p in range(1, 0x9f) if s.r(0x20000388 + p * 28) and p != 0x3f] + [0x9e]
+    for giro in range(900):
+        p, q = r.choice(ass), r.choice(ass); q = p if giro % 3 == 0 else q; v = r.choice([0, 1, 0x3fff, 0x2000, r.randrange(0x4000)]); b = bytes(r.randrange(256) for _ in range(0x150)); rg = r.randrange(201)
+        for x in (s, z):
+            x.u.mem_write(PB, b); x.w8(0x2001172c, p); x.w8(0x20011734, q)
+            for t in (0, 1):
+                a = x.r(0x200012a0 + 12, '<H') + (t * (x.r(0x20000388 + 0xfb0, '<H') - x.r(0x20000388 + 0x744, '<H') + 6)); x.w8(PB + a, rg)
+                for pp in {p, q}:                      # valore di partenza valido, come in un programma vero
+                    d = 0x20000388 + pp * 28; off = x.r(d + 12, '<H'); mn, mx = struct.unpack('<hh', x.u.mem_read(d + 16, 4)); i = off + (t * (x.r(0x20000388 + 0xfb0, '<H') - x.r(0x20000388 + 0x744, '<H') + 6) if x.r(d + 24, '<B') else 0); w = mn + (giro * 7919 + t * 31) % (max(mx - mn, 0) + 1)
+                    if off != 0xffff: x.w8(PB + i, w & 255); mx > 255 and x.w8(PB + i + 1, w >> 8)
+            C[id(x)].clear()
+        s.f(0x0804596c, v, 0, 0)
+        for t in (0, 1): z.f(SIM['modula'], t, v)
+        a, c = list(C[id(s)]), list(C[id(z)]); prove += len(a)
+        if a != c or s.r(0x20011728) != z.r(0x20011728): no.append((hex(p), hex(q), v, hex(s.r(0x20011728)), hex(z.r(0x20011728)), a, c))
+    ok('modulation: %d valori su %d parametri, identici a Korg' % (prove, len(ass)), not no and prove > 900, no[:2])
+    no = []; K = {}
+    for x in (s, z):
+        K[id(x)] = []; x.u.hook_add(UC_HOOK_CODE, lambda u, a, _, y: K[y].append((u.reg_read(UC_ARM_REG_R0), u.reg_read(UC_ARM_REG_R1))), begin=0x08025fe2, end=0x08025fe2, user_data=id(x))
+    for giro in range(400):
+        v = r.choice([0, 0x2000, 0x3fff, r.randrange(0x4000)]); su, giu = r.randrange(13), r.randrange(13)
+        for x in (s, z):
+            x.w8(0x20007714, 1 + giro % 2); x.w8(0x20007714 + 0x5a4, 8 if giro % 2 == 0 else 4)
+            x.w16(0x20007714 + 0x7c0, 0x7ffe)          # Korg non ricalcola se la rotella non si e mossa
+            for t in (0, 1): x.w8(0x20007714 + 0x7c6 + t, su + t); x.w8(0x20007714 + 0x7c8 + t, giu + t)
+        s.f(0x0801f29c, 0, v, 1)
+        for t in (0, 1): z.f(SIM['piega'], t, (v - 0x2000) & 0xffffffff)
+        m = [bytes(x.u.mem_read(0x20007ee0, 8)) + bytes(x.u.mem_read(0x20007714 + 0x7c2, 4)) + bytes(x.u.mem_read(0x2000771c, 0x580)) for x in (s, z)]
+        if m[0] != m[1] or K[id(s)] != K[id(z)]: no.append((v, su, giu, K[id(s)][-2:], K[id(z)][-2:]))
+    ok('bend: 400 posizioni, stessa memoria e stessi messaggi alle voci', not no and len(K[id(s)]) > 300, no[:2])
+
+def rotelle_libere(s):
+    """la taratura delle rotelle qui e vuota: la posizione passa com'e"""
+    for a in (0x08043f48, 0x08043fb4): s.u.hook_add(UC_HOOK_CODE, lambda u, *_: u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR) | 1), begin=a, end=a)
+    return s
+
+def rotelle():
+    """bend e modulation registrati, riprodotti sul timbro giusto, salvati, cancellati"""
+    BEND, MW, GIU_, SU_ = 0, 1, 0x16, 0x17
+    bend = lambda s: [struct.unpack('<i', s.u.mem_read(0x20007ee0 + 4 * t, 4))[0] for t in (0, 1)]
+    def nuovo(sub=0, dest=0, mw=0x61):
+        s = rotelle_libere(Strumento()); s.L = L = []; f = s.r(0x20000388 + 0x61 * 28) & ~1; s.u.hook_add(UC_HOOK_CODE, lambda u, *_: L.append((u.reg_read(UC_ARM_REG_R0), u.reg_read(UC_ARM_REG_R2))), begin=f, end=f); s.w8(0x20007714, 2 if sub else 1); [s.w8(0x20007714 + 0x7c6 + i, 2 if i < 2 else 2) for i in range(4)]
+        s.f(0x0801f29c, 0, 0x2000, 1)
+        if sub: s.tasto(GIU_, True)
+        for t in (0, 1): s.w8(0x2001172c + 8 * t, mw); s.w8(0x200115d8 + s.r(0x200012a0 + 12, '<H') + t * (s.r(0x20000388 + 0xfb0, '<H') - s.r(0x20000388 + 0x744, '<H') + 6), 200)
+        s.tasto(EDIT, True); p8(s, 'dest', dest); s.popup_(); return s
+    def mossa(s):
+        s.tasto(EDIT); s.giu(60); s.tick(5); s.su(60); s.tick(200)
+        for i in range(20): s.knob(BEND, 8192 + i * 400); s.tick(5)
+        s.tick(80); s.knob(BEND, 16383); s.tick(30); s.knob(BEND, 8192); s.tick(300); s.tasto(EDIT); s.tick(GIRO)
+    for sub, dest, chi in ((0, 0, (1, 0)), (1, 0, (1, 1)), (1, 1, (1, 0)), (1, 2, (0, 1))):
+        s = nuovo(sub, dest); mossa(s); v = []
+        for _ in range(GIRO): s.tick(1); v.append(bend(s))
+        m = [max(x[t] for x in v) for t in (0, 1)]; zero = [sum(x[t] == 0 for x in v) for t in (0, 1)]; pieno_ = 0x1fff * 2 >> 5
+        ok('bend registrato, Sub %d destinazione %d: timbri %s' % (sub, dest, chi), all(m[t] == (pieno_ if chi[t] else 0) for t in (0, 1)) and all(z > 300 for z in zero), (m, zero))
+        a = [x[chi.index(1)] for x in v]; salti = max(abs(p - q) for p, q in zip(a, a[1:])); ok('sale con continuita', salti <= 90, salti)
+        s.tasto(ON); s.tick(5); ok('allo Stop torna al centro', bend(s) == [0, 0], bend(s))
+    # la rotella dal vivo durante la riproduzione
+    s = nuovo(1, 1); mossa(s); s.tick(300); s.knob(BEND, 0); b = bend(s); ok('dal vivo: piega il Sub, il Main resta alla sequenza', b[1] == -0x2000 * 2 >> 5 and b[0] != b[1], b); s.tasto(ON); s.tick(5); ok('allo Stop il Main prende la posizione vera', bend(s)[0] == bend(s)[1] != 0, bend(s)); s.knob(BEND, 8192)
+    # senza corsia tutto resta di Korg
+    a = []
+    for img in (KORG, LAB):
+        s = rotelle_libere(Strumento(img)); r = random.Random(3); s.w8(0x20007714, 2); s.w8(0x2001172c, 0x61); s.w8(0x20011734, 0x4b)
+        for i in range(120): s.knob(r.randrange(2), r.randrange(16384)); r.random() < .3 and [s.f(0x0801532c, 1, x) for x in ((0xe0, r.randrange(128), r.randrange(128)) if r.random() < .5 else (0xb0, 1, r.randrange(128)))]
+        a.append(bytes(s.u.mem_read(0x20007714, 0x7d8)) + bytes(s.u.mem_read(0x20007ee0, 8)) + bytes(s.u.mem_read(0x200115d8, 0x8e0)))
+    ok('rotelle senza sequenza: memoria identica a Korg', a[0] == a[1], [hex(i) for i, (x, y) in enumerate(zip(*a)) if x != y][:9])
+    # modulation, dal pannello e dal MIDI
+    for nome, muovi in (('pannello', lambda s, v: s.knob(MW, v << 7 | v)), ('MIDI', lambda s, v: [s.f(0x0801532c, 1, x) for x in (0xb0, 1, v)])):
+        s = nuovo(1, 1); L = s.L
+        s.tasto(EDIT); s.giu(60); s.tick(5); s.su(60); s.tick(100)
+        for v in list(range(0, 128, 8)) + [127]: muovi(s, v); s.tick(6)
+        s.tick(60); muovi(s, 0); s.tick(200); s.tasto(EDIT); s.tick(GIRO); L.clear(); s.tick(GIRO); t = {x for x, _ in L}; v = [y for x, y in L if x == 0]
+        ok('modulation da %s: riprodotta solo sul Main' % nome, t == {0} and len(v) > 20 and max(v) == struct.unpack('<h', s.u.mem_read(0x20000388 + 0x61 * 28 + 18, 2))[0], (t, len(v), v[:5])); base = s.f(0x08044354, 0, 0x61); L.clear(); s.tasto(ON); s.tick(5); ok('e allo Stop torna il valore del programma', L and L[-1] == (0, base), (L[-3:], base))
+    # spenta, salvata, cancellata
+    s = nuovo(); s.tasto(TYPE, True); mossa(s); ok('Motion OFF: le rotelle non si registrano', not corsie(s))
+    s = nuovo(); mossa(s); c = corsie(s); ok('una corsia dedicata, fuori dalle otto dei knob', list(c) == [(0xf0, 3)] and s.u.mem_read(dove(s, 'c') + 8 * OFF['_corsia'], 1) == b'\1', list(c)); n = tutto(s); s.tasto(ON); ok('si salva', scrive(s) & 1); z = Strumento(ext=bytearray(s.ext)); ok('e si ritrova uguale', tutto(z) == n)
+    s.tasto(ON); s.tick(5); s.tasto(7, True); s.popup_(); [s.rotella(1) for _ in range(3)]; v = s.popup_(); ok('CLEAR la nomina', v[-1] == 'BEND?', v); s.tasto(7, True); s.tick(20); ok('e la cancella', not corsie(s) and bend(s) == [0, 0])
+    s = nuovo(); mossa(s); s.tick(700); s.tasto(TYPE, True); s.tick(5); ok('Motion OFF durante il suono: bend al centro', bend(s) == [0, 0]); s.tasto(TYPE, True); programma_(s, 5); ok('cambio programma: bend al centro', bend(s) == [0, 0] and not corsie(s))
+    # otto knob e due rotelle insieme
+    s = nuovo(); s.tasto(EDIT); s.giu(60); s.tick(5); s.su(60)
+    for k in (4, 6, 13, 14, 15, 16, 17, 18, 0, 1): s.knob(k, 3000); s.tick(6); s.knob(k, 12000); s.tick(6)
+    c = corsie(s); ok('otto knob e due rotelle insieme', len(c) == 10 and {(0xf0, 3), (0xf1, 3)} <= set(c), list(c))
+
+def uscita():
+    """note di sequenza e arpeggiatore in uscita: ordine, chiusure, nessun effetto su quello che si suona"""
+    def orecchio(s):
+        s.fuori_ = []
+        def m(u, a, *_):
+            x, y = u.reg_read(UC_ARM_REG_R0), u.reg_read(UC_ARM_REG_R1); s.fuori_.append((s.t, 1, x, y) if a == 0x08016462 else (s.t, 0, x, 0) if a == 0x0801651c else (s.t, 'rt', x, 0)); u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR) | 1)
+        for a in (0x08016462, 0x0801651c, 0x08015720): s.u.hook_add(UC_HOOK_CODE, m, begin=a, end=a)
+        return s
+    def giu(s, n, v=100): s.f(SIM['midi_on'], n, v); s.giu(n, v)      # l'ordine della scansione Korg: prima l'uscita, poi la voce
+    def su(s, n): s.f(SIM['midi_off'], n); s.su(n)
+    def rimaste(e):
+        a = {}
+        for _, k, n, _v in e:
+            if k == 1: a[n] = a.get(n, 0) + 1
+            elif k == 0: a[n] = 0
+        return [n for n in a if a[n]], max(list(a.values()) + [0])
+    note_ = lambda e: [(t, n, v) for t, k, n, v in e if k == 1]
+    s = orecchio(Strumento()); pieno(s); s.tasto(ON); s.tick(GIRO); ok('spenta: la sequenza non manda nulla', not note_(s.fuori_) and s.voci != [], s.fuori_[:3])
+    for seme in range(6):
+        a = []
+        for tx in (0, 3):                                  # stesse voci negli stessi istanti
+            s = orecchio(Strumento()); r = random.Random(seme); p8(s, 'tx', tx); p8(s, 'tx_start', tx & 1); s.tick(2); riempi(s, r, 32, .6, 2); p8(s, 'ris', seme % 5); p8(s, 'dir', seme % 3); s.w8(0x200071a9, seme); s.w8(0x200071a8, seme); seme % 2 and s.tasto(0x16, True); s.tasto(ON); s.tasto(EDIT, True); s.tasto(ON); s.tasto(EXIT); g = set(); v = []
+            for i in range(500):
+                n = r.randrange(40, 80)
+                if n in g: g.discard(n); su(s, n)
+                elif len(g) < 6: g.add(n); giu(s, n, r.randrange(1, 128))
+                s.tick(r.randrange(20)); v += s.prendi()
+            a.append(v); e = s.fuori_
+            for n in sorted(g): su(s, n)
+            s.tasto(EDIT, True); s.tasto(EDIT, True); s.tasto(ON); s.tick(300); f = rimaste(s.fuori_); ok('uscita %s: niente resta acceso fuori' % ('spenta', 'accesa')[tx > 0], not f[0] and f[1] <= 1, f)
+        ok('voci interne identiche con uscita accesa e spenta (%d eventi)' % len(a[0]), a[0] == a[1] and len(a[0]) > 200, next(((x, y) for x, y in zip(*a) if x != y), None))
+    s = orecchio(Strumento()); p8(s, 'tx', 1); pieno(s); s.tasto(ON); s.tick(GIRO + 3); s.fuori_.clear(); s.prendi(); s.tick(GIRO); e = note_(s.fuori_); d = [(t, x[4], x[5]) for x in s.prendi() if x[1] == 'on' for t in (x[0],)]; ok('stesse note, stessa forza, stesso istante delle voci', e == d and len(e) > 8, (e[:4], d[:4]))
+    # sequenza e tasto sulla stessa nota
+    s = orecchio(Strumento()); p8(s, 'tx', 1); s.tick(1); s.tasto(EDIT, True); s.tasto(EDIT); giu(s, 60); s.tick(30); su(s, 60); s.tick(20); s.tasto(EDIT); s.tick(GIRO - 60); giu(s, 60); s.fuori_.clear(); s.tick(200); x = s.fuori_[:]; su(s, 60); s.tick(5); ok('la sequenza non spegne la nota che tieni', [k for _, k, *_ in x] == [0, 1] and s.fuori_[-1][1] == 0 and not rimaste(s.fuori_)[0], (x, s.fuori_))
+    # arpeggiatore
+    def arp(tx, sub=0, tipo=0, latch=0):
+        s = orecchio(Strumento()); p8(s, 'tx', tx); s.w8(0x200071a9, 1); s.w8(0x200071a8, 1); s.tick(1)
+        if sub: s.tasto(0x16, True)
+        s.tasto(ON); latch and s.f(0x0801adf8, 1); s.fuori_.clear(); s.prendi(); return s
+    for tx in (0, 1): s = arp(tx); [giu(s, n) for n in (60, 64, 67)]; s.tick(400); [su(s, n) for n in (60, 64, 67)]; s.tick(200); ok('arpeggio con uscita %s: escono i tasti, come Korg' % ('spenta', 'solo SEQ')[tx], [n for _, n, _v in note_(s.fuori_)] == [60, 64, 67], s.fuori_)
+    s = arp(2); [giu(s, n, 70) for n in (60, 64, 67)]; s.tick(500); [su(s, n) for n in (60, 64, 67)]; s.tick(200); e = note_(s.fuori_); d = [(x[0], x[4], x[5]) for x in s.prendi() if x[1] == 'on']; ok('uscita ARP: le note dell\'arpeggio, non i tasti', [x[1:] for x in e] == [x[1:] for x in d] and len(e) > 5 and all(0 <= p[0] - q[0] <= 1 for p, q in zip(e, d)), (e[:4], d[:4])); ok('e si chiudono tutte', rimaste(s.fuori_) == ([], 1) or not rimaste(s.fuori_)[0], rimaste(s.fuori_))
+    s = arp(2); [giu(s, n) for n in (60, 64)]; s.tick(200); s.tasto(ON); s.tick(3); f = rimaste(s.fuori_); [su(s, n) for n in (60, 64)]; ok('spegnendo ARP a tasti premuti nulla resta fuori', not f[0], f)
+    s = arp(2, latch=1); [giu(s, n) for n in (60, 64)]; [su(s, n) for n in (60, 64)]; s.tick(300); p8(s, 'tx', 0); s.tick(3); ok('spegnendo l\'uscita con LATCH nulla resta fuori', not rimaste(s.fuori_)[0] and accese(list(s.voci)) != [], rimaste(s.fuori_)); s.fuori_.clear(); s.tick(300); ok('e non esce piu nulla', not s.fuori_, s.fuori_[:3])
+    s = arp(2, sub=1); s.f(0x0801ad90, 0, 0, 1); s.w8(0x200071c2, 1); giu(s, 60); s.tick(2); ok('arpeggio sul solo Main in Layer: il tasto suona il Sub ed esce', (60 in [n for _, n, _v in note_(s.fuori_)]) and s.f(0x08044354, 0, 0xf) == 1, s.fuori_[:4])
+    s = arp(2); s.tasto(ON); giu(s, 60); s.tick(5); su(s, 60); s.tick(5); ok('arpeggiatore spento: i tasti escono', [(k, n) for _, k, n, _v in s.fuori_] == [(1, 60), (0, 60)], s.fuori_)
+    # byte veri sul cavo
+    s = Strumento(); p8(s, 'tx', 1); B_ = []
+    def by(u, a, *_): B_.append((a == 0x08016b58, u.reg_read(UC_ARM_REG_R1 if a == 0x08016b58 else UC_ARM_REG_R0) & 255)); u.reg_write(UC_ARM_REG_R0, 1); u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR) | 1)
+    s.u.hook_add(UC_HOOK_CODE, by, begin=0x08016b58, end=0x08016b58); [s.u.hook_add(UC_HOOK_CODE, lambda u, *_: B_.append((0, u.reg_read(UC_ARM_REG_R0) & 255)), begin=x, end=x) for x in (0x08016360, 0x08016366, 0x0801636c, 0x080163fc, 0x08016402, 0x08016408)]      # le chiamate alla presa MIDI, che nel prologue virtuale e finta
+    for a, v in ((0x08016f3c, 99), (0x080167e4, 99), (0x08041630, 0), (0x08015768, 1)): s.u.hook_add(UC_HOOK_CODE, lambda u, _a, _s, v: (u.reg_write(UC_ARM_REG_R0, v), u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR) | 1)), begin=a, end=a, user_data=v)
+    s.w8(0x20005724 + 0x1c0, 1); s.w8(0x20005724 + 0x1c1, 0); s.tasto(EDIT, True); s.tasto(EDIT); s.giu(60, 90); s.tick(30); s.su(60); s.tasto(EDIT); s.tick(GIRO); s.tick(100); ch = s.f(0x08043cb8); usb = [x for k, x in B_ if k]; din = [x for k, x in B_ if not k]; ok('USB: nota sul canale del prologue, poi chiusura', usb[:6] == [0x90 | ch, 60, 90, 0x80 | ch, 60, 0x40], (ch, usb[:9])); ok('presa MIDI: gli stessi byte', din == usb, din[:9])
+    # opzioni salvate
+    s = Strumento(); p8(s, 'tx', 2); p8(s, 'tx_start', 1); p8(s, 'tenute', 6); p8(s, 'opzioni', 1); s.tick(20); z = Strumento(ext=bytearray(s.ext)); ok('le scelte restano dopo lo spegnimento', (g8(z, 'tx'), g8(z, 'tx_start'), g8(z, 'tenute'), g8(z, 'trasporto')) == (2, 1, 6, 1))
+
+def start_uscita():
+    """Start e Stop in uscita: insieme al primo passo, e il clock Korg in fase"""
+    CK = 0x20006f10
+    def nuovo(acceso=1):
+        s = Strumento(); s.rt = []; s.w8(CK, 0); s.w8(CK + 1, 0); s.w8(CK + 0x45, 7); s.w8(CK + 0x46, 12); p8(s, 'tx_start', acceso)
+        def m(u, *_): s.rt.append((s.t, u.reg_read(UC_ARM_REG_R0))); u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR) | 1)
+        s.u.hook_add(UC_HOOK_CODE, m, begin=0x08015720, end=0x08015720); s.clock = 0; return s
+    def tk(s, n):                                       # il giro Korg: tick, poi il contatore del clock
+        for _ in range(n):
+            s.tick(1); c = s.r(CK + 0x45, '<B') - 1
+            if not c: s.rt.append((s.t, 0xf8)); c = 12
+            s.w8(CK + 0x45, c)
+    for acceso in (0, 1):
+        s = nuovo(acceso); pieno(s); s.suono(); s.rt.clear(); tk(s, 40); s.rt.clear(); t = s.t; s.tasto(ON); tk(s, 60); on = [e[0] for e in s.prendi() if e[1] == 'on' and e[0] > t][0]; s.tasto(ON); s.suono(); r = s.rt
+        if not acceso: ok('spento: solo il clock Korg, mai spostato', {x for _, x in r} == {0xf8} and all(b[0] - a[0] == 12 for a, b in zip(r, r[1:])), r); continue
+        i = [k for k, x in enumerate(r) if x[1] == 0xfa]; ok('Start insieme alla prima nota, clock un tick dopo, poi regolare', len(i) == 1 and r[i[0]][0] == on and [x[0] - on for x in r[i[0] + 1:-1]] == [1 + 12 * k for k in range(len(r) - i[0] - 2)], (on, r)); ok('Stop in fondo, uno solo', r[-1][1] == 0xfc and sum(x == 0xfc for _, x in r) == 1, r[-3:])
+    s = nuovo(); s.tasto(EDIT, True); s.tasto(EDIT); s.tick(50); ok('REC in attesa: ancora niente Start', not s.rt); s.giu(60); s.tick(3); s.su(60); ok('parte con la prima nota', [x for _, x in s.rt] == [0xfa], s.rt); s.tasto(EXIT); s.tick(5); s.tasto(EDIT, True); s.tasto(EDIT, True); s.tick(5); ok('Stop uscendo con SHIFT+EDIT MODE', [x for _, x in s.rt] == [0xfa, 0xfc], s.rt)
+    s = nuovo(); s.w8(CK + 1, 2); pieno(s); s.tasto(ON); s.tick(20); s.tasto(ON); s.suono(); ok('con il clock MIDI non si manda nulla', not s.rt, s.rt)
+    s = nuovo(); s.w8(CK, 3); s.w8(CK + 0x45, 7); pieno(s); s.rt.clear(); s.tasto(ON); s.tick(20); ok('con SYNC: Start si, clock non spostato', [x for _, x in s.rt] == [0xfa] and s.r(CK + 0x45, '<B') == 7, s.rt)
+
+def logo():
+    """la schermata iniziale usa solo la funzione di testo Korg"""
+    for img in (KORG, LAB):
+        s = Strumento(img); T_ = []; s.u.hook_add(UC_HOOK_CODE, lambda u, *_: (T_.append((u.reg_read(UC_ARM_REG_R0) & 63, bytes(u.mem_read(u.reg_read(UC_ARM_REG_R1), u.reg_read(UC_ARM_REG_R2) & 255)))), u.reg_write(UC_ARM_REG_R0, 1), u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR) | 1)), begin=0x080217c0, end=0x080217c0)
+        for m in (0, 6, 0x15): T_.clear(); s.f(0x08049b4c, m); T_.append(None) if 0 else None; s.log_ = list(T_); (img is LAB and m == 0) and ok('accensione: nome e versione', [b'prologue xd' in x[1] for x in T_].count(True) == 1 and [b'Lab 1.4' in x[1] for x in T_].count(True) == 1 and not s.errori, T_); setattr(s, 'm%d' % m, list(T_))
+        if img is KORG: k = s
+    ok('schermata della versione Korg: identica', k.m21 == s.m21 and len(k.m21) > 3); P_ = []; s = Strumento(); [s.u.hook_add(UC_HOOK_CODE, lambda u, a, *_: (P_.append((a, u.reg_read(UC_ARM_REG_R0))), u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR) | 1)), begin=x, end=x) for x in (0x08048d16, 0x080409d4)]; s.f(SIM['prima_pagina'], 5); ok('prima della pagina di suono lo schermo si pulisce, una volta', [a for a, _ in P_] == [0x08048d16, 0x080409d4] and P_[1][1] == 5, P_)
 
 def salva():
     s = Strumento(); s.w16(CUR, 7); base = fuori(s); riempi(s, random.Random(1)); a = tutto(s)
@@ -277,7 +453,7 @@ def dialogo():
     def spacca(m): q = m[:-2]; assert sum(q) & 16383 == m[-2] | m[-1] << 7; o = b''; d = q[4:]; return q[:4], b''.join(bytes(x | (d[i] >> j & 1) << 7 for j, x in enumerate(d[i + 1:i + 8])) for i in range(0, len(d), 8))
     def sx(m, giri=4):
         r = [x[7:-1] for c, x in s.midi(1, H + m + b'\xf7', giri) if c == 1 and x[6:7] in (b'\x7b', b'\x7d')]; return r
-    r = sx(b'\x7a\0\0\0\0'); ok('versione 3', r == [bytes([0, 0, 0, 0, 3, 3, 0])], r)
+    r = sx(b'\x7a\0\0\0\0'); ok('versione 4', r == [bytes([0, 0, 0, 0, 4, 4, 0])], r)
     riempi(s, random.Random(1)); a = tutto(s); s.w16(CUR, 200); scrive(s); p = 200; dati = b''.join(spacca(sx(bytes([0x7a, 5, p & 127, k, p >> 7]))[0])[1] for k in range(11)); n = struct.unpack_from('<H', dati)[0]; ok('sequenza letta a blocchi: %d byte' % n, len(dati) == 1360 and dati == bytes(s.ext[0x310000 + 66 * 4096 + 2 * 1360:][:1360]))
     u = spacca(sx(b'\x7a\x06\0\0\0')[0])[1]; ok('elenco dei programmi con sequenza', [i for i in range(500) if u[i // 8] >> i % 8 & 1] == [200])
     def manda(p, d, guasta=None):
@@ -295,7 +471,10 @@ def dialogo():
 
 def mano(s, r):
     """comandi della 1.3 a caso: timbri, bilanciamento, limite di HOLD, sorgente della registrazione"""
-    c = r.randrange(6)
+    c = r.randrange(9)
+    if c == 6: s.knob(r.randrange(2), r.choice([0, 8192, 16383, r.randrange(16384)])); return
+    if c == 7: p8(s, 'tx', r.randrange(4)); return
+    if c == 8: p8(s, 'tx_start', r.randrange(2)); return
     if c == 0: s.tasto(r.choice([0x16, 0x17, TEMPO]), True)
     elif c == 1: s.premi(SHIFT); s.knob(5, r.randrange(16384)); s.lascia(SHIFT)
     elif c == 2: s.premi(SHIFT); s.premi(ON); [s.rotella(r.choice([-1, 1])) for _ in range(r.randrange(12))]; s.lascia(ON); s.lascia(SHIFT)
@@ -327,7 +506,7 @@ def caos2():
 TUTTE = set(); _p = Strumento.popup_
 def popup_(s): v = _p(s); TUTTE.update(v); return v
 Strumento.popup_ = popup_
-for f in ARG or ['passi', 'libero', 'a_passi', 'uscite', 'display', 'tempo_midi', 'menu', 'salva', 'blocco', 'estraneo', 'formato', 'dialogo', 'corrente', 'caos2']:
+for f in ARG or ['passi', 'libero', 'a_passi', 'uscite', 'display', 'tempo_midi', 'menu', 'rotelle_korg', 'rotelle', 'uscita', 'start_uscita', 'logo', 'salva', 'blocco', 'estraneo', 'formato', 'dialogo', 'corrente', 'caos2']:
     t = time.time(); print('##', f); globals()[f](); print('   %.0f s' % (time.time() - t), flush=True)
 ok('nessuna scritta oltre 11 caratteri', all(len(x) < 12 for x in TUTTE), {x for x in TUTTE if len(x) > 11})
 print('PROVE %d/%d' % (sum(ESITI), len(ESITI))); sys.exit(not all(ESITI))

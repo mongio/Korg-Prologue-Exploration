@@ -4,7 +4,9 @@
 #include "korg.h"
 #define STEP 64
 #define NOTE 8
-#define CORSIE 8
+#define KNOB 8                                         /* corsie per i knob */
+#define CORSIE 10                                      /* piu le due rotelle: 8 bend, 9 modulation */
+#define ROTELLE 0xf0                                   /* numero di parametro delle rotelle: 0xf0, 0xf1 */
 #define SUBS 4
 #define PUNTI (STEP * SUBS)
 #define MAGIA 0x31514553u
@@ -39,6 +41,10 @@ struct stato {
   struct suona s[24]; struct aperta a[24];
   /* motion */
   struct evento e[16]; volatile u8 e_in, e_out;
+  volatile u16 mossa[2];                               /* rotelle mosse dal vivo: valore + 1, per il compito del suono */
+  volatile s32 ruota_v[2]; volatile u8 ruota_t[2];     /* valore della sequenza e timbri a cui e applicato */
+  /* uscita MIDI: tx bit 0 sequenza, bit 1 arpeggiatore; fuori[] = chi tiene la nota: 1 tasti, 2 sequenza, 4 arpeggiatore */
+  volatile u8 tx, tx_start; u8 tx_ora, partito, fuori[128], arp_fuori, in_coda, coda_n[64], coda_v[64], coda_chi[64];
   /* hold */
   volatile u8 hold; volatile u8 giu[128], tenuta[128], via[128]; u32 quando[128], conto;
   volatile u8 tenute, da_togliere;                     /* limite di note tenute, 1-14; via[] = da togliere anche con il LATCH */
@@ -78,10 +84,53 @@ static u32 parti(u32 n) {
   return (n < SPLIT) == !SUB_ALTO ? 2 : 1;
 }
 #define PORTA 2      /* priorita piu bassa: la tastiera puo sempre prendere le voci */
+/* ---- uscita MIDI delle note, con le funzioni Korg dei tasti e nello stesso compito: prima suonano le voci, poi parte il messaggio ---- */
+static void esce(u32 n, u32 v, u32 chi) {
+  if (v) {
+    if (S->fuori[n]) k_midi_off(n);                    /* gia accesa: va ribattuta */
+    if (chi == 4 && !(S->fuori[n] & 4)) S->arp_fuori++;
+    S->fuori[n] |= chi; k_midi_on(n, v);
+  } else if (S->fuori[n] & chi) {
+    if (chi == 4) S->arp_fuori--;
+    S->fuori[n] &= ~chi; if (!S->fuori[n]) k_midi_off(n);
+  }
+}
+static void svuota(void) { for (u32 i = 0; i < S->in_coda; i++) esce(S->coda_n[i], S->coda_v[i], S->coda_chi[i]); S->in_coda = 0; }
+static void accoda(u32 n, u32 v, u32 chi) {
+  if (n > 127 || (!(S->tx & chi >> 1) && (v || !S->fuori[n]))) return;
+  if (S->in_coda == 64) svuota();
+  S->coda_n[S->in_coda] = n; S->coda_v[S->in_coda] = v; S->coda_chi[S->in_coda++] = chi;
+}
+static void rilascia(u32 chi) { for (u32 n = 0; n < 128; n++) if (S->fuori[n] & chi) esce(n, 0, chi); }
+static void manda_midi(void) {                         /* a fine giro */
+  svuota();
+  if (S->tx != S->tx_ora) {
+    S->tx_ora = S->tx;
+    if (!(S->tx & 1)) rilascia(2);
+    if (!(S->tx & 2)) rilascia(4);
+  }
+  if (S->arp_fuori && (!ARP_PARTI || !ARP_N)) rilascia(4);      /* arpeggiatore spento o svuotato: nulla resta acceso fuori */
+}
+/* tasti del prologue. Con l'arpeggiatore in uscita il tasto che lo alimenta non esce: escono le note dell'arpeggio */
+USA void midi_on(u32 n, u32 v) {
+  if (!pronto() || !S->tx || n > 127) { k_midi_on(n, v); return; }
+  u32 q = !SUB_ON ? 1 : TIPO_SUB != 2 ? 3 : (n < SPLIT) == !SUB_ALTO ? 2 : 1;
+  if (S->tx & 2 && !(q & ~ARP_PARTI)) return;
+  esce(n, v, 1);
+}
+USA void midi_off(u32 n) { if (pronto() && n < 128 && S->fuori[n]) esce(n, 0, 1); else k_midi_off(n); }
+/* Start e Stop: solo con il clock del prologue o SYNC. Con il clock MIDI comanda chi lo manda */
+static void parte(void) {
+  if (!S->tx_start || CLOCK_MIDI) return;
+  k_tempo_reale(0xfa); S->partito = 1;
+  if (CLOCK_INTERNO) CLOCK_CONTA = 2;                  /* il primo clock dopo Start cade un tick dopo il primo passo */
+}
+static void finita(void) { if (S->partito) { S->partito = 0; k_tempo_reale(0xfc); } }
+
 static void zitta(struct suona *x) {
   if (x->parti & 1) k_voce_off(PORTA, 0, x->n);
   if (x->parti & 2) k_voce_off(PORTA, 1, x->n);
-  x->on = 0;
+  x->on = 0; accoda(x->n, 0, 2);
 }
 static void zitte(void) { for (u32 i = 0; i < 24; i++) if (S->s[i].on) zitta(&S->s[i]); }
 static void accendi(u32 n, u32 v, u32 dura) {
@@ -94,6 +143,7 @@ static void accendi(u32 n, u32 v, u32 dura) {
   if (!x) { x = &S->s[0]; zitta(x); }
   if (q & 1) k_voce_on(PORTA, 0, n, v);
   if (q & 2) k_voce_on(PORTA, 1, n, v);
+  if (S->tx & 1) accoda(n, v, 2);
   x->n = n; x->parti = q; x->fine = S->orologio + (dura ? dura : 1); x->on = 1;
 }
 
@@ -136,26 +186,42 @@ static u32 primo(void) { return Q->dir == 1 && Q->lun ? Q->lun - 1u : 0; }
 /* ---- motion: scrittura, nel compito del suono ---- */
 static void segna(struct corsia *c, u32 k) { c->v[k] = c->vivo; c->valido[k >> 5] |= 1u << (k & 31); }
 static u32 punto(u32 p, u32 t) { u32 q = durata() / SUBS; t /= q; return p * SUBS + (t < SUBS ? t : SUBS - 1); }
+#define RIPOSO(i) ((i) == KNOB ? 512u : 0u)            /* bend al centro, modulation a zero */
 static void punto_motion(void) {
   u32 k = punto(S->passo, S->t);
   for (u32 i = 0; i < CORSIE; i++) {
     struct corsia *c = &Q->c[i];
     if (!c->calda) continue;
     segna(c, k);
+    if (i >= KNOB && c->vivo != RIPOSO(i)) c->resto = SUBS + 1;      /* la rotella scrive finche non torna a riposo, piu un passo */
     if (!S->rec || !--c->resto) c->calda = 0;          /* finito: la corsia suona da sola */
   }
 }
 static void avvisa(u32 k) { if (!(S->detto & k)) { S->detto |= k; S->pieno = k; } }
+static void apri(struct corsia *c, u32 par, u32 timbri) {
+  if (c->usata) return;
+  c->par = par; c->timbri = timbri; for (u32 i = 0; i < PUNTI / 32; i++) c->valido[i] = 0;
+  c->usata = 1;
+}
+static void evento_rotella(u32 i, u32 v) {
+  struct corsia *c = &Q->c[KNOB + i];
+  if (c->via) return;
+  if (!c->usata && v == RIPOSO(KNOB + i)) return;      /* ferma a riposo: niente da scrivere */
+  if (S->colma) { avvisa(1); return; }
+  apri(c, ROTELLE + i, 3);
+  c->vivo = v; c->resto = SUBS; c->calda = 1; S->sporca = 1;
+  segna(c, punto(S->passo, S->t));
+}
 static void evento_motion(struct evento e) {
   struct corsia *c = 0;
-  for (u32 i = 0; i < CORSIE; i++) {
+  for (u32 i = 0; i < KNOB; i++) {
     struct corsia *x = &Q->c[i];
     if (x->via) continue;
     if (x->usata && x->par == e.par && x->timbri == e.timbri) { c = x; break; }
     if (!x->usata && !c) c = x;
   }
   if (!c || S->colma) { avvisa(1); return; }
-  if (!c->usata) { c->par = e.par; c->timbri = e.timbri; for (u32 i = 0; i < PUNTI / 32; i++) c->valido[i] = 0; c->usata = 1; }
+  apri(c, e.par, e.timbri);
   /* un giro intero dal primo tocco; chi continua a muovere riscrive solo finche muove */
   if (!c->calda) c->resto = Q->lun * SUBS; else if (c->resto < SUBS) c->resto = SUBS;
   c->vivo = e.v; c->calda = 1; S->sporca = 1;
@@ -223,7 +289,7 @@ static void pausa(void) {
   for (u32 i = 0; i < Q->p[S->accordo].num; i++) Q->p[S->accordo].n[i].gate = 54 + 72 * S->lega;
 }
 static void ferma(void) {
-  zitte(); S->play = S->rec = S->attesa = S->avviato = S->cancella = S->passi = 0; S->passo = S->t = 0;
+  finita(); zitte(); S->play = S->rec = S->attesa = S->avviato = S->cancella = S->passi = 0; S->passo = S->t = 0;
   for (u32 i = 0; i < 24; i++) if (S->a[i].on) chiudi(S->a[i].n);
   for (u32 i = 0; i < CORSIE; i++) Q->c[i].calda = 0;
 }
@@ -274,14 +340,18 @@ USA void suono(void) {
     if (S->play) registra(n, v);
   }
   while (S->arp_letti != ARP_USCITE) {                 /* note suonate dall'arpeggiatore: bit 7 = inizio */
-    u32 x = ARP_USCITA(S->arp_letti), n = x & 127, v = 100;
+    u32 x = ARP_USCITA(S->arp_letti), n = x & 127, v = 0;
     S->arp_letti = (S->arp_letti + 1) & 31;
+    if (x & 128) {
+      for (u32 i = 0, m = ARP_N; i < m && i < 20; i++) if (B(ARP + i * 8 + 1) == n && B(ARP + i * 8 + 2)) v = B(ARP + i * 8 + 2) & 127;
+      if (!v) v = 100;
+    }
+    accoda(n, v, 4);
     if (!da_arp) continue;
     if (!(x & 128)) { chiudi(n); continue; }
     if (!S->rec) continue;
     if (S->attesa) { S->attesa = 0; S->avviato = 0; S->play = 1; }
     if (!S->play) continue;
-    for (u32 i = 0, m = ARP_N; i < m && i < 20; i++) if (B(ARP + i * 8 + 1) == n && B(ARP + i * 8 + 2)) v = B(ARP + i * 8 + 2) & 127;
     for (u32 i = 0; i < 24; i++) if (S->s[i].on && S->s[i].n == n) zitta(&S->s[i]);      /* la stessa nota dal giro prima: una basta */
     registra(n, v);
   }
@@ -298,6 +368,11 @@ USA void suono(void) {
     S->e_out = (S->e_out + 1) & 15;
     if (S->play && S->avviato && S->rec) evento_motion(e);
   }
+  for (u32 i = 0; i < 2; i++) if (S->mossa[i]) {
+    u32 v = S->mossa[i] - 1u; S->mossa[i] = 0;
+    if (S->play && S->avviato && S->rec) evento_rotella(i, v >> 4);
+  }
+  manda_midi();
 }
 /* chiamata da Korg 72 volte per sedicesimo, con clock interno, MIDI o SYNC */
 USA void tick(void) {
@@ -306,13 +381,14 @@ USA void tick(void) {
   S->orologio++;
   for (u32 i = 0; i < 24; i++) if (S->s[i].on && (s32)(S->orologio - S->s[i].fine) >= 0) zitta(&S->s[i]);
   if (!S->avviato) {
-    S->verso = 0; S->passo = primo(); S->t = 0; S->dopo = prossimo(S->passo); S->avviato = 1; inizio = 1;
+    S->verso = 0; S->passo = primo(); S->t = 0; S->dopo = prossimo(S->passo); S->avviato = 1; inizio = 1; parte();
   } else if (S->t + 1u >= d) { S->t = 0; S->passo = S->dopo; S->dopo = prossimo(S->passo); }
   else S->t++;
   if (!S->t && S->rec && S->cancella) { Q->p[S->passo].num = 0; S->sporca = 1; }
   suona_note(S->passo, S->t, 0, inizio);
   suona_note(S->dopo, S->t, 1, 0);
   if (!(S->t % (d / SUBS))) punto_motion();
+  svuota();                                            /* le voci di questo istante sono gia partite tutte */
 }
 
 /* ---- motion: lettura dei knob e riproduzione. Il programma in memoria non viene mai modificato ---- */
@@ -335,6 +411,62 @@ static void manda(struct corsia *c, int base, u32 v) {
     ((void (*)(u32, u32, u32))p->f)(t, p->sub, base ? k_leggi(t, c->par) : v), VM_MUTO = c->par == VM_DEPTH && !t;
   VM_MUTO = 0;
 }
+/* ---- rotelle: la sequenza muove bend e modulation solo sui timbri che suona. Stessi calcoli di Korg (0x0801F29C e 0x0804596C), un timbro alla volta ---- */
+USA void piega(u32 t, s32 v) {                      /* v da -0x2000 a 0x1fff */
+  s32 a = v * (s32)(v >= 0 ? BEND_SU(t) : BEND_GIU(t)) >> 5; u32 n = BEND_VOCI, m = 0;
+  if ((s32)W(BEND_ORA + 4 * t) == a) return;
+  W(BEND_ORA + 4 * t) = a;
+  if (BEND_TIMBRI <= t) return;
+  if (BEND_TIMBRI > 1) m = (1u << n) - 1;
+  if (k_bend(m << n * t, a)) H(BEND_RIFARE + 2 * t) &= ~m; else H(BEND_RIFARE + 2 * t) |= m;
+  for (u32 i = 0; i < n; i++) if (m >> i & 1) H(0x2000771c + 0x2c0 * t + 0x2c * i + 0x2a) &= ~1;
+}
+USA void modula(u32 t, u32 v) {
+  u32 p = MW_ASSEGNATO(t); s32 b, x;
+  if (!p || p > 0x9e || (t && p == MW_ASSEGNATO(0) && !PAR[p].timbro)) return;
+  if (k_dialogo(0x20012278) && p != 0x98 && p != 0x14) return;
+  b = k_valore(t, (u32)&PAR[p], PROGRAMMA_ORA); H(0x20011728 + 2 * t) = v;
+  x = ((s32)v + 1) * ((s32)k_valore(t, 0x200012a0, PROGRAMMA_ORA) - 100) / 200;
+  if (p == 0x9e) { k_mw_gate(t, x + 0x2000); return; }
+  if ((p & 0xef) == 0x62 || p == 0x4e) {               /* parametri con lo zero a 512: si sposta la grandezza, non il segno */
+    u32 meno = b < 0x200; b = meno ? 0x200 - b : b - 0x200;
+    if (x >= 0) b += (0x200 - b) * x >> 13; else b = b * (x + 0x2000) >> 13;
+    b = meno ? 0x200 - b : 0x200 + b;
+  } else if (x >= 0) b += x * ((s32)PAR[p].max - b) >> 13;
+  else b -= -x * (b - (s32)PAR[p].min) >> 13;
+  if (!PAR[p].f) return;
+  if (p == VM_DEPTH) VM_MUTO = 1;
+  ((void (*)(u32, u32, u32))PAR[p].f)(t, p == VM_DEPTH && TIMBRO != t ? 0 : PAR[p].sub, (u16)b);
+  VM_MUTO = 0;
+}
+static void ruota(u32 i, u32 timbri, u32 viva) {       /* viva: si torna alla posizione della rotella vera */
+  for (u32 t = 0; t < 2; t++) if (timbri >> t & 1) {
+    if (i) modula(t, viva ? (MW_VIVA ? MW_VIVA - 1u : 0) : (u32)S->ruota_v[1]);
+    else piega(t, viva ? BEND_VIVO : S->ruota_v[0] - 0x2000);
+  }
+}
+static u32 timbri_seq(void) { return !SUB_ON || Q->dest == 1 ? 1 : Q->dest == 2 ? 2 : 3; }
+/* prima e dopo le funzioni Korg delle rotelle, dal pannello e dal MIDI */
+USA void mossa(u32 i, u32 v) { if (pronto() && S->rec && S->play && Q->motion && !S->fermo) S->mossa[i] = (v > 0x3fff ? 0x3fff : v) + 1; }
+USA void rimessa(u32 i) { if (pronto() && S->ruota_t[i]) ruota(i, S->ruota_t[i], 0); }     /* la sequenza riprende subito i suoi timbri */
+USA void mossa_mod(u32 v, u32 da, u32 vera) { if (!da && vera) mossa(1, v); }
+USA void rimessa_mod(u32 da) { if (!da) rimessa(1); }
+static s32 largo(u32 v) { return v >= 1023 ? 0x3fff : (s32)v << 4; }
+static void motion_rotella(u32 i, struct corsia *c, u32 k, u32 k2, u32 t, u32 q, u32 ripeti) {
+  u32 r = RIPOSO(KNOB + i), m = timbri_seq(), prima = S->ruota_t[i];
+  if (c->via || c->calda || !S->play || !S->avviato || !Q->motion) {
+    S->ruota_t[i] = 0;
+    if (prima && !c->calda) ruota(i, prima, 1);
+    if (c->via) { c->usata = 0; c->via = 0; }
+    return;
+  }
+  #define PUNTO(k) largo(c->valido[(k) >> 5] >> ((k) & 31) & 1 ? c->v[k] : r)
+  s32 x = PUNTO(k); x += (PUNTO(k2) - x) * (s32)t / (s32)q;
+  if (prima == m && x == S->ruota_v[i] && !ripeti) return;
+  S->ruota_v[i] = x; S->ruota_t[i] = m;
+  if (prima & ~m) ruota(i, prima & ~m, 1);
+  ruota(i, m, 0);
+}
 static void motion(void) {
   if (S->fermo || S->c_cambia) return;
   u32 ripeti = S->fresco && ORA - S->t_fresco >= 150000;   /* quattro volte, mentre Korg carica il programma */
@@ -345,6 +477,7 @@ static void motion(void) {
   for (u32 i = 0; i < CORSIE; i++) {
     struct corsia *c = &Q->c[i];
     if (!c->usata) continue;
+    if (i >= KNOB) { motion_rotella(i - KNOB, c, k, k2, t % q, q, ripeti); continue; }
     if (c->via || c->calda || !S->play || !S->avviato || !Q->motion) {
       if (c->applicata && !c->calda) manda(c, 1, 0);     /* torna al valore del programma */
       c->applicata = 0;
@@ -389,6 +522,7 @@ static const char *nome(u32 p) {
     { 0x23, "MODFX SPD" }, { 0x24, "MODFX DPT" }, { 0x36, "DL/RV DPT" }, { 0x4a, "VCO1 OCT" }, { 0x4e, "PEG INT" }, { 0x50, "VCO2 OCT" },
     { 0x5b, "MULTI SHP" }, { 0x5c, "SHIFT SHP" }, { 0x5f, "MULTI LEV" }, { 0x62, "CUT EG INT" }, { 0x67, "AEG ATTACK" }, { 0x68, "AEG DECAY" }, { 0x69, "AEG SUST" },
     { 0x6a, "AEG REL" }, { 0x86, "MULTI 1" }, { 0x87, "MULTI 2" }, { 0x88, "MULTI 3" }, { 0x89, "MULTI 4" } };
+  if (p >= ROTELLE) return p == ROTELLE ? "BEND" : "MOD WHEEL";
   for (u32 i = 0; i < sizeof corti / sizeof *corti; i++) if (corti[i].p == p) return corti[i].n;
   return (const char *)PAR[p].nome2;
 }
@@ -652,11 +786,11 @@ static void apri_archivio(void) {
     }
   }
   if (bianca || trovati) S->archivio = 1;
-  if ((S->usati[62] >> 4 & 1) && !k_leggi_flash(indirizzo(500), d, 12) && d[0] == (12 | 2u << 16) && d[1] == controllo((const u8 *)(d + 2), 4)) { S->trasporto = d[2] & 1; if (d[2] >> 4 & 15) S->tenute = entro(d[2] >> 4 & 15, 1, TENUTE); }
+  if ((S->usati[62] >> 4 & 1) && !k_leggi_flash(indirizzo(500), d, 12) && d[0] == (12 | 2u << 16) && d[1] == controllo((const u8 *)(d + 2), 4)) { S->trasporto = d[2] & 1; S->tx = d[2] >> 8 & 3; S->tx_start = d[2] >> 10 & 1; if (d[2] >> 4 & 15) S->tenute = entro(d[2] >> 4 & 15, 1, TENUTE); }
 }
 static void salva_opzioni(void) {
   u32 *d = S->pacco;
-  d[0] = 12 | 2u << 16; d[2] = S->trasporto | S->tenute << 4; d[1] = controllo((const u8 *)(d + 2), 4);
+  d[0] = 12 | 2u << 16; d[2] = S->trasporto | S->tenute << 4 | S->tx << 8 | S->tx_start << 10; d[1] = controllo((const u8 *)(d + 2), 4);
   archivia(500, d, 12);
 }
 
@@ -690,6 +824,7 @@ static u32 impacca(const struct seq *q, u8 *d, u32 s) {
   metti_bit(&b, n, 4);
   for (u32 i = 0; i < CORSIE; i++) {
     const struct corsia *c = &q->c[i]; u32 prima = NIENTE, uguali = 0;
+    if (i >= KNOB) s = 0;                              /* il centro del bend deve restare esatto */
     if (!c->usata || c->via) continue;
     metti_bit(&b, c->par, 8); metti_bit(&b, c->timbri, 2);
     for (u32 k = 0; k <= PUNTI; k++) {
@@ -745,10 +880,12 @@ static int spacca(struct seq *q, const u32 *w) {       /* 1 = buona. Controlla o
   }
   if ((k = leggi_bit(&b, 4)) > CORSIE) goto male;
   for (u32 i = 0; i < k; i++) {
-    struct corsia *c = &q->c[i]; u32 v = NIENTE, max;
-    c->par = leggi_bit(&b, 8); c->timbri = leggi_bit(&b, 2);
-    if (!registrabile(c->par) || !c->timbri) goto male;
-    max = PAR[c->par].max;
+    u32 v = NIENTE, max, par = leggi_bit(&b, 8), r = par >= ROTELLE;
+    if (r ? par > ROTELLE + 1 || q->c[KNOB + par - ROTELLE].usata : i >= KNOB || !registrabile(par)) goto male;
+    struct corsia *c = &q->c[r ? KNOB + par - ROTELLE : i];
+    if (r) s = 0;                                      /* le rotelle sono sempre in fondo */
+    c->par = par; if (!(c->timbri = leggi_bit(&b, 2))) goto male;
+    max = r ? 1023 : PAR[par].max;
     for (u32 j = 0; j < PUNTI; ) {
       u32 m = 1;
       if (!leggi_bit(&b, 1)) m = leggi_bit(&b, 1) ? 1 : 8;
@@ -789,6 +926,7 @@ static void servizio(void) {
     u32 n = S->carica - 1u;
     S->carica = 0;
     for (u32 i = 0; i < CORSIE; i++) if (Q->c[i].applicata) { Q->c[i].applicata = 0; manda(&Q->c[i], 1, 0); }
+    for (u32 i = 0; i < 2; i++) if (S->ruota_t[i]) { u32 t = S->ruota_t[i]; S->ruota_t[i] = 0; ruota(i, t, 1); }
     if (n < 500 && S->archivio == 1 && (S->usati[n >> 3] >> (n & 7) & 1) && !k_leggi_flash(indirizzo(n), S->pacco, POSTO)) spacca(altro, S->pacco); else iniziale(altro);
     S->fresco = 4; S->t_fresco = ORA;
     if (!S->carica) S->c_cambia = 1;                   /* nel frattempo un altro cambio: si ricomincia */
@@ -824,17 +962,31 @@ USA void midi_tempo(u32 m) { if (pronto() && S->trasporto) S->c_midi = m - 1; }
 #define VOCE 0x19
 #define MENU_PAGINA B(0x20012278 + 4)
 #define MENU_VOCE   B(0x20012278 + 5)
-USA s32 voce_leggi(u32 v) { return v == VOCE ? S->trasporto : k_globale(v); }
-USA s32 voce_min(u32 v) { return v == VOCE ? 0 : k_globale_min(v); }
-USA s32 voce_max(u32 v) { return v == VOCE ? 1 : k_globale_max(v); }
+USA s32 voce_leggi(u32 v) { return v == VOCE ? S->trasporto : v == VOCE + 1 ? S->tx : v == VOCE + 2 ? S->tx_start : k_globale(v); }
+USA s32 voce_min(u32 v) { return v - VOCE < 3 ? 0 : k_globale_min(v); }
+USA s32 voce_max(u32 v) { return v - VOCE < 3 ? v == VOCE + 1 ? 3 : 1 : k_globale_max(v); }
 USA void voce_scrivi(u32 v, s32 x, u32 z) {
-  if (v != VOCE) { k_globale_scrivi(v, x, z); return; }
-  if (S->trasporto != (x > 0)) { S->trasporto = x > 0; S->opzioni = 1; }
+  if (v - VOCE > 2) { k_globale_scrivi(v, x, z); return; }
+  volatile u8 *d = v == VOCE ? &S->trasporto : v == VOCE + 1 ? &S->tx : &S->tx_start;
+  x = x < 0 ? 0 : x > voce_max(v) ? voce_max(v) : x;
+  if (*d != x) { *d = x; S->opzioni = 1; }
 }
 USA void voce_testo(char *d, s32 x) {
-  if (MODO == 8 && MENU_PAGINA == 4 && MENU_VOCE == 4) metti(d, x > 1 ? "On" : "Off"); else k_numero(d, x);
+  static const char usc[4][8] = { "Off", "SEQ", "ARP", "SEQ+ARP" };
+  if (MODO != 8 || MENU_PAGINA != 4 || MENU_VOCE < 4) k_numero(d, x);
+  else metti(d, MENU_VOCE == 5 ? usc[(x - 1) & 3] : x > 1 ? "On" : "Off");
 }
-__attribute__((used, section(".rodata.nomi"))) const char nome_voce[] = "MIDI Start/Stop";
+__attribute__((used, section(".rodata.nomi"))) const char nome_voce[] = "MIDI Rx StartStop";
+__attribute__((used, section(".rodata.nomi"))) const char nome_voce2[] = "MIDI Tx Seq/Arp";
+__attribute__((used, section(".rodata.nomi"))) const char nome_voce3[] = "MIDI Tx StartStop";
+
+/* ---- accensione: nome e versione al posto dell'immagine, con la funzione di testo e i caratteri della schermata della versione Korg ---- */
+USA void logo(void) {
+  k_testo(0, 4, 1, 0, 12, 0x80, 20, "prologue xd");
+  k_testo(0, 2, 1, 0, 40, 0x80, 14, "Lab 1.4");
+}
+/* prima della prima pagina di suono si pulisce tutto lo schermo: Korg ridisegna a fasce */
+USA void prima_pagina(u32 m) { k_pulisci(); k_prima_pagina(m); }
 
 /* ---- HOLD: un solo punto, all'ingresso della tastiera, valido anche per l'arpeggiatore ---- */
 static int suonata(u32 n) {
@@ -941,7 +1093,7 @@ static void manda_blocco(const u8 *q) {
   u32 m = q[0], n = 0, a = 0, somma = 0, *b = S->uscita;
   if (m > 7) return;
   if (k_usb_libero() < 180) return;                    /* coda piena: nessuna risposta, la pagina ripete */
-  if (!m) { b[0] = 3; a = (u32)b; }
+  if (!m) { b[0] = 4; a = (u32)b; }
   else if (m < 5) {
     if (q[1] >= posti[m - 1]) return;
     a = base[m - 1] + q[1] * passo[m - 1];

@@ -42,6 +42,7 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 </style></head><body><main>
 <h1>Prologue Lab</h1>
 <p class="dim">Librarian, backup e firmware per Korg prologue 8 e 16 con sistema 2.10. Da aprire in Chrome su Mac o PC. Progetto personale, non legato a Korg.</p>
+<p id="fwv" role="status" hidden></p>
 <nav role="tablist" aria-label="Funzioni">
 <button role="tab" id="tl" aria-controls="pl" aria-selected="true">Librarian</button><button role="tab" id="tb" aria-controls="pb" aria-selected="false">Backup</button><button role="tab" id="tr" aria-controls="pr" aria-selected="false">Ripristino</button><button role="tab" id="tf" aria-controls="pf" aria-selected="false">Firmware</button></nav>
 
@@ -102,11 +103,11 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 <section id="s1"><h2>1. Firmware</h2>
 <div id="kf" hidden><p>Questa pagina non contiene firmware Korg: serve il tuo file ufficiale 2.10. Dal <a href="https://www.korg.com/us/support/download/product/0/778/" target="_blank" rel="noopener">sito Korg</a> scarica «System Updater 2.10» per Win, anche se usi un Mac, e scegli qui lo ZIP. Va bene anche il file .vsb che contiene. Il file resta sul tuo computer. Conservalo: serve anche per tornare all’originale.</p>
 <div class="bar"><button class="main" id="kb">Scegli il file Korg…</button></div><input type="file" id="ki" hidden accept=".zip,.vsb"></div>
-<label class="op"><input type="radio" name="fw" value="lab" checked><b>Prologue Lab 1.3</b><span>Sequencer fino a 64 passi con motion, salvato in ogni programma. HOLD con limite di note, comandi per i due timbri, nuovi arpeggi, lettura completa di unità e sequenze. Sperimentale: la 1.3 è provata solo in emulazione, la 1.2 su un prologue-8.</span></label>
+<label class="op"><input type="radio" name="fw" value="lab" checked><b>Prologue Lab 1.4</b><span>Sequencer fino a 64 passi con motion, salvato in ogni programma. Registra anche bend e modulation. Uscita MIDI di sequenza e arpeggiatore. HOLD con limite di note, comandi per i due timbri, nuovi arpeggi, lettura completa di unità e sequenze. Sperimentale: la 1.4 è provata solo in emulazione, la 1.3 su un prologue-8.</span></label>
 <label class="op"><input type="radio" name="fw" value="prova"><b>Prova 2.11</b><span>Cambia solo una scritta: «Voice Spread» diventa «Mario Spread».</span></label>
 <label class="op"><input type="radio" name="fw" value="orig"><b>Originale Korg 2.10</b><span>Il file Korg intatto. Serve per tornare indietro o rimediare a un caricamento interrotto.</span></label>
 <div class="msg" id="m1">Controllo dei file…</div>
-<details style="margin-top:14px"><summary>Comandi di Prologue Lab 1.3</summary>
+<details style="margin-top:14px"><summary>Comandi di Prologue Lab 1.4</summary>
 <table class="k"><tbody>
 <tr><td><kbd>SHIFT</kbd> + <kbd>EDIT MODE</kbd></td><td>Entra nella pagina SEQ. Di nuovo: esce e ferma la sequenza.</td></tr>
 <tr><td><kbd>EXIT</kbd> in SEQ</td><td>Esce e la sequenza continua. Fuori dalla pagina non si registra mai.</td></tr>
@@ -118,7 +119,10 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 <tr><td><kbd>SHIFT</kbd> + <kbd>1</kbd>–<kbd>8</kbd> in SEQ, poi manopola</td><td>Lunghezza da 1 a 64, durata del passo, direzione, swing, gate, destinazione, smooth, cancella. <kbd>SHIFT</kbd> + <kbd>2</kbd> due volte: quantizzazione. <kbd>SHIFT</kbd> + <kbd>6</kbd> due volte: registra i tasti o le note dell’arpeggiatore. Per confermare la cancellazione premi di nuovo <kbd>SHIFT</kbd> + <kbd>8</kbd>.</td></tr>
 <tr><td><kbd>WRITE</kbd></td><td>Salva il programma e la sua sequenza, anche in un’altra posizione.</td></tr>
 <tr><td>Cambio programma dal pannello</td><td>Con una sequenza non salvata si blocca: <kbd>WRITE</kbd> salva, <kbd>EXIT</kbd> due volte rinuncia. Dal MIDI il programma cambia sempre.</td></tr>
-<tr><td>GLOBAL 5, ultima voce «MIDI Start/Stop»</td><td>Su On la sequenza ubbidisce a Start, Stop e Continue MIDI, se Clock Source segue il MIDI. Su Off li ignora.</td></tr>
+<tr><td>Rotelle PITCH e MOD in registrazione</td><td>Entrano nella sequenza se Motion è acceso, anche dal MIDI. In riproduzione agiscono solo sui timbri che la sequenza suona.</td></tr>
+<tr><td>GLOBAL 5, «MIDI Rx StartStop»</td><td>Su On la sequenza ubbidisce a Start, Stop e Continue MIDI, se Clock Source segue il MIDI. Su Off li ignora.</td></tr>
+<tr><td>GLOBAL 5, «MIDI Tx Seq/Arp»</td><td>Manda in MIDI le note di SEQ, ARP o SEQ+ARP, con la loro forza. Con ARP i tasti che alimentano l’arpeggio non escono. All’inizio è su Off.</td></tr>
+<tr><td>GLOBAL 5, «MIDI Tx StartStop»</td><td>Su On manda Start e Stop quando la sequenza parte e si ferma, salvo quando si segue il clock MIDI. All’inizio è su Off.</td></tr>
 <tr><td><kbd>SHIFT</kbd> + <kbd>ON/LATCH</kbd></td><td>HOLD +/−, HOLD +, spento. Il LATCH Korg resta com’è.</td></tr>
 <tr><td><kbd>SHIFT</kbd> + <kbd>ON/LATCH</kbd> tenuti, poi manopola</td><td>Quante note può tenere HOLD, da 1 a 14. Oltre il limite la nota nuova sostituisce la più vecchia.</td></tr>
 <tr><td><kbd>SHIFT</kbd> + <kbd>OCTAVE −</kbd></td><td>Timbro Sub acceso o spento. Tenuto a lungo: carica un programma come Sub.</td></tr>
@@ -151,7 +155,7 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 'use strict';
 const $=i=>document.getElementById(i);
 const SHA=@@SHA@@,PATCH=@@PATCH@@;
-const NOME={orig:'Originale Korg 2.10',prova:'Prova 2.11',lab:'Prologue Lab 1.3'};
+const NOME={orig:'Originale Korg 2.10',prova:'Prova 2.11',lab:'Prologue Lab 1.4'};
 const HDR=[0xF0,0x42,0x23,0,1,0x4B],BLK=1024,TOT=0xC0000,N=TOT/BLK;
 const pk=(...b)=>Uint8Array.from([...HDR,...b,0xF7]);
 const u28=v=>[v>>>21&127,v>>>14&127,v>>>7&127,v&127];
@@ -342,7 +346,7 @@ async function collega(){
    nd.h=[0xF0,0x42,0x30|b[2]&15,0,1,0x4B];nd.ver=b[10]+'.'+String(b[12]).padStart(2,'0');
    need(nd.ver==='2.10','Sistema '+nd.ver+' sul prologue. Backup e ripristino sono verificati solo con il 2.10.');
    for(const [m,[n,c]] of Object.entries(MOD)){const x=await leggi([0x18,+m],0x48);need(x[x.length-1]===c,'Numero di posizioni inatteso per '+n+'.')}
-   const vl=(await blocco(0,0,0,2))?.[0]||0;nd.blocchi=vl>1;nd.seq=vl>2;log(nd.seq?'Prologue Lab: leggo unità e sequenze a blocchi':nd.blocchi?'Prologue Lab 1.1: leggo le unità a blocchi':'Leggo le unità con il comando Korg');
+   const vl=(await blocco(0,0,0,2))?.[0]||0;nd.blocchi=vl>1;nd.seq=vl>2;$('fwv').hidden=false;$('fwv').textContent='Firmware sul prologue: '+(vl>4?'Prologue Lab successivo alla 1.4':['Korg '+nd.ver,'Korg '+nd.ver,'Prologue Lab 1.1','Prologue Lab 1.2 o 1.3','Prologue Lab 1.4'][vl])+'.';log(nd.seq?'Prologue Lab: leggo unità e sequenze a blocchi':nd.blocchi?'Prologue Lab 1.1: leggo le unità a blocchi':'Leggo le unità con il comando Korg');
    return;
   }catch(e){log(tx.name+' · '+e.message);if(!e.muta)throw e}
  }

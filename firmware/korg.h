@@ -91,3 +91,30 @@ struct par { u32 f, nome, nome2; u16 off, sub, min, max, pre, sempre; u8 timbro,
 #define ARP_ACCESO   0x3d
 #define ARP_USCITA(i) B(0x2001541c + (i))
 #define ARP_USCITE   B(0x2001543c)
+
+/* note, Start e Stop in uscita: le funzioni della tastiera e del clock, nel compito del suono */
+#define k_midi_on    ((void (*)(u32, u32))K(0x08016462))
+#define k_midi_off   ((void (*)(u32))K(0x0801651c))
+#define k_tempo_reale ((void (*)(u32))K(0x08015720))
+#define CLOCK_MIDI   (B(0x20006f10 + 1) > 1)                        /* si segue il clock MIDI */
+#define CLOCK_INTERNO (B(0x20006f10) <= 1)                          /* nessun SYNC in ingresso */
+#define CLOCK_CONTA  B(0x20006f10 + 0x45)                           /* tick al prossimo clock MIDI, da 12 a 1 */
+/* rotelle */
+#define BEND         0x20007714
+#define BEND_TIMBRI  B(BEND)
+#define BEND_VOCI    B(BEND + 0x5a4)
+#define BEND_VIVO    ((s32)(s16)H(BEND + 0x7c0))
+#define BEND_RIFARE  (BEND + 0x7c2)
+#define BEND_SU(t)   B(BEND + 0x7c6 + (t))
+#define BEND_GIU(t)  B(BEND + 0x7c8 + (t))
+#define BEND_ORA     0x20007ee0
+#define k_bend       ((u32 (*)(u32, s32))K(0x08025fe2))             /* voci, valore */
+#define PROGRAMMA_ORA 0x200115d8
+#define MW_ASSEGNATO(t) B(0x2001172c + 8 * (t))
+#define MW_VIVA      H(PROGRAMMA_ORA + 0x8a4)                       /* posizione + 1; 0 = mai mossa */
+#define k_valore     ((u32 (*)(u32, u32, u32))K(0x08044100))        /* timbro, parametro, programma */
+#define k_mw_gate    ((void (*)(u32, s32))K(0x0801ae48))
+/* testo: strato, carattere, allineamento, x, y, larghezza, altezza */
+#define k_testo      ((u32 (*)(u32, u32, u32, u32, u32, u32, u32, const char *))K(0x080225f8))
+#define k_pulisci    ((void (*)(void))K(0x08048d16))                /* tutto lo schermo */
+#define k_prima_pagina ((void (*)(u32))K(0x080409d4))

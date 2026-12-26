@@ -97,3 +97,11 @@ Con il latch attivo e nessun tasto tenuto, da 0x0801A97A tutte le note vengono s
 - Parametro dal pannello: 0x080458D4(0, parametro, valore).
 - PGM FETCH è la pressione lunga del codice 0x14; il menu relativo è a 0x08069194.
 - Note suonate dall'arpeggiatore: coda di 32 byte a 0x2001541C, indice a 0x2001543C, bit 7 = inizio nota.
+
+## Rotelle, uscita MIDI e accensione
+
+- Bend: 0x0801F29C(origine, valore 0–16383, ..), da pannello e MIDI. Valori per timbro a 0x20007EE0, messaggi alle voci con 0x08025FE2.
+- Modulation e aftertouch: 0x0804596C(valore, sorgente, vera), con sorgente 0 per la rotella e 2 per l'aftertouch di canale. Quello polifonico è ignorato. Parametro assegnato a 0x2001172C, un byte per timbro ogni 8.
+- Note in uscita: 0x08016462(nota, forza) e 0x0801651C(nota), chiamate dalla scansione dei tasti 0x08017798. L'arpeggiatore Korg non le chiama. Presa MIDI 0x0801680C, USB 0x08016B58, tempo reale 0x08015720.
+- Scansione dei tasti, arpeggiatore, clock e note girano nello stesso compito. Il clock MIDI esce ogni 12 tick, contati a 0x20006F55.
+- Schermata iniziale: 0x08049B4C, che chiede al pannello l'immagine 0 con 0x080227E4. Testo: 0x080225F8. Pulizia di tutto lo schermo: 0x08048D16.

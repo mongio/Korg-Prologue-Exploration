@@ -1,6 +1,6 @@
-# Prologue Lab 1.3
+# Prologue Lab 1.4
 
-> La 1.3 è verificata solo in emulazione. La 1.2 funziona su un solo prologue-8, con prove ancora brevi.
+> La 1.4 è verificata solo in emulazione. La 1.3 funziona su un solo prologue-8, con prove ancora brevi.
 
 Codice in `firmware/`: `prologue_lab.c` (funzioni), `innesti.S` (raccordi), `korg.h` (mappa), `lab.ld` (posizione). Occupa 0x08072AC0 in poi; le variabili stanno in SDRAM a 0xC07F0000. `tools/compila.py` elenca ogni punto modificato con il valore Korg atteso.
 
@@ -24,9 +24,21 @@ Da 1 a 64 passi, su otto pagine, fino a 8 note per passo. Passi da 1/32 a 1/1, c
 - **Quant OFF**: le note suonano nel momento in cui sono state registrate, anche con passi lunghi. In questo caso lo swing non agisce. Il momento esatto si registra sempre, quindi Quant si può cambiare dopo.
 - **A passi**: l’accordo entra nel passo e si avanza quando tutti i tasti sono rilasciati.
 - **Motion**: otto parametri, 4 punti per passo. Agisce sul suono e non modifica il programma. Se spento non registra.
+- **Bend e modulation**: le rotelle, del prologue o dal MIDI, si registrano in due corsie loro, oltre alle otto dei knob, con 4 punti per passo e valori intermedi. Una corsia scrive finché la rotella non torna a riposo, più un passo. In riproduzione agisce solo sui timbri che la sequenza suona. La rotella vera, intanto, muove l'altro. Allo Stop vale di nuovo la posizione della rotella. Le accende e le spegne Motion. I firmware 1.2 e 1.3 non leggono una sequenza con le rotelle e mostrano quel programma senza sequenza.
 - **Rec Arp**: con l'arpeggiatore acceso entrano nella sequenza le note che suona, una per una, con la forza dei tasti premuti. Vale in tempo reale; a passi si registrano sempre i tasti. Per riascoltare la sola sequenza spegni l'arpeggiatore fuori dalla pagina SEQ. La scelta torna a Rec Keys allo spegnimento.
 - Fuori dalla pagina SEQ non si registra mai.
-- **MIDI**: Start, Continue e Stop comandano la sequenza se Clock Source segue il MIDI. Korg li riceve ma non li usa. Si disattivano in GLOBAL 5, voce aggiunta «MIDI Start/Stop»; la scelta si salva da sola uscendo dal menu.
+- **MIDI**: Start, Continue e Stop comandano la sequenza se Clock Source segue il MIDI. Korg li riceve ma non li usa. Si disattivano in GLOBAL 5, voce aggiunta «MIDI Rx StartStop»; la scelta si salva da sola uscendo dal menu.
+
+## Uscita MIDI
+
+Due voci in fondo a GLOBAL 5, spente di partenza e salvate da sole.
+
+- **MIDI Tx Seq/Arp** (Off, SEQ, ARP, SEQ+ARP): manda note e velocity della sequenza e dell'arpeggiatore, su USB e presa MIDI, sul canale del prologue. Usa le funzioni con cui Korg manda i tasti, nello stesso compito e dopo che tutte le voci di quell'istante sono partite. Con ARP non escono i tasti che alimentano l'arpeggio. Una nota tenuta da più parti si chiude quando l'ultima la lascia. Bend, modulation e motion della sequenza non escono.
+- **MIDI Tx StartStop**: Start con il primo passo, Stop quando la sequenza si ferma. Il clock MIDI Korg viene messo in fase: il primo clock cade un tick dopo Start. Con SYNC in ingresso il clock non si sposta. Se si segue il clock MIDI non si manda nulla.
+
+## Accensione
+
+Al posto dell'immagine compaiono «prologue xd» e «Lab 1.4», scritti con la funzione di testo e i caratteri della schermata della versione Korg. L'immagine sta nel firmware del pannello, che non viene modificato. Prima della pagina di suono lo schermo si pulisce per intero.
 
 ## Una sequenza per programma
 

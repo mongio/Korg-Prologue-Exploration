@@ -59,6 +59,31 @@ FN i_programma
   bl cambio_programma
   pop {r0-r3, r4, lr}
   b.w K_PROGRAMMA
+/* ingresso delle due funzioni Korg delle rotelle: bend (origine, valore, ..) e modulation (valore, sorgente, vera) */
+FN i_piega
+  push {r0-r2, lr}
+  movs r0, #0
+  bl mossa
+  ldm sp, {r0-r2}
+  bl 1f
+  str r0, [sp]
+  movs r0, #0
+  bl rimessa
+  pop {r0-r2, pc}
+1: push.w {r3-r11, lr}
+  b.w K_PIEGA
+FN i_modula
+  push {r0-r2, lr}
+  bl mossa_mod
+  ldm sp, {r0-r2}
+  bl 1f
+  str r0, [sp]
+  ldr r0, [sp, #4]
+  uxtb r0, r0
+  bl rimessa_mod
+  pop {r0-r2, pc}
+1: push.w {r4-r11, lr}
+  b.w K_MODULA
 /* al posto di ldrb.w r5, [r3, #0x64]: r3 = tabella + knob, r5 = parametro */
 FN i_knob
   push {r0-r3, lr}

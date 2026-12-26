@@ -31,9 +31,13 @@ def modifiche(korg):
                                (0x08017B0C, 0x08040E18, 'i_programma', 1), (0x08017926, 0x080197EC, 'tasto_on', 1), (0x0801795A, 0x080197FA, 'tasto_off', 1),
                                (0x0801796A, 0x080197FA, 'tasto_off', 1), (0x08017972, 0x080197FA, 'tasto_off', 1),
                                (0x08042678, 0x080429A2, 'scegli', 1), (0x08042344, 0x08041BCC, 'preferito', 1), (0x0804243E, 0x08041BCC, 'preferito', 1), (0x0804AF5C, 0x08043644, 'scrivi', 1),
-                               (0x0804C048, 0x08043B88, 'voce_leggi', 1), (0x0804C050, 0x08043B58, 'voce_min', 1), (0x0804C058, 0x08043B70, 'voce_max', 1), (0x0804BE6C, 0x08043BA8, 'voce_scrivi', 0), (0x0804BCB4, 0x080418F4, 'voce_testo', 1)):
+                               (0x0804C048, 0x08043B88, 'voce_leggi', 1), (0x0804C050, 0x08043B58, 'voce_min', 1), (0x0804C058, 0x08043B70, 'voce_max', 1), (0x0804BE6C, 0x08043BA8, 'voce_scrivi', 0), (0x0804BCB4, 0x080418F4, 'voce_testo', 1),
+                               (0x080178F0, 0x08016462, 'midi_on', 1), (0x08017916, 0x08016462, 'midi_on', 1), (0x08017872, 0x0801651C, 'midi_off', 1),
+                               (0x080178C6, 0x0801651C, 'midi_off', 1), (0x08017934, 0x0801651C, 'midi_off', 1), (0x08049B88, 0x080227E4, 'logo', 0), (0x08050F5E, 0x080409D4, 'prima_pagina', 1)):
         m.append((a, salto(a, prima, bl), salto(a, S[nome], bl), 'raccordo ' + nome))
     m += [(0x08044534, bytes.fromhex('2de9f04f'), salto(0x08044534, S['i_param'], 0), 'raccordo i_param'),
+          (0x0801F29C, bytes.fromhex('2de9f84f'), salto(0x0801F29C, S['i_piega'], 0), 'raccordo i_piega'),
+          (0x0804596C, bytes.fromhex('2de9f04f'), salto(0x0804596C, S['i_modula'], 0), 'raccordo i_modula'),
           (0x0801A1AA, orig(0x0801A1AA, 6), salto(0x0801A1AA, S['i_tipo'], 0) + b'\x00\xbf', 'raccordo i_tipo'),
           (0x0801AD52, b'\x05\x2a', b'\x0f\x2a', 'ultimo tipo di arpeggio: 15'),
           (0x0804CF1E, b'\x05\x2b', b'\x0f\x2b', 'ultimo tipo nel giro del tasto TYPE'),
@@ -42,9 +46,9 @@ def modifiche(korg):
     m.append((0x0804110E, bytes.fromhex('93f86450'), salto(0x0804110E, S['i_knob'], 1), 'raccordo i_knob'))
     for a in (0x08015698, 0x080156AE, 0x080156C2):         # Start, Continue, Stop MIDI: ldrb.w r3, [r6, #0x8d]
         m.append((a, bytes.fromhex('96f88d30'), salto(a, S['i_midi'], 1), 'raccordo i_midi'))
-    g = 0x080695F4 + 4 * 0x8C                              # GLOBAL 5: da quattro a cinque voci
-    m += [(g + 4, b'\x04\0\0\0', b'\x05\0\0\0', 'GLOBAL 5: numero di voci'), (g + 0x18, b'\0' * 4, struct.pack('<I', S['nome_voce']), 'GLOBAL 5: nome della voce aggiunta'),
-          (g + 0x40, b'\0\0', b'\x19\0', 'GLOBAL 5: numero della voce aggiunta')]
+    g = 0x080695F4 + 4 * 0x8C                              # GLOBAL 5: da quattro a sette voci
+    m += [(g + 4, b'\x04\0\0\0', b'\x07\0\0\0', 'GLOBAL 5: numero di voci'), (g + 0x18, b'\0' * 12, struct.pack('<III', S['nome_voce'], S['nome_voce2'], S['nome_voce3']), 'GLOBAL 5: nomi delle voci aggiunte'),
+          (g + 0x40, b'\0' * 6, b'\x19\0\x1a\0\x1b\0', 'GLOBAL 5: numeri delle voci aggiunte')]
     p = 0x0806EE68 + 0x388 + 0x3F * 28 + 0x12
     m.append((p, b'\x05\x00', b'\x0f\x00', 'valore massimo del parametro tipo'))
     assert orig(0x0801A1AA, 2) == b'\x05\x2b' and orig(0x0804CF22, 2) == b'\x53\x1f', (orig(0x0801A1AA, 6).hex(), orig(0x0804CF22, 2).hex())
