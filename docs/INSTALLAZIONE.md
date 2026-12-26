@@ -2,7 +2,7 @@
 
 > Riuscita su un prologue-8, da Mac con Chrome.
 
-Apri in **Chrome**, su Mac o PC, la [pagina Prologue Lab](https://mongio.github.io/Editor-Lab/prologue-lab/0.7/). Puoi anche scaricarla e usarla senza rete.
+Apri in **Chrome**, su Mac o PC, la [pagina Prologue Lab](https://mongio.github.io/Editor-Lab/prologue-lab/1.3/). Puoi anche scaricarla e usarla senza rete.
 
 La pagina non contiene firmware Korg. Per installare scarica «System Updater 2.10» per Win dal [sito Korg](https://www.korg.com/us/support/download/product/0/778/), anche se usi un Mac, e scegli lo ZIP nella scheda **Firmware**. La pagina accetta solo il file originale, riconosciuto dall'impronta SHA-256, e applica le modifiche nel browser. **Conserva lo ZIP**: serve anche per tornare all'originale.
 
@@ -19,7 +19,7 @@ Nella scheda **Firmware**:
 1. Chiudi gli altri programmi MIDI e collega il cavo USB direttamente al computer.
 2. Accendi tenendo premuti **[6] + [8]**. Deve comparire "Version Up Mode".
 3. Premi **Verifica collegamento**. Questo passo legge soltanto.
-4. Scegli Prologue Lab 1.2 e installa. Non spegnere e non staccare il cavo.
+4. Scegli Prologue Lab 1.3 e installa. Non spegnere e non staccare il cavo.
 5. Con "Completed!" sul display, spegni e riaccendi.
 
 ## Se qualcosa va storto
@@ -30,4 +30,4 @@ Non usare [5] o [6] insieme a [EXIT] + [SHIFT]: avviano l'aggiornamento di voci 
 
 ## Cosa è stato provato
 
-Su un prologue-8 vero: installazione di Prologue Lab 1.1 da Korg 2.10 e poi della 1.2, con la versione personale della pagina, che contiene già il file Korg. La scelta del file Korg è provata in Chrome e in emulazione. In emulazione, contro il bootloader Korg: installazione, ritorno all'originale, blocco danneggiato, cavo staccato e recupero. Restano fuori USB elettrico, alimentazione, memoria reale e pannello.
+Su un prologue-8 vero: installazione di Prologue Lab 1.1 da Korg 2.10 e poi della 1.2. La 1.3 è provata solo in emulazione. Le installazioni sono state fatte con la versione personale della pagina, che contiene già il file Korg. La scelta del file Korg è provata in Chrome e in emulazione. In emulazione, contro il bootloader Korg: installazione, ritorno all'originale, blocco danneggiato, cavo staccato e recupero. Restano fuori USB elettrico, alimentazione, memoria reale e pannello.

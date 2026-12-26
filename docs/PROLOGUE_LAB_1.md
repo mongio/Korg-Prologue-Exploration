@@ -1,6 +1,6 @@
-# Prologue Lab 1.2
+# Prologue Lab 1.3
 
-> Funziona su un solo prologue-8, con prove ancora brevi. Il resto è verificato in emulazione.
+> La 1.3 è verificata solo in emulazione. La 1.2 funziona su un solo prologue-8, con prove ancora brevi.
 
 Codice in `firmware/`: `prologue_lab.c` (funzioni), `innesti.S` (raccordi), `korg.h` (mappa), `lab.ld` (posizione). Occupa 0x08072AC0 in poi; le variabili stanno in SDRAM a 0xC07F0000. `tools/compila.py` elenca ogni punto modificato con il valore Korg atteso.
 
@@ -19,10 +19,12 @@ Da 1 a 64 passi, su otto pagine, fino a 8 note per passo. Passi da 1/32 a 1/1, c
 | SHIFT + TYPE | motion sì/no |
 | SHIFT + 1–8 e manopola | Length, Step, direzione, Swing, Gate, destinazione, Smooth, Clear |
 | SHIFT + 2 due volte | quantizzazione |
+| SHIFT + 6 due volte | che cosa si registra: Rec Keys (i tasti) o Rec Arp (le note dell'arpeggiatore) |
 
 - **Quant OFF**: le note suonano nel momento in cui sono state registrate, anche con passi lunghi. In questo caso lo swing non agisce. Il momento esatto si registra sempre, quindi Quant si può cambiare dopo.
 - **A passi**: l’accordo entra nel passo e si avanza quando tutti i tasti sono rilasciati.
 - **Motion**: otto parametri, 4 punti per passo. Agisce sul suono e non modifica il programma. Se spento non registra.
+- **Rec Arp**: con l'arpeggiatore acceso entrano nella sequenza le note che suona, una per una, con la forza dei tasti premuti. Vale in tempo reale; a passi si registrano sempre i tasti. Per riascoltare la sola sequenza spegni l'arpeggiatore fuori dalla pagina SEQ. La scelta torna a Rec Keys allo spegnimento.
 - Fuori dalla pagina SEQ non si registra mai.
 - **MIDI**: Start, Continue e Stop comandano la sequenza se Clock Source segue il MIDI. Korg li riceve ma non li usa. Si disattivano in GLOBAL 5, voce aggiunta «MIDI Start/Stop»; la scelta si salva da sola uscendo dal menu.
 
@@ -42,7 +44,24 @@ Le sequenze stanno nella memoria esterna da 4 MB, tra 0x310000 e 0x3B7FFF, una z
 
 ## HOLD
 
-SHIFT + ON/LATCH: HOLD +/- (ribattere toglie), HOLD + (ribattere non toglie), spento. Vale per tastiera e arpeggio. Al massimo 14 note: l'elenco Korg ne contiene 20. Il LATCH Korg non viene toccato.
+SHIFT + ON/LATCH: HOLD +/- (ribattere toglie), HOLD + (ribattere non toglie), spento. Vale per tastiera e arpeggio. Il LATCH Korg non viene toccato.
+
+**Limite di note**: tieni premuti SHIFT + ON/LATCH e gira la manopola, da 1 a 14 («HOLD Max 6»). Oltre il limite la nota nuova sostituisce la più vecchia. I tasti ancora premuti non vengono mai tolti: contano, ma si sfoltisce quando li rilasci. Il valore vale per tutti i programmi e si salva da solo quando la sequenza è ferma. Il massimo è 14 perché l'elenco Korg contiene 20 note.
+
+## Due timbri
+
+Gli stessi comandi del pannello del prologue 16, con le stesse funzioni Korg. Si salvano nel programma con WRITE.
+
+| Comando | Funzione | Sul 16 |
+|---|---|---|
+| SHIFT + OCTAVE − | Sub acceso/spento | SUB ON |
+| SHIFT + OCTAVE − a lungo | carica un programma come Sub | PGM FETCH |
+| SHIFT + OCTAVE + | modifica Main, Main+Sub, Sub | EDIT TIMBRE |
+| SHIFT + TEMPO | Layer, XFade, Split | TYPE |
+| SHIFT + TEMPO tenuti e un tasto | punto di split, e passa a Split | — |
+| SHIFT + knob PORTAMENTO | bilanciamento Main/Sub | MAIN/SUB BALANCE |
+
+Con Sub spento i comandi di modifica e di tipo mostrano «No Sub» e non cambiano nulla.
 
 ## Arpeggi
 

@@ -35,8 +35,8 @@ def main():
     pubblica = pagina.replace('@@DATI@@', '')
     personale = pagina.replace('@@DATI@@', base64.b64encode(gzip.compress(korg, 9, mtime=0)).decode())
     BUILD.mkdir(exist_ok=True)
-    for nome, dati in (('prologue_LAB1.2_2.11.vsb', lab), ('prologue_PROVA_2.11.vsb', prova), ('prologue_ORIGINALE_2.11.vsb', ritorno),
-                       ('Prologue-Lab-0.7.html', pubblica.encode('utf-8')), ('Prologue-Lab-0.7-personale.html', personale.encode('utf-8'))):
+    for nome, dati in (('prologue_LAB1.3_2.11.vsb', lab), ('prologue_PROVA_2.11.vsb', prova), ('prologue_ORIGINALE_2.11.vsb', ritorno),
+                       ('Prologue-Lab-1.3.html', pubblica.encode('utf-8')), ('Prologue-Lab-1.3-personale.html', personale.encode('utf-8'))):
         (BUILD / nome).write_bytes(dati)
         print(sha(dati), nome)
 

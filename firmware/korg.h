@@ -81,3 +81,13 @@ struct par { u32 f, nome, nome2; u16 off, sub, min, max, pre, sempre; u8 timbro,
 #define k_globale_max    ((s32 (*)(u32))K(0x08043b70))
 #define k_globale_scrivi ((void (*)(u32, s32, u32))K(0x08043ba8))
 #define k_numero         ((void (*)(char *, s32))K(0x080418f4))
+
+/* due timbri: parametri del programma con le funzioni usate dai menu e dal pannello del 16 */
+#define k_imposta    ((void (*)(u32, u32, u32))K(0x080458d4))       /* 0, parametro, valore */
+#define k_tasto_sub  ((void (*)(void))K(0x08042974))                /* tasto SUB ON del 16 */
+#define k_tasto_lungo ((void (*)(u32))K(0x08042480))                /* pressione lunga; 0x14 = PGM FETCH */
+#define SUB_LUNGO    B(0x20011594 + 0x11)
+/* arpeggiatore: parametro acceso/spento e coda delle note che suona */
+#define ARP_ACCESO   0x3d
+#define ARP_USCITA(i) B(0x2001541c + (i))
+#define ARP_USCITE   B(0x2001543c)

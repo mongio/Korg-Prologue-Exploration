@@ -40,15 +40,18 @@ struct stato {
   /* motion */
   struct evento e[16]; volatile u8 e_in, e_out;
   /* hold */
-  volatile u8 hold; volatile u8 giu[128], tenuta[128]; u32 quando[128], conto;
+  volatile u8 hold; volatile u8 giu[128], tenuta[128], via[128]; u32 quando[128], conto;
+  volatile u8 tenute, da_togliere;                     /* limite di note tenute, 1-14; via[] = da togliere anche con il LATCH */
+  /* SHIFT + ON, TEMPO, OCTAVE -: agiscono al rilascio, salvo che nel frattempo siano serviti ad altro */
+  volatile u8 tenuto, usato, split; u32 t_tenuto;
   /* arpeggio */
-  u32 arp_pos; s32 arp_k;
+  u32 arp_pos; s32 arp_k; volatile u8 sorgente; u8 arp_letti, da_arp;      /* sorgente: 1 = si registra cio che suona l'arpeggiatore */
   char testo[24];
   /* SysEx ricevuto e sequenze scambiate con il computer */
   u8 sx[180], sx_n; volatile u8 rx_chiedi, rx_esito; u16 rx_posto, rx_lun; u32 rx[352], uscita[32];
   /* archivio */
   volatile u8 archivio, scrivendo, esito, trasporto, opzioni;    /* trasporto: Start e Stop MIDI ascoltati */
-  u8 usati[64]; u32 pacco[340], settore[1024];
+  u8 usati[64]; u32 t_opzioni, pacco[340], settore[1024];
 };
 #define S ((struct stato *)0xC07F0000)
 #define Q (S->q)
@@ -257,15 +260,38 @@ USA void suono(void) {
     for (u32 i = 0; i < CORSIE; i++) if (Q->c[i].usata && (m == 99 || m == i + 1)) { Q->c[i].calda = 0; Q->c[i].via = 1; }
   }
   if (S->c_pausa) { S->c_pausa = 0; if (S->passi) pausa(); }
+  u32 da_arp = S->sorgente && !S->passi && k_leggi(0, ARP_ACCESO);
+  if (da_arp != S->da_arp) { S->da_arp = da_arp; for (u32 i = 0; i < 24; i++) S->a[i].on = 0; }
   while (S->letti != CODA_IN) {
     u32 w = CODA(S->letti), n = w >> 7 & 127, v = w & 127;
     S->letti = (S->letti + 1) & 127;
     if (w >> 14 == 3) continue;
     if (S->passi) { passo_nota(n, v); continue; }
+    if (da_arp) continue;
     if (!v) { chiudi(n); continue; }
     if (!S->rec) continue;
     if (S->attesa) { S->attesa = 0; S->avviato = 0; S->play = 1; }     /* la prima nota fa partire la sequenza */
     if (S->play) registra(n, v);
+  }
+  while (S->arp_letti != ARP_USCITE) {                 /* note suonate dall'arpeggiatore: bit 7 = inizio */
+    u32 x = ARP_USCITA(S->arp_letti), n = x & 127, v = 100;
+    S->arp_letti = (S->arp_letti + 1) & 31;
+    if (!da_arp) continue;
+    if (!(x & 128)) { chiudi(n); continue; }
+    if (!S->rec) continue;
+    if (S->attesa) { S->attesa = 0; S->avviato = 0; S->play = 1; }
+    if (!S->play) continue;
+    for (u32 i = 0, m = ARP_N; i < m && i < 20; i++) if (B(ARP + i * 8 + 1) == n && B(ARP + i * 8 + 2)) v = B(ARP + i * 8 + 2) & 127;
+    for (u32 i = 0; i < 24; i++) if (S->s[i].on && S->s[i].n == n) zitta(&S->s[i]);      /* la stessa nota dal giro prima: una basta */
+    registra(n, v);
+  }
+  if (S->da_togliere) {                                /* con il LATCH una nota rilasciata resta in elenco: si toglie qui */
+    S->da_togliere = 0;
+    for (u32 i = 0, m = ARP_N; i < m && i < 20; i++) {
+      u32 e = ARP + i * 8, n = B(e);
+      if (n > 127 || !S->via[n]) continue;
+      if (B(e + 6) & 1) S->da_togliere = 1; else { B(e + 6) |= 0x10; S->via[n] = 0; }
+    }
   }
   while (S->e_out != S->e_in) {
     struct evento e = S->e[S->e_out];
@@ -383,13 +409,32 @@ static void mostra_scelta(void) {
       else { char *e = d; const char *n = nome(Q->c[S->bersaglio - 3].par); for (u32 i = 0; i < 10 && n[i]; i++) *e++ = n[i]; *e++ = '?'; *e = 0; }
       break;
     case 9: metti(d, Q->quant ? "Quant ON" : "Quant OFF"); break;
+    case 10: metti(d, S->sorgente ? "Rec Arp" : "Rec Keys"); break;
   }
   mostra(d); S->t_scelta = ORA;
 }
 static s32 entro(s32 v, s32 a, s32 b) { return v < a ? a : v > b ? b : v; }
+#define TENUTE 14    /* l'elenco note Korg ha 20 posti: il limite scelto non puo superare questo */
+static void togli(u32 n) { S->tenuta[n] = 0; k_tasto_off(n); if (ARP_LATCH) { S->via[n] = 1; S->da_togliere = 1; } }
+/* oltre il limite escono le note tenute da piu tempo, mai quelle ancora sotto le dita */
+static void sfoltisci(void) {
+  for (;;) {
+    u32 q = 0, v = 128;
+    for (u32 i = 0; i < 128; i++) if (S->tenuta[i]) {
+      q++;
+      if (!S->giu[i] && (v == 128 || (s32)(S->quando[i] - S->quando[v]) < 0)) v = i;
+    }
+    if (q <= S->tenute || v == 128) return;
+    togli(v);
+  }
+}
 /* 1 = movimento usato qui, 0 = lo gestisce Korg */
 USA u32 rotella(u32 r, u32 quale, u32 mossa) {
   (void)r; s32 m = entro((s16)mossa, -8, 8);
+  if (pronto() && S->tenuto == 0x10 && !quale && m && MODO == 1 && !OCCUPATO) {      /* SHIFT + ON premuti: limite di HOLD */
+    S->usato = 1; S->tenute = entro(S->tenute + (m > 0 ? 1 : -1), 1, TENUTE); S->opzioni = 2; S->t_opzioni = ORA; sfoltisci();
+    numero(metti(S->testo, "HOLD Max "), S->tenute); mostra(S->testo); return 1;
+  }
   if (!pronto() || !S->seq || !S->scelta || quale || MODO != 1 || OCCUPATO || !m) return 0;
   switch (S->scelta) {
     case 1: Q->lun = entro(Q->lun + m, 1, STEP); break;
@@ -400,13 +445,14 @@ USA u32 rotella(u32 r, u32 quale, u32 mossa) {
     case 6: Q->dest = entro(Q->dest + (m > 0 ? 1 : -1), 0, 2); break;
     case 7: Q->morbido = m > 0; break;
     case 9: Q->quant = m > 0; break;
+    case 10: S->sorgente = m > 0; break;
     case 8: {
       s32 b = S->bersaglio;
       do { b += m > 0 ? 1 : -1; } while (b >= 3 && b < 3 + CORSIE && !Q->c[b - 3].usata);
       if (b >= 0 && b < 3 + CORSIE) S->bersaglio = b;
     }
   }
-  if (S->scelta != 8) S->sporca = 1;
+  if (S->scelta != 8 && S->scelta != 10) S->sporca = 1;
   if (S->pagina * 8 >= Q->lun) S->pagina = (Q->lun - 1) / 8;
   mostra_scelta(); return 1;
 }
@@ -430,7 +476,7 @@ static void tasto_seq(u32 c) {
       if (b != 1) S->c_motion = b < 3 ? 99 : b - 2;
       S->scelta = 0; mostra("Cleared"); return;
     }
-    S->scelta = c == 1 && S->scelta == 2 ? 9 : c + 1; S->bersaglio = 0; mostra_scelta(); return;
+    S->scelta = c == 1 && S->scelta == 2 ? 9 : c == 5 && S->scelta == 6 ? 10 : c + 1; S->bersaglio = 0; mostra_scelta(); return;
   }
   S->scelta = 0;
   if (c < 8) {
@@ -476,6 +522,34 @@ USA void preferito(void) {
   if (!protetta()) { k_preferito(); return; }
   for (u32 i = 0; i < ELENCO_N; i++) if (H(ELENCO + 2 * i) == PROGRAMMA) { ELENCO_I = i; return; }
 }
+/* ---- due timbri: i comandi del pannello del prologue 16, con le stesse funzioni Korg ---- */
+enum { T_SUB = 0x0f, T_EDIT = 0x10, T_TIPO = 0x13, T_BILANCIO = 0x14, T_SPLIT = 0x16 };
+static int c_e_sub(void) { if (k_leggi(0, T_SUB)) return 1; mostra("No Sub"); return 0; }
+static void timbro_sub(void) { k_tasto_sub(); mostra(k_leggi(0, T_SUB) ? "SUB ON" : "SUB OFF"); }
+static void timbro_edit(void) {                        /* Main, Main+Sub, Sub: Korg li numera 2, 1, 0 */
+  if (!c_e_sub()) return;
+  u32 v = k_leggi(0, T_EDIT); v = v ? v - 1 : 2; k_imposta(0, T_EDIT, v);
+  mostra(v == 2 ? "Edit Main" : v ? "Edit M+S" : "Edit Sub");
+}
+static void timbro_tipo(void) {
+  if (!c_e_sub()) return;
+  u32 v = k_leggi(0, T_TIPO); v = v >= 2 ? 0 : v + 1; k_imposta(0, T_TIPO, v);
+  mostra(v == 0 ? "Layer" : v == 1 ? "XFade" : "Split");
+}
+/* nel compito principale: PGM FETCH con SHIFT + OCTAVE - a lungo, punto di split preso dalla tastiera */
+static void timbri(void) {
+  if (S->tenuto == 0x16 && !S->usato && ORA - S->t_tenuto > 700000) { S->usato = 1; k_tasto_lungo(0x14); SUB_LUNGO = 0; return; }
+  if (S->split) {
+    u32 n = S->split - 1u; S->split = 0;
+    if (!c_e_sub()) return;
+    k_imposta(0, T_SPLIT, n); if (k_leggi(0, T_TIPO) != 2) k_imposta(0, T_TIPO, 2);
+    char *d = metti(S->testo, "Split ");
+    *d++ = "CCDDEFFGGAAB"[n % 12]; if (0x54a >> n % 12 & 1) *d++ = '#';        /* i cinque tasti neri */
+    numero(d, (s32)(n / 12) - 1); mostra(S->testo);
+  }
+}
+/* SHIFT + knob PORTAMENTO = MAIN/SUB BALANCE */
+USA u32 knob(u32 p) { return p == 0x42 && pronto() && MODO == 1 && !OCCUPATO && SHIFT ? T_BILANCIO : p; }
 /* 1 = tasto usato qui, 0 = lo gestisce Korg */
 USA u32 pannello(u32 r, u32 c, u32 premuto) {
   (void)r;
@@ -484,6 +558,10 @@ USA u32 pannello(u32 r, u32 c, u32 premuto) {
   if (!premuto) {
     if (!(S->mangiati & b)) return 0;
     S->mangiati &= ~b; if (c == 0x11) S->cancella = 0;
+    if (c && S->tenuto == c) {                           /* il tasto 1 ha codice 0 */
+      S->tenuto = 0;
+      if (!S->usato && MODO == 1 && !OCCUPATO) { if (c == 0x10) ciclo_hold(); else if (c == 0x13) timbro_tipo(); else timbro_sub(); }
+    }
     return 1;
   }
   if (MODO != 1 || OCCUPATO || k_bloccato() || k_live() || k_dialogo(0x20012278)) return 0;
@@ -493,7 +571,8 @@ USA u32 pannello(u32 r, u32 c, u32 premuto) {
     S->mangiati |= b; return 1;
   }
   S->blocco = 0;
-  if (SHIFT && c == 0x10) ciclo_hold();
+  if (SHIFT && (c == 0x10 || c == 0x13 || c == 0x16)) { S->tenuto = c; S->usato = 0; S->t_tenuto = ORA; }
+  else if (SHIFT && c == 0x17) timbro_edit();
   else if (SHIFT && c == 0x08) { if (S->seq) { S->c_stop = 1; esci(); mostra("SEQ OFF"); } else entra(); }
   else {
     if (SHIFT && c == 0x0a) { S->c_stop = 1; if (S->seq) esci(); return 0; }   /* accordatura Korg: silenzio */
@@ -573,11 +652,11 @@ static void apri_archivio(void) {
     }
   }
   if (bianca || trovati) S->archivio = 1;
-  if ((S->usati[62] >> 4 & 1) && !k_leggi_flash(indirizzo(500), d, 12) && d[0] == (12 | 2u << 16) && d[1] == controllo((const u8 *)(d + 2), 4)) S->trasporto = d[2] & 1;
+  if ((S->usati[62] >> 4 & 1) && !k_leggi_flash(indirizzo(500), d, 12) && d[0] == (12 | 2u << 16) && d[1] == controllo((const u8 *)(d + 2), 4)) { S->trasporto = d[2] & 1; if (d[2] >> 4 & 15) S->tenute = entro(d[2] >> 4 & 15, 1, TENUTE); }
 }
 static void salva_opzioni(void) {
   u32 *d = S->pacco;
-  d[0] = 12 | 2u << 16; d[2] = S->trasporto; d[1] = controllo((const u8 *)(d + 2), 4);
+  d[0] = 12 | 2u << 16; d[2] = S->trasporto | S->tenute << 4; d[1] = controllo((const u8 *)(d + 2), 4);
   archivia(500, d, 12);
 }
 
@@ -697,7 +776,7 @@ static void servizio(void) {
     if (r != 1 || (nota && l)) { S->esito = r + 1; }
     return;
   }
-  if (S->opzioni && MODO == 1) { S->opzioni = 0; salva_opzioni(); return; }
+  if (S->opzioni && MODO == 1 && (S->opzioni == 1 || (!S->play && ORA - S->t_opzioni > 3000000))) { S->opzioni = 0; salva_opzioni(); return; }
   if (S->c_cambia || S->c_stop) return;                /* il compito del suono non ha ancora finito */
   if (S->rx_chiedi) {
     u32 r = 0, n = S->rx_posto;
@@ -725,6 +804,7 @@ USA void grafica(void) {
   S->t_led = o;
   if (S->sporca && o - S->t_peso >= 400000) { u32 s; S->t_peso = o; S->colma = pesa(Q, &s) > LIMITE - 100; }
   if (MODO == 1 && !OCCUPATO) {
+    timbri();
     if (S->pieno) { u32 k = S->pieno; S->pieno = 0; mostra(k == 1 ? "Motion Full" : "SEQ Full"); }
     if (S->esito) { u32 k = S->esito - 1u; S->esito = 0; mostra(k == 1 ? "SEQ Saved" : k == 3 ? "SEQ Full" : k == 2 ? "SEQ No Mem" : "SEQ Error"); }
     if (S->avanza && S->seq) {
@@ -761,21 +841,13 @@ static int suonata(u32 n) {
   for (u32 i = 0, m = ARP_N; i < m && i < 20; i++) if (B(ARP + i * 8) == n && (B(ARP + i * 8 + 3) & 1)) return 1;
   return 0;
 }
-#define TENUTE 14    /* l'elenco note Korg ha 20 posti: oltre questo numero esce la nota tenuta da piu tempo */
-static void sfoltisci(void) {
-  u32 q = 0, v = 128;
-  for (u32 i = 0; i < 128; i++) if (S->tenuta[i]) {
-    q++;
-    if (!S->giu[i] && (v == 128 || (s32)(S->quando[i] - S->quando[v]) < 0)) v = i;
-  }
-  if (q > TENUTE && v < 128) { S->tenuta[v] = 0; k_tasto_off(v); }
-}
 USA void tasto_on(u32 n, u32 v) {
   if (pronto() && n < 128) {
-    S->giu[n] = 1;
+    if (S->tenuto == 0x13) { S->usato = 1; S->split = n + 1; k_tasto_on(n, v); return; }      /* SHIFT + TEMPO e un tasto: punto di split */
+    S->giu[n] = 1; S->via[n] = 0;
     if (S->hold) {
       int gia = S->tenuta[n] && suonata(n);
-      if (gia && S->hold == 1) { S->tenuta[n] = 0; k_tasto_off(n); return; }
+      if (gia && S->hold == 1) { togli(n); return; }
       S->tenuta[n] = 1; S->quando[n] = ++S->conto; sfoltisci();
       if (gia && ARP_PARTI) return;                    /* HOLD + in arpeggio: la nota c'e gia */
     }
@@ -783,7 +855,7 @@ USA void tasto_on(u32 n, u32 v) {
   k_tasto_on(n, v);
 }
 USA void tasto_off(u32 n) {
-  if (pronto() && n < 128) { S->giu[n] = 0; if (S->tenuta[n]) return; }
+  if (pronto() && n < 128) { S->giu[n] = 0; if (S->tenuta[n]) { sfoltisci(); return; } }
   k_tasto_off(n);
 }
 USA void cambio_programma(u32 p) {
@@ -846,7 +918,7 @@ __attribute__((used, section(".rodata.nomi"))) const char *const nomi_tipi[16] =
 USA void avvio(void) {
   u8 *d = (u8 *)S;
   for (u32 i = 0; i < sizeof(struct stato); i++) ((volatile u8 *)d)[i] = 0;
-  iniziale(&S->banco[0]); iniziale(&S->banco[1]); Q = &S->banco[0]; S->caso = 0x2545F491; S->letti = CODA_IN; S->trasporto = 1;
+  iniziale(&S->banco[0]); iniziale(&S->banco[1]); Q = &S->banco[0]; S->caso = 0x2545F491; S->letti = CODA_IN; S->arp_letti = ARP_USCITE; S->trasporto = 1; S->tenute = TENUTE;
   S->magia = MAGIA;
 }
 

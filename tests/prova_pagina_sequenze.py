@@ -1,4 +1,4 @@
-"""Sequenze salvate nei programmi: pagina vera in Chrome <-> Prologue Lab 1.2 emulato. Backup, ripristino e librarian le portano con sé."""
+"""Sequenze salvate nei programmi: pagina vera in Chrome <-> Prologue Lab emulato. Backup, ripristino e librarian le portano con sé."""
 import json, struct, zlib
 from prova_backup_comune import *
 from comune import leggi_korg; from guardiano import costruisci; from compila import modifiche, compila

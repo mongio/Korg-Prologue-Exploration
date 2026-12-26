@@ -1,5 +1,5 @@
 """Sequencer, motion, HOLD e arpeggi: codice nuovo provato dentro il firmware Korg vero (emulato)."""
-import random, sys, time
+import random, struct, sys, time
 from strumento import *
 ESITI = []
 def ok(nome, c, extra=''): ESITI.append(bool(c)); print('PASS' if c else 'FALLITO', nome, '' if c else extra, flush=True)
@@ -42,7 +42,7 @@ import re, subprocess
 from comune import BUILD
 def offsets():
     """posizioni dei campi, chieste al compilatore: la prova legge la stessa struttura del firmware"""
-    campi = 'magia seq play rec pagina scelta hold passo dopo t attesa q banco sporca passi qui usati archivio pieno colma fermo rx_esito salva pacco'.split(); dentro = 'lun ris dir swing gate dest morbido motion quant attivi p c'.split()
+    campi = 'magia seq play rec pagina scelta hold passo dopo t attesa q banco sporca passi qui usati archivio pieno colma fermo rx_esito salva pacco tenute sorgente tenuto usato opzioni t_opzioni giu tenuta via'.split(); dentro = 'lun ris dir swing gate dest morbido motion quant attivi p c'.split()
     src = '#include "%s"\n' % (R / 'firmware/prologue_lab.c') + ''.join('unsigned X_%s=__builtin_offsetof(struct stato,%s);' % (c, c) for c in campi) + ''.join('unsigned X_%s=__builtin_offsetof(struct seq,%s);' % (c, c) for c in dentro) + 'unsigned X__seq=sizeof(struct seq),X__passo=sizeof(struct passo),X__corsia=sizeof(struct corsia),X__stato=sizeof(struct stato);'
     from compila import FLAG
     out = subprocess.run(['clang'] + [f for f in FLAG if f != '-Werror'] + ['-S', '-xc', '-', '-o', '-'], input=src, capture_output=True, text=True, check=True).stdout
@@ -194,6 +194,88 @@ def hold():
     s = Strumento(); s.w8(0x20007100 + 0xa9, 1); s.w8(0x20007100 + 0xa8, 1); s.tasto(ON); s.tasto(ON, True); s.giu(60); s.su(60); s.giu(64); s.su(64); s.tick(1000); s.tasto(ON); s.tick(500); v = s.prendi(); s.tasto(ON, True); s.tasto(ON, True); s.tick(300); ok('arpeggio spento con HOLD attivo: nulla appeso', not accese(v + s.prendi()))
 
 NOMI = ['Manual', 'Rise', 'Fall', 'Rise Fall', 'Random', 'Poly Random', 'Fall Rise', 'Converge', 'Diverge', 'Conv-Div', 'Div-Conv', 'Stochastic', 'Up 2', 'Repeat', 'Up/Down', 'Chord']
+def note_(s):
+    q = s.r(ST + OFF['q']); r = {}
+    for p in range(64):
+        b = bytes(s.u.mem_read(q + OFF['p'] + p * OFF['_passo'], OFF['_passo']))
+        if b[0]: r[p] = sorted((b[o], b[o + 1], struct.unpack_from('<b', b, o + 3)[0], struct.unpack_from('<H', b, o + 4)[0]) for o in range(2, 2 + 6 * b[0], 6))
+    return r
+
+def tenute():
+    """limite di note in HOLD: SHIFT + ON tenuti e manopola"""
+    T_ = lambda s: [n for n in range(128) if s.u.mem_read(ST + OFF['tenuta'] + n, 1)[0]]
+    def lim(s, n):
+        s.premi(SHIFT); s.premi(ON)
+        for _ in range(14): s.rotella(-1)
+        for _ in range(n - 1): s.rotella(1)
+        s.lascia(ON); s.lascia(SHIFT)
+    def colpo(s, n): s.giu(n); s.tick(4); s.su(n); s.tick(4)
+    s = Strumento(); lim(s, 6); v = s.popup_(); ok('SHIFT+ON e manopola: HOLD Max', v[-1] == 'HOLD Max 6' and 'HOLD Max 1' in v and g8(s, 'tenute') == 6, v); ok('la manopola non cambia HOLD', not g8(s, 'hold'))
+    s.tasto(ON, True); ok('senza manopola cambia HOLD', s.popup_() == ['HOLD +/-'])
+    for m in (1, 2):
+        for arp in (0, 1, 2):
+            for q in (1, 3, 6, 14):
+                s = Strumento()
+                if arp: s.w8(0x20007100 + 0xa9, 1); s.w8(0x20007100 + 0xa8, 1); s.tasto(ON)
+                if arp == 2: s.f(0x0801adf8, 1)
+                lim(s, q); [s.tasto(ON, True) for _ in range(m)]; note = [48 + (i * 7) % 31 for i in range(20)]; T = []
+                for i, n in enumerate(note):
+                    colpo(s, n)
+                    if T_(s) != sorted(note[max(0, i + 1 - q):i + 1]): ok('limite %d' % q, 0, (i, T_(s))); break
+                s.tick(30); a = s.prendi()
+                if arp: s.tick(1400); a = sorted({n for _, n in soloon(s.prendi())})
+                else: a = sorted({k[2] for k in accese(a)})
+                ok('HOLD %s, %s, max %d: restano le ultime' % ('+/-' if m == 1 else '+', ('tasti', 'arpeggio', 'arpeggio con LATCH')[arp], q), a == sorted(note[-q:]), a)
+    s = Strumento(); lim(s, 3); s.tasto(ON, True); [s.giu(n) for n in (60, 62, 64, 65, 67)]; s.tick(5); ok('cinque tasti giu, max 3: suonano tutti', len(accese(list(s.voci))) == 10 or len({k[2] for k in accese(list(s.voci))}) == 5, accese(list(s.voci)))
+    [s.su(n) for n in (60, 62, 64, 65, 67)]; s.tick(5); ok('al rilascio restano i tre piu recenti', T_(s) == [64, 65, 67] and {k[2] for k in accese(s.prendi())} == {64, 65, 67}, T_(s))
+    s = Strumento(); s.tasto(ON, True); [colpo(s, n) for n in range(50, 60)]; s.premi(SHIFT); s.premi(ON); [s.rotella(-1) for _ in range(10)]; s.lascia(ON); s.lascia(SHIFT); s.tick(5); ok('abbassando il limite le vecchie escono subito', T_(s) == [56, 57, 58, 59] and {k[2] for k in accese(s.prendi())} == {56, 57, 58, 59})
+    # si conserva
+    s = Strumento(); lim(s, 5); s.tick(500); w = len(s.cancellate); s.tick(2500); ok('il limite si salva da solo, dopo la pausa', w == 0 and len(s.cancellate) > 0 and not g8(s, 'opzioni'), (w, len(s.cancellate)))
+    d = Strumento(ext=bytes(s.ext)); ok('e resta dopo lo spegnimento', g8(d, 'tenute') == 5, g8(d, 'tenute')); ok('impostazione vecchia senza limite: 14', g8(Strumento(), 'tenute') == 14)
+
+def timbri():
+    """i comandi Main/Sub del prologue 16"""
+    SU, GIU, PORT = 0x17, 0x16, 5
+    L = lambda s, i: s.f(0x08044354, 0, i)
+    s = Strumento(); C = []; s.u.hook_add(UC_HOOK_CODE, lambda *_: C.append(s.u.reg_read(UC_ARM_REG_R0)), begin=0x08042480, end=0x08042480); s.popup_(); ok('parte da Main, Sub spento', (L(s, 0xf), L(s, 0x10), L(s, 0x13), L(s, 0x14)) == (0, 2, 0, 64))
+    for t in (SU, TEMPO): s.tasto(t, True); ok('senza Sub il comando avvisa e non cambia nulla', s.popup_() == ['No Sub'] and (L(s, 0x10), L(s, 0x13)) == (2, 0))
+    s.tasto(GIU, True); ok('SHIFT+OCTAVE -: Sub acceso', s.popup_() == ['SUB ON'] and L(s, 0xf) == 1)
+    v = [(s.tasto(SU, True), s.popup_()[-1], L(s, 0x10))[1:] for _ in range(3)]; ok('SHIFT+OCTAVE +: Main+Sub, Sub, Main', v == [('Edit M+S', 1), ('Edit Sub', 0), ('Edit Main', 2)], v)
+    v = [(s.tasto(TEMPO, True), s.popup_()[-1], L(s, 0x13))[1:] for _ in range(3)]; ok('SHIFT+TEMPO: Layer, XFade, Split', v == [('XFade', 1), ('Split', 2), ('Layer', 0)], v)
+    p = L(s, 0x42); s.premi(SHIFT); [s.knob(PORT, x) for x in range(8000, 16384, 400)]; s.knob(PORT, 16383); s.lascia(SHIFT); ok('SHIFT+PORTAMENTO: bilanciamento, portamento fermo', L(s, 0x14) == 127 and L(s, 0x42) == p, (L(s, 0x14), L(s, 0x42)))
+    s.premi(SHIFT); s.knob(PORT, 0); s.lascia(SHIFT); ok('e fino a zero', L(s, 0x14) == 0, L(s, 0x14)); s.knob(PORT, 9000); ok('senza SHIFT e di nuovo portamento', L(s, 0x14) == 0 and L(s, 0x42) != p, L(s, 0x42))
+    s.tasto(TEMPO, True); s.popup_(); s.premi(SHIFT); s.premi(TEMPO); s.giu(54); s.tick(5); s.su(54); s.lascia(TEMPO); s.lascia(SHIFT); s.tick(5); ok('SHIFT+TEMPO e un tasto: punto di split', L(s, 0x16) == 54 and L(s, 0x13) == 2 and s.popup_() == ['Split F#3'], (L(s, 0x16), L(s, 0x13))); ok('la nota del punto di split si spegne', not accese(s.prendi()))
+    s.prendi(); s.giu(40); s.tick(2); s.su(40); a = {e[3] for e in s.prendi() if e[1] == 'on'}; s.giu(70); s.tick(2); s.su(70); b = {e[3] for e in s.prendi() if e[1] == 'on'}; ok('lo split divide davvero la tastiera', len(a) == len(b) == 1 and a != b, (a, b))
+    v = []
+    for n in range(36, 97): s.premi(SHIFT); s.premi(TEMPO); s.giu(n); s.su(n); s.lascia(TEMPO); s.lascia(SHIFT); s.tick(20); v.append(s.popup_()[-1])
+    ok('nomi delle note come nei menu Korg', v == ['Split %s%d' % ('C C# D D# E F F# G G# A A# B'.split()[n % 12], n // 12 - 1) for n in range(36, 97)], v)
+    s.tasto(GIU, True); ok('di nuovo: Sub spento', s.popup_()[-1] == 'SUB OFF' and L(s, 0xf) == 0)
+    C = []; s.w8(0x200115a6, 1)
+    s.premi(SHIFT); s.premi(GIU); s.tick(200); ok('breve: niente PGM FETCH', not C); s.tick(300); s.lascia(GIU); s.lascia(SHIFT); ok('a lungo: PGM FETCH, una volta', C == [0x14], C); ok('con il menu dei programmi di Korg e Sub acceso', s.r(0x20012278) == 0x08069194 and L(s, 0xf) == 1, hex(s.r(0x20012278)))
+    s = Strumento(); s.tasto(EDIT, True); [s.tasto(k, z) for k in list(range(9)) + [ON, TYPE, RANGE] for z in (False, True) if not (z and k in (8, ON))]; ok('gli altri tasti della pagina SEQ non toccano i timbri', (L(s, 0xf), L(s, 0x10), L(s, 0x13), L(s, 0x14), L(s, 0x16)) == (0, 2, 0, 64, 60))
+    # senza SHIFT i tasti sono quelli di sempre
+    for img in (KORG, LAB):
+        s = Strumento(img); K = []; s.u.hook_add(UC_HOOK_CODE, lambda *_: K.append(s.u.reg_read(UC_ARM_REG_R1)), begin=0x08040e34, end=0x08040e34); [s.tasto(k) for k in (SU, GIU, TEMPO)]; ok('OCTAVE e TEMPO senza SHIFT arrivano a Korg', K == [SU, SU, GIU, GIU, TEMPO, TEMPO], K)
+    s = Strumento(); s.w8(0x200115a6, 6); K = []; s.u.hook_add(UC_HOOK_CODE, lambda *_: K.append(1), begin=0x08040e34, end=0x08040e34); s.tasto(SU, True); ok('nei menu Korg SHIFT+OCTAVE resta di Korg', len(K) == 4 and not s.popup_(), K)
+    s = Strumento(); s.tasto(EDIT, True); s.tasto(EDIT); s.popup_(); s.tasto(GIU, True); s.tasto(TEMPO, True); ok('valgono anche con il SEQ acceso', s.popup_() == ['SUB ON', 'XFade'])
+
+def reg_arp():
+    """registrazione di cio che suona l'arpeggiatore"""
+    def nuovo(tipo=1, arp=1, sorg=1):
+        s = Strumento(); s.w8(0x20007100 + 0xa9, tipo); s.w8(0x20007100 + 0xa8, tipo)
+        if arp: s.tasto(ON)
+        s.tasto(EDIT, True); s.premi(SHIFT); s.premi(5); s.lascia(5); s.premi(5); s.lascia(5); s.lascia(SHIFT); s.popup_()
+        s.rotella(1 if sorg else -1); s.scritta_ = s.popup_()[-1]; return s
+    s = nuovo(); ok('SHIFT+6 due volte: Rec Arp', s.scritta_ == 'Rec Arp', s.scritta_); s.rotella(-1); ok('e Rec Keys', s.popup_() == ['Rec Keys'] and not g8(s, 'sorgente')); ok('la scelta non sporca la sequenza', not g8(s, 'sporca'))
+    s = nuovo(); s.tasto(EDIT); [s.giu(n, 80) for n in (60, 64, 67)]; s.tick(72 * 16 - 10); s.tasto(EDIT); [s.su(n) for n in (60, 64, 67)]; s.tick(40); v = note_(s); o = [n for _, n in soloon(s.prendi())]
+    ok('le note dell\'arpeggio finiscono una per passo', len(v) >= 15 and all(len(x) == 1 for x in v.values()), v); ok('nell\'ordine suonato, con la forza dei tasti', [v[k][0][0] for k in sorted(v)][:6] == [60, 64, 67, 60, 64, 67] and all(x[0][1] == 80 for x in v.values()), v)
+    s.tick(400); s.tasto(ON); s.tick(5); s.tasto(ON); s.prendi(); s.tick(72 * 16); w = [n for _, n in soloon(s.prendi())]; ok('e il riascolto le ripete', w[:6] == [60, 64, 67, 60, 64, 67], w)
+    s = nuovo(sorg=0); s.tasto(EDIT); [s.giu(n) for n in (60, 64, 67)]; s.tick(300); s.tasto(EDIT); [s.su(n) for n in (60, 64, 67)]; s.tick(9); v = note_(s); ok('Rec Keys: come prima, l\'accordo premuto', list(v) == [0] and len(v[0]) == 3, v)
+    s = nuovo(arp=0); s.tasto(EDIT); s.giu(60); s.tick(100); s.su(60); s.tick(9); v = note_(s); ok('Rec Arp con arpeggiatore spento: si registrano i tasti', [x[0] for x in v.get(0, [])] == [60], v)
+    s = nuovo(); s.tasto(EDIT); s.tasto(EDIT); s.giu(60); s.giu(64); s.tick(5); s.su(60); s.su(64); s.tick(30); v = note_(s); ok('Step REC prende sempre i tasti', [x[0] for x in v.get(0, [])] == [60, 64], v)
+    s = nuovo(15 if len(NOMI) > 15 else 1); s.tasto(EDIT); [s.giu(n) for n in (60, 64, 67)]; s.tick(200); [s.su(n) for n in (60, 64, 67)]; s.tick(200); v = note_(s); ok('tipo Chord: accordi interi', v and all(len(x) == 3 for x in v.values()), v)
+    s.tasto(EDIT); s.tasto(ON); s.tick(300); ok('nulla appeso', not accese(s.prendi()))
+
 def arpeggi():
     # il tasto TYPE li percorre tutti e sedici, con il nome
     s = Strumento(); s.popup_(); t = s.f(0x08044354, 0, 0x3f); vist = []
@@ -274,6 +356,6 @@ def caos():
             s.tasto(ON)
         s.tick(600); v += s.prendi(); a = accese(v); ok('caos %d: %d eventi, nulla appeso' % (giro, len(v)), not a, (a, g8(s, 'play'), g8(s, 'hold')))
 
-for f in (sys.argv[1:] or ['identico', 'sequencer', 'parametri', 'motion', 'hold', 'arpeggi', 'pannello', 'caos']):
+for f in (sys.argv[1:] or ['identico', 'sequencer', 'parametri', 'motion', 'hold', 'tenute', 'timbri', 'reg_arp', 'arpeggi', 'pannello', 'caos']):
     t = time.time(); print('##', f); globals()[f](); print('   %.0f s' % (time.time() - t))
 print('PROVE %d/%d' % (sum(ESITI), len(ESITI))); sys.exit(not all(ESITI))

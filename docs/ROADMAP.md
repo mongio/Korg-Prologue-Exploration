@@ -16,10 +16,11 @@
 - [x] 64 passi, terzine, quantizzazione disattivabile, registrazione a passi con pause e legature, Start e Stop MIDI disattivabili da GLOBAL.
 - [x] Prima prova della 1.2 su un prologue-8 vero.
 - [ ] Prove lunghe: molte sequenze salvate, clock e Start da un computer, HOLD e LATCH insieme.
-- [ ] Numero massimo di note tenute da HOLD regolabile da 1 a 14: oltre il limite la nota nuova ne sostituisce una.
-- [ ] Da valutare: registrare nel sequencer, a scelta, le note suonate dall'arpeggiatore.
+- [x] Numero massimo di note tenute da HOLD regolabile da 1 a 14: oltre il limite la nota nuova sostituisce la più vecchia. Solo in emulazione.
+- [x] Registrare nel sequencer, a scelta, le note suonate dall'arpeggiatore. Solo in emulazione.
 - [ ] Trasposizione e uscita MIDI della sequenza.
-- [ ] Scorciatoie per i due timbri.
+- [x] Comandi per i due timbri, come sul prologue 16. Solo in emulazione.
+- [ ] Prova della 1.3 su un prologue-8 vero.
 - [ ] Modi d'ottava, swing, Length, Step Offset, ratchet.
 - [ ] Modulazione, delay e riverbero insieme e in serie, come su minilogue xd e NTS-1. Da capire perché Korg l'ha escluso: memoria, tempo di calcolo, comandi o formato dei programmi.
 - [ ] Frasi per l'arpeggiatore.

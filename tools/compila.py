@@ -39,6 +39,7 @@ def modifiche(korg):
           (0x0804CF1E, b'\x05\x2b', b'\x0f\x2b', 'ultimo tipo nel giro del tasto TYPE'),
           (0x0804CF22, orig(0x0804CF22, 2), b'\x00\x23', 'dopo l\'ultimo tipo si torna al primo'),
           (0x08046624, struct.pack('<I', 0x08068898), struct.pack('<I', S['nomi_tipi'] - 0x10), 'nomi dei tipi')]
+    m.append((0x0804110E, bytes.fromhex('93f86450'), salto(0x0804110E, S['i_knob'], 1), 'raccordo i_knob'))
     for a in (0x08015698, 0x080156AE, 0x080156C2):         # Start, Continue, Stop MIDI: ldrb.w r3, [r6, #0x8d]
         m.append((a, bytes.fromhex('96f88d30'), salto(a, S['i_midi'], 1), 'raccordo i_midi'))
     g = 0x080695F4 + 4 * 0x8C                              # GLOBAL 5: da quattro a cinque voci

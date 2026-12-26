@@ -59,6 +59,13 @@ FN i_programma
   bl cambio_programma
   pop {r0-r3, r4, lr}
   b.w K_PROGRAMMA
+/* al posto di ldrb.w r5, [r3, #0x64]: r3 = tabella + knob, r5 = parametro */
+FN i_knob
+  push {r0-r3, lr}
+  ldrb.w r0, [r3, #0x64]
+  bl knob
+  mov r5, r0
+  pop {r0-r3, pc}
 /* al posto di ldrb.w r3, [r6, #0x8d] nei tre rami di tempo reale: r4 = messaggio - F8 */
 FN i_midi
   push {r4, lr}

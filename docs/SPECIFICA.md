@@ -20,14 +20,14 @@ La terza pressione spegne.
 
 Ogni comando nuovo mostra per un po' il suo stato nella finestra grande, la stessa che Korg usa per il tipo di arpeggio.
 
-## Scorciatoie proposte per i due timbri
+## Comandi per i due timbri (fatti nella 1.3)
 
 | Comando | Funzione |
 |---|---|
 | SHIFT + OCTAVE − | Sub acceso/spento |
 | SHIFT + OCTAVE + | Timbro da modificare: Main, Main+Sub, Sub |
 | SHIFT + TEMPO | Layer, XFade, Split |
-| SHIFT + knob PORTAMENTO | Bilanciamento Main/Sub (da verificare) |
+| SHIFT + knob PORTAMENTO | Bilanciamento Main/Sub |
 
 ## Tipi di arpeggio da aggiungere
 

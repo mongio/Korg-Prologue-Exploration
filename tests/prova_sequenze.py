@@ -1,4 +1,4 @@
-"""Prologue Lab 1.2: 64 passi, senza quantizzazione, registrazione a passi e una sequenza salvata per ogni programma.
+"""Prologue Lab: 64 passi, senza quantizzazione, registrazione a passi e una sequenza salvata per ogni programma.
 Codice nuovo dentro il firmware Korg vero, con una memoria esterna finta che rispetta le regole del chip."""
 import random, struct, sys, time
 sys.argv, ARG = sys.argv[:1] + ['nulla'], sys.argv[1:]
@@ -293,6 +293,16 @@ def dialogo():
     for m in (b'\x7c\x01', b'\x7c' + bytes(151) + b'\1', b'\x7a\x08\0\0\0', b'\x7a\x05\x7f\0\x03', b'\x7a\x05\0\x0b\0', b'\x7c' + bytes(200)): x, y = s.midi(1, H + m + b'\xf7'), K.midi(1, H + m + b'\xf7'); assert x == y, (m, x, y)
     ok('messaggi sbagliati: come Korg', True)
 
+def mano(s, r):
+    """comandi della 1.3 a caso: timbri, bilanciamento, limite di HOLD, sorgente della registrazione"""
+    c = r.randrange(6)
+    if c == 0: s.tasto(r.choice([0x16, 0x17, TEMPO]), True)
+    elif c == 1: s.premi(SHIFT); s.knob(5, r.randrange(16384)); s.lascia(SHIFT)
+    elif c == 2: s.premi(SHIFT); s.premi(ON); [s.rotella(r.choice([-1, 1])) for _ in range(r.randrange(12))]; s.lascia(ON); s.lascia(SHIFT)
+    elif c == 3: s.tasto(5, True); s.tasto(5, True); s.rotella(r.choice([-1, 1]))
+    elif c == 4: n = r.randrange(36, 84); s.premi(SHIFT); s.premi(TEMPO); s.giu(n); s.tick(2); s.su(n); s.lascia(TEMPO); s.lascia(SHIFT)
+    else: s.f(0x0801adf8, r.randrange(2))
+
 def caos2():
     for giro in range(25):
         r = random.Random(500 + giro); s = Strumento(); g = set(); v = []; s.w16(CUR, 0)
@@ -308,6 +318,7 @@ def caos2():
             elif c < .35: s.f(SIM['scegli'], 1) if not s.w8(0x200115a6, 1) and 0 else None
             elif n in g or len(g) > 7: n = r.choice(sorted(g)); g.discard(n); s.su(n)
             else: g.add(n); s.giu(n)
+            if r.random() < .06: mano(s, r)
             s.tick(r.randrange(60)); v += s.prendi()
         for n in sorted(g): s.su(n)
         while g8(s, 'hold'): s.w8(0x200115a6, 1); s.tasto(ON, True)

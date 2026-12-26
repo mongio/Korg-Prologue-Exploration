@@ -93,3 +93,7 @@ Con il latch attivo e nessun tasto tenuto, da 0x0801A97A tutte le note vengono s
 - Parametri dei timbri: 0x0F Sub, 0x10 Edit Timbre, 0x13 Type, 0x14 Balance, 0x15 Position, 0x16 Split Point.
 - La funzione del tasto SUB (0x08042974) è presente anche sull'8.
 - Finestra grande del display: 0x080479D4, scorciatoia 0x08047DA0.
+- Knob: 0x0804105E riceve numero e posizione (0–16383); la tabella 0x080684D0 + 0x64 dà il parametro. Knob 5 = PORTAMENTO (0x42), knob 3 = BALANCE (0x14), solo sul 16.
+- Parametro dal pannello: 0x080458D4(0, parametro, valore).
+- PGM FETCH è la pressione lunga del codice 0x14; il menu relativo è a 0x08069194.
+- Note suonate dall'arpeggiatore: coda di 32 byte a 0x2001541C, indice a 0x2001543C, bit 7 = inizio nota.
