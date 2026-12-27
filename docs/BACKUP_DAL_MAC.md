@@ -1,5 +1,7 @@
 # Backup completo dal Mac, prima di cambiare firmware
 
+*[English](en/BACKUP_FROM_MAC.md)*
+
 > Provato su un prologue-8 con sistema Korg 2.10 e un iMac Intel con macOS Ventura.
 
 ## Perché serve

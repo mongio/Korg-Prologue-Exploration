@@ -37,10 +37,10 @@ main:has(#pl:not([hidden])){max-width:1080px}
 .due{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px}.due h3,.ls h3{font-size:15px;margin:0 0 6px}
 #vp .lista{max-height:560px}#lt .lista{max-height:260px}
 .ls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}.ls label{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ls input{width:76px}.ls label>span{flex:0 0 12px;color:var(--dim)}.ls output{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-a{color:var(--acc)}table.k{border-collapse:collapse;width:100%;font-size:15px}table.k td{border-top:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top}table.k td:first-child{width:42%}
+.testa{display:flex;justify-content:space-between;align-items:center;gap:12px}.testa .seg button{padding:6px 12px;font-size:14px}a{color:var(--acc)}table.k{border-collapse:collapse;width:100%;font-size:15px}table.k td{border-top:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top}table.k td:first-child{width:42%}
 code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 </style></head><body><main>
-<h1>Prologue Lab</h1>
+<div class="testa"><h1>Prologue Lab</h1><span class="seg" role="group" aria-label="Lingua / Language"><button id="li" lang="it" aria-pressed="true" title="Italiano">IT</button><button id="len" lang="en" aria-pressed="false" title="English">EN</button></span></div>
 <p class="dim">Librarian, backup e firmware per Korg prologue 8 e 16 con sistema 2.10. Da aprire in Chrome su Mac o PC. Progetto personale, non legato a Korg.</p>
 <p id="fwv" role="status" hidden></p>
 <nav role="tablist" aria-label="Funzioni">
@@ -103,7 +103,7 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 <section id="s1"><h2>1. Firmware</h2>
 <div id="kf" hidden><p>Questa pagina non contiene firmware Korg: serve il tuo file ufficiale 2.10. Dal <a href="https://www.korg.com/us/support/download/product/0/778/" target="_blank" rel="noopener">sito Korg</a> scarica «System Updater 2.10» per Win, anche se usi un Mac, e scegli qui lo ZIP. Va bene anche il file .vsb che contiene. Il file resta sul tuo computer. Conservalo: serve anche per tornare all’originale.</p>
 <div class="bar"><button class="main" id="kb">Scegli il file Korg…</button></div><input type="file" id="ki" hidden accept=".zip,.vsb"></div>
-<label class="op"><input type="radio" name="fw" value="lab" checked><b>Prologue Lab 1.4</b><span>Sequencer fino a 64 passi con motion, salvato in ogni programma. Registra anche bend e modulation. Uscita MIDI di sequenza e arpeggiatore. HOLD con limite di note, comandi per i due timbri, nuovi arpeggi, lettura completa di unità e sequenze. Sperimentale: la 1.4 è provata solo in emulazione, la 1.3 su un prologue-8.</span></label>
+<label class="op"><input type="radio" name="fw" value="lab" checked><b>Prologue Lab 1.4</b><span>Sequencer fino a 64 passi con motion, salvato in ogni programma. Registra anche bend e modulation. Uscita MIDI di sequenza e arpeggiatore. HOLD con limite di note, comandi per i due timbri, nuovi arpeggi, lettura completa di unità e sequenze. Sperimentale: la 1.4 è provata su un solo prologue-8, con prove ancora brevi.</span></label>
 <label class="op"><input type="radio" name="fw" value="prova"><b>Prova 2.11</b><span>Cambia solo una scritta: «Voice Spread» diventa «Mario Spread».</span></label>
 <label class="op"><input type="radio" name="fw" value="orig"><b>Originale Korg 2.10</b><span>Il file Korg intatto. Serve per tornare indietro o rimediare a un caricamento interrotto.</span></label>
 <div class="msg" id="m1">Controllo dei file…</div>
@@ -154,6 +154,9 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 <script>
 'use strict';
 const $=i=>document.getElementById(i);
+/* lingua: le frasi restano in italiano nel codice, T() le traduce. Un # in fondo distingue i plurali uguali al singolare */
+const EN=@@EN@@;let L='it';
+const T=t=>L==='en'?EN[t]??t:t.replace(/#$/,'');
 const SHA=@@SHA@@,PATCH=@@PATCH@@;
 const NOME={orig:'Originale Korg 2.10',prova:'Prova 2.11',lab:'Prologue Lab 1.4'};
 const HDR=[0xF0,0x42,0x23,0,1,0x4B],BLK=1024,TOT=0xC0000,N=TOT/BLK;
@@ -163,7 +166,7 @@ const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
 const hex=b=>[...b].slice(0,24).map(x=>x.toString(16).padStart(2,'0')).join(' ');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const say=(id,t,c='')=>{const e=$(id);e.textContent=t.trim();e.className='msg '+c};
-const log=t=>{const e=$('log');e.textContent+=new Date().toLocaleTimeString('it-IT')+'  '+t+'\n';e.scrollTop=e.scrollHeight};
+const log=t=>{const e=$('log');e.textContent+=new Date().toLocaleTimeString(L==='en'?'en-GB':'it-IT')+'  '+t+'\n';e.scrollTop=e.scrollHeight};
 const need=(ok,t)=>{if(!ok)throw Error(t)};
 const sha=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const img={};let io=null,dev=null,busy=false,scrivo=false,chiuso=false,salva=null,copia=null,attuale=null,diff=null;
@@ -184,31 +187,31 @@ const espandi=async(b,come)=>new Uint8Array(await new Response(new Blob([b]).str
 async function daZip(b){
  const v=new DataView(b.buffer,b.byteOffset,b.length);let e=b.length-22;
  while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
- need(e>=0,'Lo ZIP non è completo. Scaricalo di nuovo.');
+ need(e>=0,T('Lo ZIP non è completo. Scaricalo di nuovo.'));
  for(let k=v.getUint16(e+10,true),p=v.getUint32(e+16,true);k--;){
-  need(p+46<=b.length&&v.getUint32(p,true)===0x02014b50,'Lo ZIP non è completo. Scaricalo di nuovo.');
+  need(p+46<=b.length&&v.getUint32(p,true)===0x02014b50,T('Lo ZIP non è completo. Scaricalo di nuovo.'));
   const come=v.getUint16(p+10,true),lun=v.getUint32(p+20,true),n=v.getUint16(p+28,true),q=v.getUint32(p+42,true),nome=new TextDecoder().decode(b.subarray(p+46,p+46+n));
   if(/\.vsb$/i.test(nome)&&!/(^|\/)\._/.test(nome)){const i=q+30+v.getUint16(q+26,true)+v.getUint16(q+28,true),d=b.subarray(i,i+lun);return come===8?espandi(d,'deflate-raw'):d.slice()}
   p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true);
  }
- throw Error('Nello ZIP non c’è nessun file .vsb. Scarica «System Updater 2.10» per Win.');
+ throw Error(T('Nello ZIP non c’è nessun file .vsb. Scarica «System Updater 2.10» per Win.'));
 }
 async function prepara(file){
- need(typeof DecompressionStream==='function','Serve una versione recente di Chrome.');
+ need(typeof DecompressionStream==='function',T('Serve una versione recente di Chrome.'));
  const testo=$('dati').textContent.replace(/\s/g,'');let o;
  if(file){
-  need(file.size<8e6,'Questo non è l’aggiornamento Korg 2.10.');
+  need(file.size<8e6,T('Questo non è l’aggiornamento Korg 2.10.'));
   o=new Uint8Array(await file.arrayBuffer());if(o[0]===0x50&&o[1]===0x4B)o=await daZip(o);
-  need(o.length===TOT+256&&await sha(o)===SHA.orig,'Questo non è il firmware Korg prologue 2.10 originale. Non lo uso.');
+  need(o.length===TOT+256&&await sha(o)===SHA.orig,T('Questo non è il firmware Korg prologue 2.10 originale. Non lo uso.'));
  }
  else if(testo)o=await espandi(Uint8Array.from(atob(testo),c=>c.charCodeAt(0)),'gzip');
  else return false;
  const con=p=>{const b=o.slice();for(const [a,t] of p)b.set(Uint8Array.from(atob(t),c=>c.charCodeAt(0)),a);return b};
  for(const [k,b] of [['orig',o],...Object.entries(PATCH).map(([k,p])=>[k,con(p)])]){
-  need(b.length===TOT+256&&await sha(b)===SHA[k],'File «'+NOME[k]+'» danneggiato. Scarica di nuovo la pagina.');
+  need(b.length===TOT+256&&await sha(b)===SHA[k],T('File «')+NOME[k]+T('» danneggiato. Scarica di nuovo la pagina.'));
   const v=new DataView(b.buffer);let s=0;for(let i=256;i<256+0x80000;i+=2)s=s+v.getUint16(i,true)&65535;
-  need(!s&&v.getUint32(0x34,true)===TOT,'Struttura del file non valida.');
-  for(let i=0;i<N;i++)need(same(unframe(frame(b,i)),b.subarray(256+i*BLK,256+(i+1)*BLK)),'Errore di codifica.');
+  need(!s&&v.getUint32(0x34,true)===TOT,T('Struttura del file non valida.'));
+  for(let i=0;i<N;i++)need(same(unframe(frame(b,i)),b.subarray(256+i*BLK,256+(i+1)*BLK)),T('Errore di codifica.'));
   img[k]=b;log(NOME[k]+' · SHA-256 '+SHA[k]);
  }
  return true;
@@ -220,44 +223,44 @@ let attesa=null;
 function ricevi(e,porta){
  const b=e.data;if(!attesa)return;if(attesa.filtro){attesa.filtro(b,porta);return}if(!HDR.every((v,i)=>b[i]===v))return;
  if(!attesa.muto)log('IN   '+hex(b));
- if(b[6]===5&&b[7]){attesa.no(Object.assign(Error('Il prologue ha risposto con un errore: '+(ERR[b[7]]||b[7])+'.'),{codice:b[7]}));return}
+ if(b[6]===5&&b[7]){attesa.no(Object.assign(Error(T('Il prologue ha risposto con un errore: ')+(ERR[b[7]]||b[7])+'.'),{codice:b[7]}));return}
  attesa.si({b,porta});
 }
 function chiedi(tx,m,ok,ms,muto){
  return new Promise((si,no)=>{
   const fine=f=>x=>{clearTimeout(t);attesa=null;f(x)};
-  const t=setTimeout(()=>attesa?.no(Error('Il prologue non ha risposto in tempo.')),ms);
-  attesa={muto,no:fine(no),si:r=>{ok(r.b)?attesa.si2(r):attesa.no(Error('Risposta inattesa: '+hex(r.b)))},si2:fine(si)};
+  const t=setTimeout(()=>attesa?.no(Error(T('Il prologue non ha risposto in tempo.'))),ms);
+  attesa={muto,no:fine(no),si:r=>{ok(r.b)?attesa.si2(r):attesa.no(Error(T('Risposta inattesa: ')+hex(r.b)))},si2:fine(si)};
   if(!muto)log('OUT  '+hex(m)+' · '+tx.name);
-  try{tx.send(m)}catch(e){attesa.no(Error('Invio USB non riuscito.'))}
+  try{tx.send(m)}catch(e){attesa.no(Error(T('Invio USB non riuscito.')))}
  });
 }
 async function porte(cons){
  if(!io){
-  need(navigator.requestMIDIAccess,'Questo browser non gestisce il MIDI. Apri la pagina con Chrome.');
-  try{io=await navigator.requestMIDIAccess({sysex:true})}catch{throw Error('Permesso MIDI negato. Consentilo dall’icona a sinistra dell’indirizzo e riprova.')}
+  need(navigator.requestMIDIAccess,T('Questo browser non gestisce il MIDI. Apri la pagina con Chrome.'));
+  try{io=await navigator.requestMIDIAccess({sysex:true})}catch{throw Error(T('Permesso MIDI negato. Consentilo dall’icona a sinistra dell’indirizzo e riprova.'))}
   io.onstatechange=e=>{
-   if(!nostra(e.port)&&attesa?.filtro)attesa.no(Error('Il prologue si è scollegato.'));
-   if(!nostra(e.port)&&dev&&(e.port.id===dev.tx.id||e.port.id===dev.rx.id)){attesa?.no(Error('Il prologue si è scollegato.'));if(!busy){dev=null;say('m2','Il prologue si è scollegato. Riaccendilo con 6 + 8 e ripeti la verifica.','bad');ui()}}
+   if(!nostra(e.port)&&attesa?.filtro)attesa.no(Error(T('Il prologue si è scollegato.')));
+   if(!nostra(e.port)&&dev&&(e.port.id===dev.tx.id||e.port.id===dev.rx.id)){attesa?.no(Error(T('Il prologue si è scollegato.')));if(!busy){dev=null;say('m2',T('Il prologue si è scollegato. Riaccendilo con 6 + 8 e ripeti la verifica.'),'bad');ui()}}
   };
  }
  const ins=[...io.inputs.values()].filter(nostra);let outs=[...io.outputs.values()].filter(nostra);
- log('Porte: '+[...ins.map(p=>'IN '+p.name),...outs.map(p=>'OUT '+p.name)].join(' · '));
- need(ins.length&&outs.length,'Nessun prologue trovato. Controlla il cavo, chiudi il Librarian e '+cons);
+ log(T('Porte: ')+[...ins.map(p=>'IN '+p.name),...outs.map(p=>'OUT '+p.name)].join(' · '));
+ need(ins.length&&outs.length,T('Nessun prologue trovato. Controlla il cavo, chiudi il Librarian e ')+cons);
  for(const p of ins){await p.open();p.onmidimessage=e=>ricevi(e,p)}
  const snd=outs.filter(p=>/sound/i.test(p.name));return snd.length?snd:outs;
 }
 async function trova(){
- const outs=await porte('riaccendi con 6 + 8.');
+ const outs=await porte(T('riaccendi con 6 + 8.'));
  for(const tx of outs)for(let k=0;k<2;k++){
   try{const r=await chiedi(tx,pk(16,0),b=>same(b,pk(17,0)),900);return {tx,rx:r.porta}}catch(e){log(tx.name+' · '+e.message)}
  }
- throw Error('Il prologue è collegato ma non è in modalità aggiornamento. Spegnilo e riaccendilo tenendo premuti 6 e 8.');
+ throw Error(T('Il prologue è collegato ma non è in modalità aggiornamento. Spegnilo e riaccendilo tenendo premuti 6 e 8.'));
 }
 async function identifica(d){
  const v=(await chiedi(d.tx,pk(2,0),b=>b[6]===3&&b.length===10,2000)).b,ver=v[7]+'.'+String(v[8]).padStart(2,'0');
  await chiedi(d.tx,pk(0),b=>same(b,pk(1,1,0,0,8,0,2)),2000);
- need(v[7]===2&&v[8]===10||!v[7]&&!v[8],'Versione '+ver+' sul prologue. Questo installer parte solo dalla 2.10: fai prima l’aggiornamento ufficiale Korg.');
+ need(v[7]===2&&v[8]===10||!v[7]&&!v[8],T('Versione ')+ver+T(' sul prologue. Questo installer parte solo dalla 2.10: fai prima l’aggiornamento ufficiale Korg.'));
  return {vuoto:!v[7]&&!v[8],ver};
 }
 // ---- interfaccia
@@ -266,47 +269,47 @@ function ui(){
  $('s1').inert=busy||chiuso;$('s2').inert=busy||chiuso||!img.lab;$('s3').inert=!busy&&(!dev||chiuso);
  for(const i of ['c1','c2'])$(i).disabled=busy||chiuso;
  $('go').disabled=busy||chiuso||!dev||!$('c1').checked||!$('c2').checked;
- $('go').textContent='Installa '+NOME[scelta()];
- etichettaB();$('tl').disabled=busy;disegnaBarra();$('r1').inert=busy;$('r2').inert=busy||!copia;$('r3').inert=busy;for(const t of ['tb','tr','tf'])$(t).disabled=busy;
+ $('go').textContent=T('Installa ')+NOME[scelta()];
+ etichettaB();$('tl').disabled=$('li').disabled=$('len').disabled=busy;disegnaBarra();$('r1').inert=busy;$('r2').inert=busy||!copia;$('r3').inert=busy;for(const t of ['tb','tr','tf'])$(t).disabled=busy;
  contaScelte();
 }
 document.querySelectorAll('[name=fw],#c1,#c2').forEach(e=>e.onchange=()=>{
- if(dev?.vuoto&&scelta()!=='orig'){document.querySelector('[value=orig]').checked=true;say('m1','Il firmware sul prologue è incompleto: qui si può caricare solo l’originale.','bad')}
+ if(dev?.vuoto&&scelta()!=='orig'){document.querySelector('[value=orig]').checked=true;say('m1',T('Il firmware sul prologue è incompleto: qui si può caricare solo l’originale.'),'bad')}
  ui()});
 $('link').onclick=async()=>{
- busy=true;dev=null;ui();say('m2','Cerco il prologue…');
+ busy=true;dev=null;ui();say('m2',T('Cerco il prologue…'));
  try{const d=await trova();const i=await identifica(d);dev={...d,...i};
-  if(i.vuoto){document.querySelector('[value=orig]').checked=true;say('m2','Prologue trovato, ma il firmware è incompleto: un caricamento precedente si è interrotto. Ho selezionato l’originale Korg. Puoi installarlo ora.','bad')}
-  else say('m2','Prologue trovato, sistema 2.10, pronto per ricevere. Finora non è stato scritto niente.','ok');
+  if(i.vuoto){document.querySelector('[value=orig]').checked=true;say('m2',T('Prologue trovato, ma il firmware è incompleto: un caricamento precedente si è interrotto. Ho selezionato l’originale Korg. Puoi installarlo ora.'),'bad')}
+  else say('m2',T('Prologue trovato, sistema 2.10, pronto per ricevere. Finora non è stato scritto niente.'),'ok');
  }catch(e){log(e.message);say('m2',e.message,'bad')}
  busy=false;ui();
 };
 $('go').onclick=async()=>{
  const k=scelta(),f=img[k];
- if(!confirm('Installare «'+NOME[k]+'» sul prologue?\n\nDa questo momento non spegnere e non staccare il cavo fino al messaggio finale.'))return;
+ if(!confirm(T('Installare «')+NOME[k]+T('» sul prologue?\n\nDa questo momento non spegnere e non staccare il cavo fino al messaggio finale.')))return;
  busy=true;ui();let sveglia=null;$('s4').hidden=false;$('bar').value=0;$('s4').scrollIntoView({block:'nearest'});
  try{
   try{sveglia=await navigator.wakeLock?.request('screen')}catch{}
-  say('m3','Ultimo controllo…');
-  need(await sha(f)===SHA[k],'Il file in memoria è cambiato. Ricarica la pagina.');
-  Object.assign(dev,await identifica(dev));need(!dev.vuoto||k==='orig','Con il firmware incompleto si può caricare solo l’originale.');
-  log('Avvio · '+NOME[k]);scrivo=true;
+  say('m3',T('Ultimo controllo…'));
+  need(await sha(f)===SHA[k],T('Il file in memoria è cambiato. Ricarica la pagina.'));
+  Object.assign(dev,await identifica(dev));need(!dev.vuoto||k==='orig',T('Con il firmware incompleto si può caricare solo l’originale.'));
+  log(T('Avvio · ')+NOME[k]);scrivo=true;
   await chiedi(dev.tx,pk(4,0,0,...u28(0),...u28(TOT),f[0x2A],f[0x2B]),b=>same(b,pk(5,0,0)),8000);
   const ack=pk(5,0);
   for(let i=0;i<N;i++){
    await chiedi(dev.tx,frame(f,i),b=>same(b,ack),45000,true);
    $('bar').value=i+1;
-   if(i%8===7)say('m3','Caricamento… '+Math.floor((i+1)*100/N)+'%. Qualche pausa è normale: il prologue sta scrivendo.');
-   if(i%64===63){log('Confermati '+(i+1)+' blocchi su '+N);await wait(1)}
+   if(i%8===7)say('m3',T('Caricamento… ')+Math.floor((i+1)*100/N)+T('%. Qualche pausa è normale: il prologue sta scrivendo.'));
+   if(i%64===63){log(T('Confermati ')+(i+1)+T(' blocchi su ')+N);await wait(1)}
   }
-  scrivo=false;chiuso=true;log('Completato. Tutti i blocchi confermati.');
-  say('m3','Fatto. Il prologue ha confermato tutti i blocchi. Quando il display mostra «Completed!», spegni e riaccendi normalmente.'+({prova:' Poi guarda in Program Edit > OTHER SETTINGS: deve esserci «Mario Spread».',lab:' Poi premi SHIFT + EDIT MODE: deve comparire «SEQ ON».'}[k]||''),'ok');
+  scrivo=false;chiuso=true;log(T('Completato. Tutti i blocchi confermati.'));
+  say('m3',T('Fatto. Il prologue ha confermato tutti i blocchi. Quando il display mostra «Completed!», spegni e riaccendi normalmente.')+({prova:T(' Poi guarda in Program Edit > OTHER SETTINGS: deve esserci «Mario Spread».'),lab:T(' Poi premi SHIFT + EDIT MODE: deve comparire «SEQ ON».')}[k]||''),'ok');
  }catch(e){
-  log('Interrotto: '+e.message);$('reg').open=true;
+  log(T('Interrotto: ')+e.message);$('reg').open=true;
   if(scrivo){scrivo=false;document.querySelector('[value=orig]').checked=true;
-   say('m3',e.message+' Il caricamento non è completo. Niente panico: spegni il prologue, riaccendilo con 6 + 8, ripeti la verifica e installa l’originale Korg, che ho già selezionato.','bad');
-  }else say('m3',e.message+' Non è stato scritto niente.','bad');
-  dev=null;say('m2','Ripeti la verifica del collegamento.');
+   say('m3',e.message+T(' Il caricamento non è completo. Niente panico: spegni il prologue, riaccendilo con 6 + 8, ripeti la verifica e installa l’originale Korg, che ho già selezionato.'),'bad');
+  }else say('m3',e.message+T(' Non è stato scritto niente.'),'bad');
+  dev=null;say('m2',T('Ripeti la verifica del collegamento.'));
  }
  sveglia?.release?.().catch?.(()=>{});busy=false;ui();
 };
@@ -314,43 +317,44 @@ $('go').onclick=async()=>{
 // ---- modalità normale: backup e ripristino. Solo i comandi MIDI ufficiali di lettura e di invio; nessun comando di cancellazione.
 const MOD={4:['Oscillatore',16],1:['Modulazione',16],2:['Delay',8],3:['Riverbero',8]},NP=500;
 const pk7=d=>{const b=[];for(let p=0;p<d.length;p+=7){const g=d.subarray(p,p+7);let m=0;g.forEach((x,k)=>m|=(x>>7)<<k);b.push(m,...g.map(x=>x&127))}return b};
-const un7=b=>{need(b.length%8!==1&&b.every(x=>x<128),'Dati ricevuti incompleti.');const o=[];for(let j=0;j<b.length;j+=8)for(let k=1;k<8&&j+k<b.length;k++)o.push(b[j+k]|(b[j]>>k-1&1)<<7);return Uint8Array.from(o)};
+const un7=b=>{need(b.length%8!==1&&b.every(x=>x<128),T('Dati ricevuti incompleti.'));const o=[];for(let j=0;j<b.length;j+=8)for(let k=1;k<8&&j+k<b.length;k++)o.push(b[j+k]|(b[j]>>k-1&1)<<7);return Uint8Array.from(o)};
 const u32=(d,o)=>(d[o]|d[o+1]<<8|d[o+2]<<16|d[o+3]<<24)>>>0,le=v=>[v&255,v>>>8&255,v>>>16&255,v>>>24];
 const b64=d=>{let t='';for(let i=0;i<d.length;i+=8192)t+=String.fromCharCode(...d.subarray(i,i+8192));return btoa(t)},un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const asc=(d,o,n)=>{let t='';for(let i=0;i<n&&d[o+i];i++)t+=d[o+i]>31&&d[o+i]<127?String.fromCharCode(d[o+i]):' ';return t.trim()};
 const crc32=d=>{let c=~0;for(const x of d){c^=x;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xEDB88320:0)}return ~c>>>0};
 const progOk=d=>d.length===336&&asc(d,0,4)==='PROG'&&asc(d,332,4)==='PRED';
-const nomeP=d=>asc(d,4,12)||'senza nome',nomeU=d=>asc(d,18,14)||'senza nome';
+const nomeP=d=>asc(d,4,12)||T('senza nome'),nomeU=d=>asc(d,18,14)||T('senza nome');
 const unitOk=(m,d)=>{const t=d[0]|d[1]<<8;return d.length>1024&&d.length<=[0,0x1ff4,0x3ff0,0x3ff0,0x8ff0][m]&&(t&127)===m&&((t&0x7d00)===0x100||(t&0x7f00)===0x200)&&u32(d,1020)<=d.length-1024};
 const NAK={0x24:'il prologue è occupato',0x26:'dati non validi',0x29:'unità non adatta a questo modulo',0x2A:'unità fatta per una versione diversa',0x2B:'unità troppo grande',0x2D:'posizione inesistente',0x2E:'parametri dell’unità non validi',0x2F:'errore di scrittura nella memoria'};
 let nd=null;
 function dialogo(m,ok,ms,muto){
  return new Promise((si,no)=>{
   const fine=f=>x=>{clearTimeout(t);attesa=null;f(x)};
-  const t=setTimeout(()=>attesa?.no(Object.assign(Error('Il prologue non ha risposto in tempo.'),{muta:1})),ms);
+  const t=setTimeout(()=>attesa?.no(Object.assign(Error(T('Il prologue non ha risposto in tempo.')),{muta:1})),ms);
   attesa={no:fine(no),filtro:(b,porta)=>{
    if(b[0]!==0xF0||b[b.length-1]!==0xF7)return;
    if(ok(b)){if(!muto)log('IN   '+hex(b));attesa.si({b,porta})}
-   else if(nd&&b.length===8&&nd.h.every((v,i)=>b[i]===v)&&b[6]>0x23&&b[6]<0x30)attesa.no(Object.assign(Error('Risposta del prologue: '+(NAK[b[6]]||'errore '+b[6])+'.'),{nak:b[6]}));
+   else if(nd&&b.length===8&&nd.h.every((v,i)=>b[i]===v)&&b[6]>0x23&&b[6]<0x30)attesa.no(Object.assign(Error(T('Risposta del prologue: ')+(NAK[b[6]]||T('errore ')+b[6])+'.'),{nak:b[6]}));
   },si:fine(si)};
   if(!muto)log('OUT  '+hex(m));
-  try{nd.tx.send(m)}catch{attesa.no(Error('Invio USB non riuscito.'))}
+  try{nd.tx.send(m)}catch{attesa.no(Error(T('Invio USB non riuscito.')))}
  });
 }
+const dicoFw=()=>{const k='Korg '+nd.ver;$('fwv').hidden=false;$('fwv').textContent=T('Firmware sul prologue: ')+(nd.vl>4?T('Prologue Lab successivo alla 1.4'):[k,k,'Prologue Lab 1.1',T('Prologue Lab 1.2 o 1.3'),'Prologue Lab 1.4'][nd.vl])+'.'};
 async function collega(){
- const outs=await porte('accendi lo strumento normalmente.');
+ const outs=await porte(T('accendi lo strumento normalmente.'));
  for(const tx of outs)for(let k=0;k<2;k++){
   nd={tx,h:[]};
   try{
    const {b}=await dialogo(Uint8Array.of(0xF0,0x7E,0x7F,6,1,0xF7),b=>b.length===15&&b[1]===0x7E&&b[3]===6&&b[4]===2&&b[5]===0x42&&b[6]===0x4B&&b[7]===1,900);
    nd.h=[0xF0,0x42,0x30|b[2]&15,0,1,0x4B];nd.ver=b[10]+'.'+String(b[12]).padStart(2,'0');
-   need(nd.ver==='2.10','Sistema '+nd.ver+' sul prologue. Backup e ripristino sono verificati solo con il 2.10.');
-   for(const [m,[n,c]] of Object.entries(MOD)){const x=await leggi([0x18,+m],0x48);need(x[x.length-1]===c,'Numero di posizioni inatteso per '+n+'.')}
-   const vl=(await blocco(0,0,0,2))?.[0]||0;nd.blocchi=vl>1;nd.seq=vl>2;$('fwv').hidden=false;$('fwv').textContent='Firmware sul prologue: '+(vl>4?'Prologue Lab successivo alla 1.4':['Korg '+nd.ver,'Korg '+nd.ver,'Prologue Lab 1.1','Prologue Lab 1.2 o 1.3','Prologue Lab 1.4'][vl])+'.';log(nd.seq?'Prologue Lab: leggo unità e sequenze a blocchi':nd.blocchi?'Prologue Lab 1.1: leggo le unità a blocchi':'Leggo le unità con il comando Korg');
+   need(nd.ver==='2.10',T('Sistema ')+nd.ver+T(' sul prologue. Backup e ripristino sono verificati solo con il 2.10.'));
+   for(const [m,[n,c]] of Object.entries(MOD)){const x=await leggi([0x18,+m],0x48);need(x[x.length-1]===c,T('Numero di posizioni inatteso per ')+n+'.')}
+   const vl=(await blocco(0,0,0,2))?.[0]||0;nd.blocchi=vl>1;nd.seq=vl>2;nd.vl=vl;dicoFw();log(nd.seq?T('Prologue Lab: leggo unità e sequenze a blocchi'):nd.blocchi?T('Prologue Lab 1.1: leggo le unità a blocchi'):T('Leggo le unità con il comando Korg'));
    return;
   }catch(e){log(tx.name+' · '+e.message);if(!e.muta)throw e}
  }
- throw Error('Il prologue è collegato ma non risponde. Deve essere acceso normalmente, non con 6 + 8. Se sul display vedi «Version Up Mode», spegni e riaccendi.');
+ throw Error(T('Il prologue è collegato ma non risponde. Deve essere acceso normalmente, non con 6 + 8. Se sul display vedi «Version Up Mode», spegni e riaccendi.'));
 }
 const msg=c=>Uint8Array.from([...nd.h,...c,0xF7]);
 /* Manda una richiesta e restituisce i dati della risposta. Riprova se il prologue è occupato o tace. */
@@ -359,27 +363,27 @@ async function leggi(c,fn,grezzo){
  for(let k=0;;k++)try{
   const {b}=await dialogo(msg(c),b=>b[6]===fn&&h.every((v,i)=>b[i]===v),fn===0x4A?25000:5000,true);
   let d=b.subarray(h.length,-1);if(!d.length)return null;
-  if(fn>0x47&&fn<0x4B){need(d[0]===0,'Risposta inattesa.');d=d.subarray(1)} // queste tre risposte hanno un byte riservato
+  if(fn>0x47&&fn<0x4B){need(d[0]===0,T('Risposta inattesa.'));d=d.subarray(1)} // queste tre risposte hanno un byte riservato
   return grezzo?d.slice():un7(d);
- }catch(e){if(k>1||ferma(e))throw e;log('Riprovo: '+e.message);await wait(700)}
+ }catch(e){if(k>1||ferma(e))throw e;log(T('Riprovo: ')+e.message);await wait(700)}
 }
 /* Il codice di controllo che il prologue mette nelle unità non dipende dai dati: per questo si legge due volte e si confronta. */
-const ferma=e=>/scollegato|Invio/.test(e.message);
+const ferma=e=>/scollegato|Invio|disconnected|USB send/.test(e.message);
 async function doppia(f,che,volte=6){
  let a,err;
  for(let k=0;k<volte;k++){
-  let b;try{b=await f()}catch(e){if(ferma(e))throw e;log('Ripeto la lettura: '+e.message);err=e;a=undefined;await wait(300);continue}
-  if(a!==undefined){if(!a&&!b||a&&b&&same(a,b))return a;log('Due letture diverse, ripeto: '+che)}
+  let b;try{b=await f()}catch(e){if(ferma(e))throw e;log(T('Ripeto la lettura: ')+e.message);err=e;a=undefined;await wait(300);continue}
+  if(a!==undefined){if(!a&&!b||a&&b&&same(a,b))return a;log(T('Due letture diverse, ripeto: ')+che)}
   a=b;
  }
- throw err||Error('Lettura instabile: '+che+'. Prova un’altra porta USB o un altro cavo.');
+ throw err||Error(T('Lettura instabile: ')+che+T('. Prova un’altra porta USB o un altro cavo.'));
 }
 /* Blocchi da 128 byte, solo con Prologue Lab 1.1 o successivo. Senza risposta torna null. */
 async function blocco(m,s,n,volte=4){
  const h=[...nd.h,0x7B,m,s,n&127,n>>7];
  for(let k=0;k<volte;k++)try{
   const {b}=await dialogo(msg([0x7A,m,s,n&127,n>>7]),b=>b.length>=h.length+(m===5?3:4)&&h.every((v,i)=>b[i]===v),k?1200:500,true),d=b.subarray(h.length,-3),z=h.slice(7).reduce((a,x)=>a+x,0)+d.reduce((a,x)=>a+x,0);
-  if((z&0x3FFF)===(b[b.length-3]|b[b.length-2]<<7))return m?un7(d):d.slice();log('Blocco da ripetere: '+(MOD[m]?.[0]||'sequenza')+' '+(s+1)+' / '+n);
+  if((z&0x3FFF)===(b[b.length-3]|b[b.length-2]<<7))return m?un7(d):d.slice();log(T('Blocco da ripetere: ')+(MOD[m]?.[0]||T('sequenza'))+' '+(s+1)+' / '+n);
  }catch(e){if(ferma(e))throw e}
  return null;
 }
@@ -387,113 +391,113 @@ const leggiP=n=>leggi([0x1C,n&127,n>>7],0x4C);
 /* Sequenze di Prologue Lab: una per programma, lunghezza e controllo in testa. null = nessuna. */
 const seqOk=d=>d.length>=24&&d.length<=1360&&(d[0]|d[1]<<8)===d.length&&(d[2]|d[3]<<8)===1&&u32(d,4)===crc32(d.subarray(8));
 async function leggiS(i){
- let d=null;for(let k=0,tot=1;k*128<tot;k++){const x=await blocco(5,i&127,k+(i>>7)*128);need(x,'Sequenza del programma '+(i+1)+': il prologue non risponde.');if(!k){if(!x.length)return null;tot=x[0]|x[1]<<8;need(tot>=24&&tot<=1360,'Sequenza del programma '+(i+1)+' non valida.');d=new Uint8Array(tot)}need(k*128+x.length>=Math.min(tot,k*128+128),'Sequenza del programma '+(i+1)+' incompleta.');d.set(x.subarray(0,tot-k*128),k*128)}
- need(seqOk(d),'Sequenza del programma '+(i+1)+' rovinata.');return d;
+ let d=null;for(let k=0,tot=1;k*128<tot;k++){const x=await blocco(5,i&127,k+(i>>7)*128);need(x,T('Sequenza del programma ')+(i+1)+T(': il prologue non risponde.'));if(!k){if(!x.length)return null;tot=x[0]|x[1]<<8;need(tot>=24&&tot<=1360,T('Sequenza del programma ')+(i+1)+T(' non valida.'));d=new Uint8Array(tot)}need(k*128+x.length>=Math.min(tot,k*128+128),T('Sequenza del programma ')+(i+1)+T(' incompleta.'));d.set(x.subarray(0,tot-k*128),k*128)}
+ need(seqOk(d),T('Sequenza del programma ')+(i+1)+T(' rovinata.'));return d;
 }
 async function leggiSequenze(pr){
- const m=await doppia(()=>blocco(6,0,0),'elenco delle sequenze');need(m?.length===64,'Elenco delle sequenze non leggibile. Riaccendi il prologue e riprova.');
+ const m=await doppia(()=>blocco(6,0,0),T('elenco delle sequenze'));need(m?.length===64,T('Elenco delle sequenze non leggibile. Riaccendi il prologue e riprova.'));
  const r={},ii=[];for(let i=0;i<NP;i++)if(m[i>>3]>>(i&7)&1)ii.push(i);
- for(const [n,i] of ii.entries()){pr?.(n/ii.length,'Leggo le sequenze: '+(n+1)+' di '+ii.length);const d=await doppia(()=>leggiS(i),'sequenza del programma '+(i+1));need(d,'Sequenza del programma '+(i+1)+' non leggibile.');r[i]=b64(d)}return r;
+ for(const [n,i] of ii.entries()){pr?.(n/ii.length,T('Leggo le sequenze: ')+(n+1)+T(' di ')+ii.length);const d=await doppia(()=>leggiS(i),T('sequenza del programma ')+(i+1));need(d,T('Sequenza del programma ')+(i+1)+T(' non leggibile.'));r[i]=b64(d)}return r;
 }
 async function scriviS(i,t){
- const d=t?un64(t):new Uint8Array,che='Sequenza del programma '+(i+1),manda=async(k,c)=>{const b=[i&127,i>>7,k,...c],z=b.reduce((a,x)=>a+x,0),h=[...nd.h,0x7D,i&127,i>>7,k];
+ const d=t?un64(t):new Uint8Array,che=T('Sequenza del programma ')+(i+1),manda=async(k,c)=>{const b=[i&127,i>>7,k,...c],z=b.reduce((a,x)=>a+x,0),h=[...nd.h,0x7D,i&127,i>>7,k];
   for(let n=0;;n++)try{await dialogo(msg([0x7C,...b,z&127,z>>7&127]),b=>b.length===12&&h.every((v,j)=>b[j]===v)&&b[10]===1,1500,true);return}catch(e){if(ferma(e)||n>4)throw Error(che+': '+e.message)}};
  for(let k=0;k*128<d.length;k++){const b=new Uint8Array(128).fill(255);b.set(d.subarray(k*128,k*128+128));await manda(k,pk7(b))}
  await manda(127,[d.length&127,d.length>>7]);
- for(let k=0;;k++){const x=await blocco(7,0,0,12);if(x?.[0]===1)return;need(!x||!x[0],che+': '+(x?.[0]===4?'la memoria è occupata da altri dati':'il prologue non l’ha salvata')+'.');need(k<100,che+': il prologue non risponde.');await wait(100)}
+ for(let k=0;;k++){const x=await blocco(7,0,0,12);if(x?.[0]===1)return;need(!x||!x[0],che+': '+(x?.[0]===4?T('la memoria è occupata da altri dati'):T('il prologue non l’ha salvata'))+'.');need(k<100,che+T(': il prologue non risponde.'));await wait(100)}
 }
 const daMac=new Map;
 function registraMac(b){
  let n=0;for(let i=0;i<b.length;){const f=b.indexOf(0xF7,i);if(b[i]!==0xF0||f<0)break;const x=b.subarray(i,f);
-  if([0x42,-1,0,1,0x4B,0x4A].every((v,k)=>v<0||x[k+1]===v)&&MOD[x[7]]&&x[8]<MOD[x[7]][1]){const d=un7(x.subarray(x[9]===0&&(x.length-10)%8!==1&&u32(un7(x.subarray(10,18)),0)===un7(x.subarray(10)).length-8?10:9)),u=d.slice(8);need(u32(d,0)===u.length&&unitOk(x[7],u),'unità non valida nella posizione '+(x[8]+1));daMac.set(x[7]+'/'+x[8],u);n++}i=f+1}
+  if([0x42,-1,0,1,0x4B,0x4A].every((v,k)=>v<0||x[k+1]===v)&&MOD[x[7]]&&x[8]<MOD[x[7]][1]){const d=un7(x.subarray(x[9]===0&&(x.length-10)%8!==1&&u32(un7(x.subarray(10,18)),0)===un7(x.subarray(10)).length-8?10:9)),u=d.slice(8);need(u32(d,0)===u.length&&unitOk(x[7],u),T('unità non valida nella posizione ')+(x[8]+1));daMac.set(x[7]+'/'+x[8],u);n++}i=f+1}
  return n;
 }
 async function leggiU(m,s){
  const t=await leggi([0x19,m,s],0x49);if(!t)return null;const che=MOD[m][0]+' '+(s+1);
  const fm=daMac.get(m+'/'+s);if(!nd.blocchi&&fm&&same(fm.subarray(0,t.length),t))return fm;
  if(nd.blocchi){
-  let d=null,tot=1;for(let p=0,n=0;p<tot;n++){const x=await blocco(m,s,n);need(x,'Unità '+che+': il prologue non risponde.');if(!n){tot=u32(x,0)+8;need(tot>1032&&tot<=0x8ffc,'Unità '+che+': dimensione inattesa.');d=new Uint8Array(tot)}need(x.length===Math.min(128,tot-p),'Unità '+che+' ricevuta incompleta.');d.set(x,p);p+=x.length}
-  const u=d.slice(8);need(same(u.subarray(0,t.length),t)&&unitOk(m,u),'Unità '+che+': contenuto inatteso.');return u;
+  let d=null,tot=1;for(let p=0,n=0;p<tot;n++){const x=await blocco(m,s,n);need(x,T('Unità ')+che+T(': il prologue non risponde.'));if(!n){tot=u32(x,0)+8;need(tot>1032&&tot<=0x8ffc,T('Unità ')+che+T(': dimensione inattesa.'));d=new Uint8Array(tot)}need(x.length===Math.min(128,tot-p),T('Unità ')+che+T(' ricevuta incompleta.'));d.set(x,p);p+=x.length}
+  const u=d.slice(8);need(same(u.subarray(0,t.length),t)&&unitOk(m,u),T('Unità ')+che+T(': contenuto inatteso.'));return u;
  }
- const g=await leggi([0x1A,m,s],0x4A,true);need(g,'Unità '+che+' presente ma non leggibile.');
+ const g=await leggi([0x1A,m,s],0x4A,true);need(g,T('Unità ')+che+T(' presente ma non leggibile.'));
  const n=g.length>7?u32(un7(g.subarray(0,8)),0)+8:Infinity;
  // un F7 di troppo in mezzo al messaggio: il browser consegna solo il primo pezzo
- if(g.length<n+Math.ceil(n/7)){log('Unità '+che+': arrivati '+g.length+' byte'+(n<1e6?' su '+(n+Math.ceil(n/7)):''));throw Object.assign(Error('Unità '+che+' ricevuta incompleta.'),{corta:nomeU(t)})}
- const d=un7(g);need(u32(d,0)===d.length-8,'Unità '+che+' ricevuta incompleta.');
- const u=d.slice(8);need(same(u.subarray(0,t.length),t)&&unitOk(m,u),'Unità '+che+': contenuto inatteso.');return u;
+ if(g.length<n+Math.ceil(n/7)){log(T('Unità ')+che+T(': arrivati ')+g.length+T(' byte')+(n<1e6?T(' su ')+(n+Math.ceil(n/7)):''));throw Object.assign(Error(T('Unità ')+che+T(' ricevuta incompleta.')),{corta:nomeU(t)})}
+ const d=un7(g);need(u32(d,0)===d.length-8,T('Unità ')+che+T(' ricevuta incompleta.'));
+ const u=d.slice(8);need(same(u.subarray(0,t.length),t)&&unitOk(m,u),T('Unità ')+che+T(': contenuto inatteso.'));return u;
 }
 const PARTI=['p','4','1','2','3'],NPARTI={p:'programmi',4:'oscillatori',1:'modulazioni',2:'delay',3:'riverberi'};
-const partiDi=o=>o.parti||PARTI,elencoP=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
+const partiDi=o=>o.parti||PARTI,elencoP=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+T(' e ')+a[a.length-1];
 async function leggiTutto(passo,parti=PARTI){
  const conP=parti.includes('p'),mm=[4,1,2,3].filter(m=>parti.includes(String(m)));
  const o={formato:'prologue-lab-backup',versione:1,creato:new Date().toISOString(),sistema:nd.ver,unita:[],programmi:[],...parti.length<PARTI.length?{parti:PARTI.filter(x=>parti.includes(x))}:{}},tot=mm.reduce((a,m)=>a+MOD[m][1],0)+(conP?NP:0);let n=0;
  for(const m of mm)for(let s=0;s<MOD[m][1];s++){
-  passo(n++/tot,'Leggo le unità: '+MOD[m][0].toLowerCase()+' '+(s+1));
-  let u;try{u=await doppia(()=>leggiU(m,s),MOD[m][0]+' '+(s+1),o.senzaCodice?2:6)}catch(e){if(!e.corta)throw e;(o.senzaCodice??=[]).push({modulo:m,posizione:s,nome:e.corta});log(MOD[m][0]+' '+(s+1)+' · '+e.corta+' · il codice arriva spezzato, tengo solo il nome');continue}
-  if(u){o.unita.push({modulo:m,posizione:s,nome:nomeU(u),dati:b64(u)});log(MOD[m][0]+' '+(s+1)+' · '+nomeU(u)+' · '+u.length+' byte')}
+  passo(n++/tot,T('Leggo le unità: ')+MOD[m][0].toLowerCase()+' '+(s+1));
+  let u;try{u=await doppia(()=>leggiU(m,s),MOD[m][0]+' '+(s+1),o.senzaCodice?2:6)}catch(e){if(!e.corta)throw e;(o.senzaCodice??=[]).push({modulo:m,posizione:s,nome:e.corta});log(MOD[m][0]+' '+(s+1)+' · '+e.corta+T(' · il codice arriva spezzato, tengo solo il nome'));continue}
+  if(u){o.unita.push({modulo:m,posizione:s,nome:nomeU(u),dati:b64(u)});log(MOD[m][0]+' '+(s+1)+' · '+nomeU(u)+' · '+u.length+T(' byte'))}
  }
  if(conP){for(let i=0;i<NP;i++){
-  if(i%5===0)passo((n+i)/tot,'Leggo i programmi: '+(i+1)+' di '+NP);
-  const p=await doppia(()=>leggiP(i),'programma '+(i+1));need(p&&p.length===336,'Programma '+(i+1)+' incompleto.');if(!progOk(p))log('Programma '+(i+1)+' non valido sul prologue: lo salvo ma non lo ripristinerò.');
+  if(i%5===0)passo((n+i)/tot,T('Leggo i programmi: ')+(i+1)+T(' di ')+NP);
+  const p=await doppia(()=>leggiP(i),T('programma ')+(i+1));need(p&&p.length===336,T('Programma ')+(i+1)+T(' incompleto.'));if(!progOk(p))log(T('Programma ')+(i+1)+T(' non valido sul prologue: lo salvo ma non lo ripristinerò.'));
   o.programmi.push(b64(p));
  }
- passo(1,'Leggo Live Set, accordature e impostazioni');
+ passo(1,T('Leggo Live Set, accordature e impostazioni'));
  o.liveset=b64(await doppia(()=>leggi([0x16],0x46),'Live Set'));
- o.generali=b64(await doppia(()=>leggi([0x0E],0x51),'impostazioni'));
+ o.generali=b64(await doppia(()=>leggi([0x0E],0x51),T('impostazioni')));
  o.scale=[];o.ottave=[];
- for(let i=0;i<6;i++){o.scale.push(b64(await doppia(()=>leggi([0x14,i],0x44,true),'scala '+(i+1))));o.ottave.push(b64(await doppia(()=>leggi([0x15,i],0x45,true),'ottava '+(i+1))))}
+ for(let i=0;i<6;i++){o.scale.push(b64(await doppia(()=>leggi([0x14,i],0x44,true),T('scala ')+(i+1))));o.ottave.push(b64(await doppia(()=>leggi([0x15,i],0x45,true),T('ottava ')+(i+1))))}
  if(nd.seq)o.sequenze=await leggiSequenze(passo)}
- controlla(o);log('Letto: '+o.programmi.length+' programmi, '+o.unita.length+' unità'+(o.sequenze?', '+Object.keys(o.sequenze).length+' sequenze':'')+'.');return o;
+ controlla(o);log(T('Letto: ')+o.programmi.length+T(' programmi, ')+o.unita.length+T(' unità')+(o.sequenze?', '+Object.keys(o.sequenze).length+T(' sequenze'):'')+'.');return o;
 }
 function controlla(o){
- need(o&&o.formato==='prologue-lab-backup'&&o.versione===1,'Questo non è un backup di Prologue Lab.');
- need(o.parti===undefined||Array.isArray(o.parti)&&o.parti.length&&o.parti.every(x=>PARTI.includes(x)),'Questo non è un backup di Prologue Lab.');const conP=partiDi(o).includes('p');
- need(Array.isArray(o.programmi)&&o.programmi.length===(conP?NP:0)&&o.programmi.every(p=>un64(p).length===336),'Il file non contiene 500 programmi completi.');
- need(Array.isArray(o.unita)&&o.unita.length<=48,'Elenco unità non valido.');const v=new Set;
- for(const u of o.unita){const k=u.modulo+'/'+u.posizione;need(MOD[u.modulo]&&partiDi(o).includes(String(u.modulo))&&Number.isInteger(u.posizione)&&u.posizione>=0&&u.posizione<MOD[u.modulo][1]&&!v.has(k)&&unitOk(u.modulo,un64(u.dati)),'Unità non valida nel file.');v.add(k)}
- need(!conP||un64(o.liveset).length===128,'Live Set non validi nel file.');
- need(o.sequenze===undefined||conP&&o.sequenze&&typeof o.sequenze==='object'&&Object.entries(o.sequenze).every(([i,d])=>String(+i)===i&&+i>=0&&+i<NP&&Number.isInteger(+i)&&seqOk(un64(d))),'Sequenze non valide nel file.');
+ need(o&&o.formato==='prologue-lab-backup'&&o.versione===1,T('Questo non è un backup di Prologue Lab.'));
+ need(o.parti===undefined||Array.isArray(o.parti)&&o.parti.length&&o.parti.every(x=>PARTI.includes(x)),T('Questo non è un backup di Prologue Lab.'));const conP=partiDi(o).includes('p');
+ need(Array.isArray(o.programmi)&&o.programmi.length===(conP?NP:0)&&o.programmi.every(p=>un64(p).length===336),T('Il file non contiene 500 programmi completi.'));
+ need(Array.isArray(o.unita)&&o.unita.length<=48,T('Elenco unità non valido.'));const v=new Set;
+ for(const u of o.unita){const k=u.modulo+'/'+u.posizione;need(MOD[u.modulo]&&partiDi(o).includes(String(u.modulo))&&Number.isInteger(u.posizione)&&u.posizione>=0&&u.posizione<MOD[u.modulo][1]&&!v.has(k)&&unitOk(u.modulo,un64(u.dati)),T('Unità non valida nel file.'));v.add(k)}
+ need(!conP||un64(o.liveset).length===128,T('Live Set non validi nel file.'));
+ need(o.sequenze===undefined||conP&&o.sequenze&&typeof o.sequenze==='object'&&Object.entries(o.sequenze).every(([i,d])=>String(+i)===i&&+i>=0&&+i<NP&&Number.isInteger(+i)&&seqOk(un64(d))),T('Sequenze non valide nel file.'));
 }
 async function impacca(o){return JSON.stringify({sha256:await sha(new TextEncoder().encode(JSON.stringify(o))),dati:o})}
 async function apri(t){
- let j;try{j=JSON.parse(t)}catch{throw Error('Il file non è leggibile. Forse il download si è interrotto.')}
- need(j?.dati&&j.sha256,'Questo non è un backup di Prologue Lab.');
- need(await sha(new TextEncoder().encode(JSON.stringify(j.dati)))===j.sha256,'Il file è danneggiato o modificato.');controlla(j.dati);return j.dati;
+ let j;try{j=JSON.parse(t)}catch{throw Error(T('Il file non è leggibile. Forse il download si è interrotto.'))}
+ need(j?.dati&&j.sha256,T('Questo non è un backup di Prologue Lab.'));
+ need(await sha(new TextEncoder().encode(JSON.stringify(j.dati)))===j.sha256,T('Il file è danneggiato o modificato.'));controlla(j.dati);return j.dati;
 }
 const quando=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())};
 async function scarica(o,nome){
- const t=await impacca(o);need(JSON.stringify(await apri(t))===JSON.stringify(o),'Il file di backup non supera il controllo.');
+ const t=await impacca(o);need(JSON.stringify(await apri(t))===JSON.stringify(o),T('Il file di backup non supera il controllo.'));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/octet-stream'}));a.download=nome+'_'+quando(o.creato)+'.prologuelab';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return a.download;
 }
 const riga=(p,t)=>{const l=document.createElement('li'),a=document.createElement('span');a.className='p';a.textContent=p;l.append(a,document.createTextNode(t));return l};
 const passo=(bar,m)=>(f,t)=>{$(bar).value=f;say(m,t)};
 async function lavora(bar,m,f){
- busy=true;ui();$(bar).hidden=false;$(bar).value=0;say(m,'Cerco il prologue…');let sv=null;
+ busy=true;ui();$(bar).hidden=false;$(bar).value=0;say(m,T('Cerco il prologue…'));let sv=null;
  try{try{sv=await navigator.wakeLock?.request('screen')}catch{}return await f()}
- catch(e){log('Interrotto: '+e.message);$('reg').open=true;throw e}
+ catch(e){log(T('Interrotto: ')+e.message);$('reg').open=true;throw e}
  finally{sv?.release?.().catch?.(()=>{});$(bar).hidden=true;busy=false;ui()}
 }
-const mostraMac=()=>{$('bm').open=true;say('mbm','Codice disponibile per '+daMac.size+' unità.','ok')};
-$('bmf').onchange=async()=>{const f=$('bmf').files[0];if(!f)return;try{daMac.clear();const n=registraMac(new Uint8Array(await f.arrayBuffer()));need(n,'Nel file non ci sono unità.');mostraMac()}catch(e){daMac.clear();say('mbm',e.message,'bad')}};
+const mostraMac=()=>{$('bm').open=true;say('mbm',T('Codice disponibile per ')+daMac.size+T(' unità.'),'ok')};
+$('bmf').onchange=async()=>{const f=$('bmf').files[0];if(!f)return;try{daMac.clear();const n=registraMac(new Uint8Array(await f.arrayBuffer()));need(n,T('Nel file non ci sono unità.'));mostraMac()}catch(e){daMac.clear();say('mbm',e.message,'bad')}};
 const sceltaB=()=>[...document.querySelectorAll('#bp input:checked')].map(c=>c.value);
 const nomeB=o=>o.parti?'Prologue_'+o.parti.map(x=>NPARTI[x]).join('_'):'Prologue_backup';
 const nSeq=o=>Object.keys(o.sequenze||{}).length;
-const contenuto=o=>[o.programmi.length&&o.programmi.length+' programmi'+(nSeq(o)?' con '+conta(nSeq(o),'sequenza','sequenze'):''),(o.parti?.join()!=='p')&&(o.unita.length===1?'1 unità logue':o.unita.length+' unità logue')].filter(Boolean).join(' e ');
-function etichettaB(){const n=sceltaB();$('bk').disabled=busy||!n.length;$('bp').disabled=busy;$('bk').textContent=n.length===PARTI.length?'Crea il backup completo':n.length?'Crea il backup di '+elencoP(n.map(x=>NPARTI[x])):'Scegli che cosa salvare'}
+const contenuto=o=>[o.programmi.length&&o.programmi.length+T(' programmi')+(nSeq(o)?T(' con ')+conta(nSeq(o),T('sequenza'),T('sequenze')):''),(o.parti?.join()!=='p')&&(o.unita.length===1?T('1 unità logue'):o.unita.length+T(' unità logue'))].filter(Boolean).join(T(' e '));
+function etichettaB(){const n=sceltaB();$('bk').disabled=busy||!n.length;$('bp').disabled=busy;$('bk').textContent=n.length===PARTI.length?T('Crea il backup completo'):n.length?T('Crea il backup di ')+elencoP(n.map(x=>NPARTI[x])):T('Scegli che cosa salvare')}
 $('bp').onchange=etichettaB;for(const [b,v] of [['bpt',true],['bpn',false]])$(b).onclick=()=>{for(const c of document.querySelectorAll('#bp input'))c.checked=v;etichettaB()};
 $('bk').onclick=async()=>{
  $('bl').replaceChildren();$('bdl').hidden=true;
  try{await lavora('bbar','mb',async()=>{
   await collega();const o=salva=await leggiTutto(passo('bbar','mb'),sceltaB());const f=await scarica(o,nomeB(o));
   $('bl').replaceChildren(...o.unita.map(u=>riga(MOD[u.modulo][0]+' '+(u.posizione+1),u.nome)));$('bdl').hidden=false;
-  say('mb',(o.senzaCodice?'Backup senza tutte le unità: ':o.parti?'Backup di '+elencoP(o.parti.map(x=>NPARTI[x]))+': ':'Backup completo: ')+contenuto(o)+', letti due volte e identici. Il file «'+f+'» è nella cartella dei download.'+spezzate(o),o.senzaCodice?'bad':'ok');
- })}catch(e){say('mb',e.message+' Il backup non è stato creato. Sul prologue non è cambiato niente.','bad')}
+  say('mb',(o.senzaCodice?T('Backup senza tutte le unità: '):o.parti?T('Backup di ')+elencoP(o.parti.map(x=>NPARTI[x]))+': ':T('Backup completo: '))+contenuto(o)+T(', letti due volte e identici. Il file «')+f+T('» è nella cartella dei download.')+spezzate(o),o.senzaCodice?'bad':'ok');
+ })}catch(e){say('mb',e.message+T(' Il backup non è stato creato. Sul prologue non è cambiato niente.'),'bad')}
 };
-const spezzate=o=>!o.senzaCodice?'':' Attenzione: il codice di '+o.senzaCodice.length+' unità arriva spezzato al browser e qui non c’è, solo i nomi: '+o.senzaCodice.map(u=>u.nome).join(', ')+'. Leggile con il programma per Mac e scegli il file in Backup, sotto «Se le unità arrivano spezzate». Con Prologue Lab 1.1 o successivo non serve.';
+const spezzate=o=>!o.senzaCodice?'':T(' Attenzione: il codice di ')+o.senzaCodice.length+T(' unità arriva spezzato al browser e qui non c’è, solo i nomi: ')+o.senzaCodice.map(u=>u.nome).join(', ')+T('. Leggile con il programma per Mac e scegli il file in Backup, sotto «Se le unità arrivano spezzate». Con Prologue Lab 1.1 o successivo non serve.');
 $('bs').onclick=()=>scarica(salva,nomeB(salva));
 $('rf').onchange=async()=>{
- copia=attuale=diff=null;$('r3').hidden=$('r4').hidden=true;say('mr2','');const f=$('rf').files[0];say('mr1',f?'Controllo il file…':'');ui();
- if(f)try{copia=await apri(await f.text());say('mr1','File integro del '+new Date(copia.creato).toLocaleString('it-IT',{dateStyle:'long',timeStyle:'short'})+': '+contenuto(copia)+'.'+(copia.parti?' È un backup parziale: confronto e ripristino riguardano solo '+elencoP(copia.parti.map(x=>NPARTI[x]))+'.':''),'ok')}catch(e){say('mr1',e.message,'bad')}
+ copia=attuale=diff=null;$('r3').hidden=$('r4').hidden=true;say('mr2','');const f=$('rf').files[0];say('mr1',f?T('Controllo il file…'):'');ui();
+ if(f)try{copia=await apri(await f.text());say('mr1',T('File integro del ')+new Date(copia.creato).toLocaleString(L==='en'?'en-GB':'it-IT',{dateStyle:'long',timeStyle:'short'})+': '+contenuto(copia)+'.'+(copia.parti?T(' È un backup parziale: confronto e ripristino riguardano solo ')+elencoP(copia.parti.map(x=>NPARTI[x]))+'.':''),'ok')}catch(e){say('mr1',e.message,'bad')}
  ui();
 };
 const testaLS=t=>{const d=un64(t);return [0,32,64,96].map(i=>asc(d,i,4)).join()};
@@ -504,10 +508,10 @@ function confronta(){
   q:copia.sequenze&&nd.seq?Array.from({length:NP},(_,i)=>i).filter(i=>copia.sequenze[i]!==attuale.sequenze?.[i]):[],
   l:copia.liveset!==attuale.liveset&&testaLS(copia.liveset)===testaLS(attuale.liveset),solo:attuale.unita.filter(u=>!nel.has(u.modulo+'/'+u.posizione)).length};
  const v=(id,p,t)=>{const l=document.createElement('li'),b=document.createElement('label'),c=document.createElement('input'),a=document.createElement('span'),x=document.createElement('span');c.type='checkbox';c.checked=true;c.dataset.k=id;c.onchange=contaScelte;a.className='p';a.textContent=p;x.textContent=t;b.append(c,a,x);l.append(b);return l};
- const el=diff.u.map((u,i)=>v('u'+i,MOD[u.modulo][0]+' '+(u.posizione+1),u.nome+(u.ora===undefined?' (ora vuoto)':u.ora===u.nome?' (ora una versione diversa)':' (ora '+u.ora+')')));
- if(diff.p.length){const n=diff.p.slice(0,6).map(i=>i+1+' '+nomeP(un64(copia.programmi[i]))).join(', ');el.push(v('p','Programmi',diff.p.length===1?'1 diverso: '+n:diff.p.length+' diversi: '+n+(diff.p.length>6?'…':'')))}
- if(diff.q.length)el.push(v('q','Sequenze',conta(diff.q.length,'programma','programmi')+': '+diff.q.slice(0,8).map(i=>i+1+(copia.sequenze[i]?'':' (da togliere)')).join(', ')+(diff.q.length>8?'…':'')));
- if(diff.l)el.push(v('l','Live Set','Diversi'));
+ const el=diff.u.map((u,i)=>v('u'+i,MOD[u.modulo][0]+' '+(u.posizione+1),u.nome+(u.ora===undefined?T(' (ora vuoto)'):u.ora===u.nome?T(' (ora una versione diversa)'):T(' (ora ')+u.ora+')')));
+ if(diff.p.length){const n=diff.p.slice(0,6).map(i=>i+1+' '+nomeP(un64(copia.programmi[i]))).join(', ');el.push(v('p',T('Programmi'),diff.p.length===1?T('1 diverso: ')+n:diff.p.length+T(' diversi: ')+n+(diff.p.length>6?'…':'')))}
+ if(diff.q.length)el.push(v('q',T('Sequenze'),conta(diff.q.length,T('programma'),T('programmi'))+': '+diff.q.slice(0,8).map(i=>i+1+(copia.sequenze[i]?'':T(' (da togliere)'))).join(', ')+(diff.q.length>8?'…':'')));
+ if(diff.l)el.push(v('l','Live Set',T('Diversi')));
  $('rl').replaceChildren(...el);$('r3').hidden=!el.length;return el.length;
 }
 const scelte=()=>[...document.querySelectorAll('#rl input:checked')].map(c=>c.dataset.k);
@@ -515,9 +519,9 @@ function contaScelte(){const k=scelte().length;$('rg').disabled=busy||!k}
 $('cf').onclick=async()=>{
  $('r3').hidden=$('r4').hidden=true;attuale=diff=null;
  try{await lavora('cbar','mr2',async()=>{
-  await collega();attuale=await leggiTutto(passo('cbar','mr2'),partiDi(copia));const n=confronta(),solo=diff.solo?' Sul prologue ci sono anche '+(diff.solo===1?'1 unità che non è':diff.solo+' unità che non sono')+' nel file: non le tocco.':'',senza=nSeq(copia)&&!nd.seq?' Il file contiene anche '+conta(nSeq(copia),'sequenza','sequenze')+': per ripristinarle serve Prologue Lab 1.2.':'';
-  say('mr2',n?'Confronto finito. Qui sotto trovi le differenze. Finora non è stato scritto niente.'+solo+senza:'Programmi, unità e Live Set sono identici al file. Non c’è niente da ripristinare.'+solo+senza,'ok');
- })}catch(e){attuale=null;say('mr2',e.message+' Non è stato scritto niente.','bad')}
+  await collega();attuale=await leggiTutto(passo('cbar','mr2'),partiDi(copia));const n=confronta(),solo=diff.solo?T(' Sul prologue ci sono anche ')+(diff.solo===1?T('1 unità che non è'):diff.solo+T(' unità che non sono'))+T(' nel file: non le tocco.'):'',senza=nSeq(copia)&&!nd.seq?T(' Il file contiene anche ')+conta(nSeq(copia),T('sequenza'),T('sequenze'))+T(': per ripristinarle serve Prologue Lab 1.2.'):'';
+  say('mr2',n?T('Confronto finito. Qui sotto trovi le differenze. Finora non è stato scritto niente.')+solo+senza:T('Programmi, unità e Live Set sono identici al file. Non c’è niente da ripristinare.')+solo+senza,'ok');
+ })}catch(e){attuale=null;say('mr2',e.message+T(' Non è stato scritto niente.'),'bad')}
 };
 async function scrivi(c,ms,che){
  for(let k=0;;k++)try{await dialogo(msg(c),b=>b.length===8&&b[6]===0x23&&nd.h.every((v,i)=>b[i]===v),ms,true);return}
@@ -528,41 +532,41 @@ const conta=(n,a,b)=>n===1?'1 '+a:n+' '+b;
 async function applica(piano,pr,esito){
  const {s:ss=[],v=[],u:us,p:ps,q:qs=[],l}=piano,tot=ss.length*20+v.length*4+us.length*20+ps.length*2+qs.length*6+1;let n=0;scrivo=true;
  for(const {modulo:m,a,b} of ss){
-  const che=MOD[m][0]+' '+(a+1)+' e '+(b+1),t=x=>leggi([0x19,m,x],0x49),ug=(x,y)=>!x&&!y||x&&y&&same(x,y);pr(n/tot,'Scambio '+che);const x=await t(a),y=await t(b);
-  await scrivi([0x1E,m,a,b],60000,che);need(ug(await t(b),x)&&ug(await t(a),y),che+': lo scambio non risulta.');n+=20;esito.s++;{const ka=m+'/'+a,kb=m+'/'+b,p=daMac.get(ka),q=daMac.get(kb);q?daMac.set(ka,q):daMac.delete(ka);p?daMac.set(kb,p):daMac.delete(kb)}log('Scambiate e verificate: '+che);
+  const che=MOD[m][0]+' '+(a+1)+T(' e ')+(b+1),t=x=>leggi([0x19,m,x],0x49),ug=(x,y)=>!x&&!y||x&&y&&same(x,y);pr(n/tot,T('Scambio ')+che);const x=await t(a),y=await t(b);
+  await scrivi([0x1E,m,a,b],60000,che);need(ug(await t(b),x)&&ug(await t(a),y),che+T(': lo scambio non risulta.'));n+=20;esito.s++;{const ka=m+'/'+a,kb=m+'/'+b,p=daMac.get(ka),q=daMac.get(kb);q?daMac.set(ka,q):daMac.delete(ka);p?daMac.set(kb,p):daMac.delete(kb)}log(T('Scambiate e verificate: ')+che);
  }
  for(const u of v){
-  const che=MOD[u.modulo][0]+' '+(u.posizione+1);pr(n/tot,'Svuoto '+che);await scrivi([0x1B,u.modulo,u.posizione],30000,che);
-  need(!await leggi([0x19,u.modulo,u.posizione],0x49),che+': la posizione non risulta vuota.');n+=4;esito.v++;daMac.delete(u.modulo+'/'+u.posizione);log('Svuotata e verificata: '+che);
+  const che=MOD[u.modulo][0]+' '+(u.posizione+1);pr(n/tot,T('Svuoto ')+che);await scrivi([0x1B,u.modulo,u.posizione],30000,che);
+  need(!await leggi([0x19,u.modulo,u.posizione],0x49),che+T(': la posizione non risulta vuota.'));n+=4;esito.v++;daMac.delete(u.modulo+'/'+u.posizione);log(T('Svuotata e verificata: ')+che);
  }
  for(const u of us){
-  const che=MOD[u.modulo][0]+' '+(u.posizione+1)+' '+u.nome,d=un64(u.dati);pr(n/tot,'Scrivo '+che);
+  const che=MOD[u.modulo][0]+' '+(u.posizione+1)+' '+u.nome,d=un64(u.dati);pr(n/tot,T('Scrivo ')+che);
   await scrivi([0x4A,u.modulo,u.posizione,...pk7(Uint8Array.from([...le(d.length),...le(crc32(d)),...d]))],60000,che);
   daMac.delete(u.modulo+'/'+u.posizione);let r;try{r=await doppia(()=>leggiU(u.modulo,u.posizione),che,esito.corte?2:6)}
-  catch(e){if(!e.corta)throw e;const t=await leggi([0x19,u.modulo,u.posizione],0x49);need(t&&same(t,d.subarray(0,t.length)),che+': la rilettura non coincide.');esito.corte++;r=d;log(che+': il prologue ha confermato la scrittura, rileggo solo l’intestazione')}
-  need(r&&same(r,d),che+': la rilettura non coincide.');n+=20;if(daMac.size)daMac.set(u.modulo+'/'+u.posizione,d);log('Scritta e verificata: '+che);esito.u++;
+  catch(e){if(!e.corta)throw e;const t=await leggi([0x19,u.modulo,u.posizione],0x49);need(t&&same(t,d.subarray(0,t.length)),che+T(': la rilettura non coincide.'));esito.corte++;r=d;log(che+T(': il prologue ha confermato la scrittura, rileggo solo l’intestazione'))}
+  need(r&&same(r,d),che+T(': la rilettura non coincide.'));n+=20;if(daMac.size)daMac.set(u.modulo+'/'+u.posizione,d);log(T('Scritta e verificata: ')+che);esito.u++;
  }
- for(const [i,d] of ps){if(n%10<2)pr(n/tot,'Scrivo i programmi: '+(i+1));await scrivi([0x4C,i&127,i>>7,...pk7(un64(d))],20000,'Programma '+(i+1));n++}
+ for(const [i,d] of ps){if(n%10<2)pr(n/tot,T('Scrivo i programmi: ')+(i+1));await scrivi([0x4C,i&127,i>>7,...pk7(un64(d))],20000,T('Programma ')+(i+1));n++}
  if(l)await scrivi([0x46,...pk7(un64(l))],20000,'Live Set');
  // il prologue scrive gli ultimi programmi con un breve ritardo: si rilegge finché non coincidono
- if(ps.length){pr(n/tot,'Aspetto che il prologue finisca di scrivere');await wait(1500)}
- for(const [i,d] of ps){if(n%10<2)pr(n/tot,'Verifico i programmi: '+(i+1));for(let k=0;;k++){if(b64(await leggiP(i))===d)break;need(k<20,'Programma '+(i+1)+': la rilettura non coincide.');await wait(1000)}n++;esito.p++}
- if(l){need(b64(await leggi([0x16],0x46))===l,'Live Set: la rilettura non coincide.');esito.l=1}
- for(const [i,d] of qs){pr(n/tot,(d?'Scrivo':'Tolgo')+' la sequenza del programma '+(i+1));await scriviS(i,d);const r=await doppia(()=>leggiS(i),'sequenza del programma '+(i+1));need((r?b64(r):null)===(d||null),'Sequenza del programma '+(i+1)+': la rilettura non coincide.');n+=6;esito.q++}
+ if(ps.length){pr(n/tot,T('Aspetto che il prologue finisca di scrivere'));await wait(1500)}
+ for(const [i,d] of ps){if(n%10<2)pr(n/tot,T('Verifico i programmi: ')+(i+1));for(let k=0;;k++){if(b64(await leggiP(i))===d)break;need(k<20,T('Programma ')+(i+1)+T(': la rilettura non coincide.'));await wait(1000)}n++;esito.p++}
+ if(l){need(b64(await leggi([0x16],0x46))===l,T('Live Set: la rilettura non coincide.'));esito.l=1}
+ for(const [i,d] of qs){pr(n/tot,(d?T('Scrivo'):T('Tolgo'))+T(' la sequenza del programma ')+(i+1));await scriviS(i,d);const r=await doppia(()=>leggiS(i),T('sequenza del programma ')+(i+1));need((r?b64(r):null)===(d||null),T('Sequenza del programma ')+(i+1)+T(': la rilettura non coincide.'));n+=6;esito.q++}
  scrivo=false;
 }
-const nuovoEsito=()=>({s:0,v:0,u:0,p:0,q:0,l:0,corte:0}),elenca=e=>[e.s&&conta(e.s,'scambio di unità','scambi di unità'),e.v&&conta(e.v,'posizione svuotata','posizioni svuotate'),e.u&&conta(e.u,'unità logue','unità logue'),e.p&&conta(e.p,'programma','programmi'),e.q&&conta(e.q,'sequenza','sequenze'),e.l&&'Live Set'].filter(Boolean).join(', ');
-const corte=e=>e.corte?' Di '+conta(e.corte,'unità','unità')+' ho riletto solo l’intestazione, perché il codice arriva spezzato al browser.':'';
+const nuovoEsito=()=>({s:0,v:0,u:0,p:0,q:0,l:0,corte:0}),elenca=e=>[e.s&&conta(e.s,T('scambio di unità'),T('scambi di unità')),e.v&&conta(e.v,T('posizione svuotata'),T('posizioni svuotate')),e.u&&conta(e.u,T('unità logue'),T('unità logue#')),e.p&&conta(e.p,T('programma'),T('programmi')),e.q&&conta(e.q,T('sequenza'),T('sequenze')),e.l&&'Live Set'].filter(Boolean).join(', ');
+const corte=e=>e.corte?T(' Di ')+conta(e.corte,T('unità'),T('unità#'))+T(' ho riletto solo l’intestazione, perché il codice arriva spezzato al browser.'):'';
 $('rg').onclick=async()=>{
  const sc=scelte(),us=diff.u.filter((u,i)=>sc.includes('u'+i)),ps=sc.includes('p')?diff.p:[],qs=sc.includes('q')?diff.q:[],ls=sc.includes('l'),es=nuovoEsito();
- if(!confirm('Scrivere sul prologue '+[us.length&&conta(us.length,'unità','unità'),ps.length&&conta(ps.length,'programma','programmi'),qs.length&&conta(qs.length,'sequenza','sequenze'),ls&&'i Live Set'].filter(Boolean).join(', ')+'?\n\nQuello che c’è ora in quelle posizioni viene sostituito.'))return;
+ if(!confirm(T('Scrivere sul prologue ')+[us.length&&conta(us.length,T('unità'),T('unità#')),ps.length&&conta(ps.length,T('programma'),T('programmi')),qs.length&&conta(qs.length,T('sequenza'),T('sequenze')),ls&&T('i Live Set')].filter(Boolean).join(', ')+T('?\n\nQuello che c’è ora in quelle posizioni viene sostituito.')))return;
  $('r4').hidden=false;const pr=passo('rbar','mr3');
  try{await lavora('rbar','mr3',async()=>{
-  await collega();await scarica(attuale,'Prologue_prima_del_ripristino');
-  await applica({u:us,p:ps.map(i=>[i,copia.programmi[i]]),q:qs.map(i=>[i,copia.sequenze[i]||null]),l:ls&&copia.liveset},pr,es);log('Ripristino verificato: '+elenca(es));
-  say('mr3','Fatto. Riscritti e riletti senza differenze: '+elenca(es)+'.'+corte(es)+' Ora puoi spegnere e riaccendere il prologue. Per un ultimo controllo ripeti il confronto.','ok');
+  await collega();await scarica(attuale,T('Prologue_prima_del_ripristino'));
+  await applica({u:us,p:ps.map(i=>[i,copia.programmi[i]]),q:qs.map(i=>[i,copia.sequenze[i]||null]),l:ls&&copia.liveset},pr,es);log(T('Ripristino verificato: ')+elenca(es));
+  say('mr3',T('Fatto. Riscritti e riletti senza differenze: ')+elenca(es)+'.'+corte(es)+T(' Ora puoi spegnere e riaccendere il prologue. Per un ultimo controllo ripeti il confronto.'),'ok');
  })}catch(e){
-  scrivo=false;say('mr3',e.message+(elenca(es)?' Già ripristinati e verificati: '+elenca(es)+'.':'')+' Lascia acceso il prologue per qualche secondo, poi ripeti il confronto: ti mostrerà solo ciò che manca.','bad');
+  scrivo=false;say('mr3',e.message+(elenca(es)?T(' Già ripristinati e verificati: ')+elenca(es)+'.':'')+T(' Lascia acceso il prologue per qualche secondo, poi ripeti il confronto: ti mostrerà solo ciò che manca.'),'bad');
  }
  attuale=diff=null;$('r3').hidden=true;say('mr2','');lib=orig=null;passato=[];disegna();ui();
 };
@@ -600,11 +604,11 @@ const nomeProg=i=>nomeP(un64(lib.p[i]));
 // ---- file: .prlgunit, .prlgprog, .prlglib, .prologuelab, .syx
 const passaFlusso=async(b,f)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(f)).arrayBuffer());
 async function leggiZip(z){
- const u16=o=>z[o]|z[o+1]<<8,m=new Map;let e=z.length-22;while(e>=0&&u32(z,e)!==0x06054b50)e--;need(e>=0,'non è un file Korg leggibile');
+ const u16=o=>z[o]|z[o+1]<<8,m=new Map;let e=z.length-22;while(e>=0&&u32(z,e)!==0x06054b50)e--;need(e>=0,T('non è un file Korg leggibile'));
  let p=u32(z,e+16);for(let n=u16(e+10);n--;){
-  need(u32(z,p)===0x02014b50,'archivio danneggiato');const met=u16(p+10),dim=u32(z,p+20),vera=u32(z,p+24),nl=u16(p+28),loc=u32(z,p+42),nome=new TextDecoder().decode(z.subarray(p+46,p+46+nl)),crc=u32(z,p+16);p+=46+nl+u16(p+30)+u16(p+32);
-  if(nome.endsWith('/')||nome.startsWith('__MACOSX'))continue;need(vera<=2e6,'contenuto troppo grande');const s=loc+30+u16(loc+26)+u16(loc+28),g=z.subarray(s,s+dim);need(met===0||met===8,'compressione non gestita');
-  const d=met?await passaFlusso(g,new DecompressionStream('deflate-raw')):g.slice();need(d.length===vera&&crc32(d)===crc,'archivio danneggiato');m.set(nome,d);
+  need(u32(z,p)===0x02014b50,T('archivio danneggiato'));const met=u16(p+10),dim=u32(z,p+20),vera=u32(z,p+24),nl=u16(p+28),loc=u32(z,p+42),nome=new TextDecoder().decode(z.subarray(p+46,p+46+nl)),crc=u32(z,p+16);p+=46+nl+u16(p+30)+u16(p+32);
+  if(nome.endsWith('/')||nome.startsWith('__MACOSX'))continue;need(vera<=2e6,T('contenuto troppo grande'));const s=loc+30+u16(loc+26)+u16(loc+28),g=z.subarray(s,s+dim);need(met===0||met===8,T('compressione non gestita'));
+  const d=met?await passaFlusso(g,new DecompressionStream('deflate-raw')):g.slice();need(d.length===vera&&crc32(d)===crc,T('archivio danneggiato'));m.set(nome,d);
  }
  return m;
 }
@@ -614,117 +618,117 @@ async function faiZip(voci){
   const l=Uint8Array.from([0x50,0x4b,3,4,...h,...n]);p.push(l,z);c.push(Uint8Array.from([0x50,0x4b,1,2,20,0,...h,0,0,0,0,0,0,0,0,0,0,...le(o),...n]));o+=l.length+z.length}
  const dc=c.reduce((s,x)=>s+x.length,0);return new Uint8Array(await new Blob([...p,...c,Uint8Array.from([0x50,0x4b,5,6,0,0,0,0,voci.length&255,voci.length>>8,voci.length&255,voci.length>>8,...le(dc),...le(o),0,0])]).arrayBuffer());
 }
-const ver=t=>{const m=/^(\d+)\.(\d+)-(\d+)$/.exec(t);need(m&&+m[1]<256&&+m[2]<256&&+m[3]<256,'versione «'+t+'» non valida');return (+m[1]<<16|+m[2]<<8|+m[3])>>>0},verT=v=>(v>>>16)+'.'+(v>>>8&255)+'-'+(v&255);
+const ver=t=>{const m=/^(\d+)\.(\d+)-(\d+)$/.exec(t);need(m&&+m[1]<256&&+m[2]<256&&+m[3]<256,T('versione «')+t+T('» non valida'));return (+m[1]<<16|+m[2]<<8|+m[3])>>>0},verT=v=>(v>>>16)+'.'+(v>>>8&255)+'-'+(v&255);
 /* La stessa intestazione che manda Korg: 1024 byte dal manifest, codice, 132 zeri. */
 function costruisciU(h,cod){
- const pi=+Object.keys(PIATT).find(k=>PIATT[k][0]===h.platform),m=+Object.keys(NMOD).find(k=>NMOD[k]===h.module);need(pi,'è un’unità per «'+h.platform+'», non adatta al prologue');need(m,'modulo «'+h.module+'» sconosciuto');
- need(String.fromCharCode(...cod.subarray(0,4))===FIRMA[m],'il codice non corrisponde al modulo');const pa=h.params||[];need((h.num_param||0)===pa.length&&pa.length<7,'parametri non validi');
- const api=ver(h.api);need(api>>>16===1&&(api>>>8&255)<2,'fatta per una versione diversa del sistema');
- const d=new Uint8Array(1024+cod.length+132),mt=(o,v)=>d.set(le(v),o),ms=(o,t,n)=>{for(let i=0;i<t.length&&i<n;i++){need(t.charCodeAt(i)<128,'il nome contiene lettere non ammesse');d[o+i]=t.charCodeAt(i)}};
+ const pi=+Object.keys(PIATT).find(k=>PIATT[k][0]===h.platform),m=+Object.keys(NMOD).find(k=>NMOD[k]===h.module);need(pi,T('è un’unità per «')+h.platform+T('», non adatta al prologue'));need(m,T('modulo «')+h.module+T('» sconosciuto'));
+ need(String.fromCharCode(...cod.subarray(0,4))===FIRMA[m],T('il codice non corrisponde al modulo'));const pa=h.params||[];need((h.num_param||0)===pa.length&&pa.length<7,T('parametri non validi'));
+ const api=ver(h.api);need(api>>>16===1&&(api>>>8&255)<2,T('fatta per una versione diversa del sistema'));
+ const d=new Uint8Array(1024+cod.length+132),mt=(o,v)=>d.set(le(v),o),ms=(o,t,n)=>{for(let i=0;i<t.length&&i<n;i++){need(t.charCodeAt(i)<128,T('il nome contiene lettere non ammesse'));d[o+i]=t.charCodeAt(i)}};
  d[0]=m;d[1]=pi;mt(2,api);mt(6,h.dev_id>>>0);mt(10,h.prg_id>>>0);mt(14,ver(h.version));ms(18,String(h.name),13);mt(32,pa.length);
- pa.forEach(([n,a,b,u],i)=>{const o=36+i*16;need([a,b].every(x=>Number.isInteger(x)&&x>-129&&x<128)&&(u==='%'||u===''),'parametro «'+n+'» non valido');d[o]=a&255;d[o+1]=b&255;d[o+2]=u===''?2:a<0?1:0;ms(o+3,n,13)});
- mt(1020,cod.length);d.set(cod,1024);need(unitOk(m,d),'è troppo grande per il prologue');return {m,d};
+ pa.forEach(([n,a,b,u],i)=>{const o=36+i*16;need([a,b].every(x=>Number.isInteger(x)&&x>-129&&x<128)&&(u==='%'||u===''),T('parametro «')+n+T('» non valido'));d[o]=a&255;d[o+1]=b&255;d[o+2]=u===''?2:a<0?1:0;ms(o+3,n,13)});
+ mt(1020,cod.length);d.set(cod,1024);need(unitOk(m,d),T('è troppo grande per il prologue'));return {m,d};
 }
 function smontaU(d){
  const s8=x=>x<<24>>24,n=u32(d,32),v={platform:PIATT[d[1]&127][0],module:NMOD[d[0]&127],api:verT(u32(d,2)),dev_id:u32(d,6),prg_id:u32(d,10),version:verT(u32(d,14)),name:asc(d,18,14),num_param:n,params:[]};
  for(let i=0;i<n&&i<6;i++){const o=36+i*16;v.params.push([asc(d,o+3,13),s8(d[o]),s8(d[o+1]),d[o+2]===2?'':'%'])}return v;
 }
-const infoU=t=>{const d=un64(t);return 'v'+verT(u32(d,14))+' · '+Math.ceil(u32(d,1020)/1024)+' KB'+((d[1]&127)===1?'':' · per '+PIATT[d[1]&127][0])};
-const pulito=t=>t.replace(/[^\p{L}\p{N} ._-]+/gu,'-').trim()||'senza nome';
+const infoU=t=>{const d=un64(t);return 'v'+verT(u32(d,14))+' · '+Math.ceil(u32(d,1020)/1024)+' KB'+((d[1]&127)===1?'':T(' · per ')+PIATT[d[1]&127][0])};
+const pulito=t=>t.replace(/[^\p{L}\p{N} ._-]+/gu,'-').trim()||T('senza nome');
 function scaricaB(b,nome){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'application/octet-stream'}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 async function esportaU(k){
  const u=lib.u[k],d=un64(u.dati),h=smontaU(d),n=u32(d,1020),dir=pulito(u.nome),z=await faiZip([[dir+'/manifest.json',new TextEncoder().encode(JSON.stringify({header:h},null,2)+'\n')],[dir+'/payload.bin',d.slice(1024,1024+n)]]);
- const r=await voci(z,'x.prlgunit');need(same(un64(r[0].dati).subarray(0,1024+n),d.subarray(0,1024+n)),'«'+u.nome+'» contiene dati che il formato .prlgunit non sa conservare. Usa il backup.');scaricaB(z,dir+'.'+PIATT[d[1]&127][1]);
+ const r=await voci(z,'x.prlgunit');need(same(un64(r[0].dati).subarray(0,1024+n),d.subarray(0,1024+n)),T('«')+u.nome+T('» contiene dati che il formato .prlgunit non sa conservare. Usa il backup.'));scaricaB(z,dir+'.'+PIATT[d[1]&127][1]);
 }
 async function esportaP(ii){
  const nn=i=>'Prog_'+String(i).padStart(3,'0'),te=t=>new TextEncoder().encode(t),x='<?xml version="1.0" encoding="UTF-8"?>\n\n';
  const f=[['FileInformation.xml',te(x+'<KorgMSLibrarian_Data>\n  <Product>prologue</Product>\n  <Contents NumLivesetData="0" NumProgramData="'+ii.length+'" NumPresetInformation="0"\n            NumTuneScaleData="0" NumTuneOctData="0">\n'+ii.map((_,i)=>'    <ProgramData>\n      <Information>'+nn(i)+'.prog_info</Information>\n      <ProgramBinary>'+nn(i)+'.prog_bin</ProgramBinary>\n    </ProgramData>\n').join('')+'  </Contents>\n</KorgMSLibrarian_Data>\n')]];
  ii.forEach((q,i)=>f.push([nn(i)+'.prog_info',te(x+'<prologue_ProgramInformation>\n  <Programmer></Programmer>\n  <Comment></Comment>\n</prologue_ProgramInformation>\n')],[nn(i)+'.prog_bin',un64(lib.p[q])]));
- scaricaB(await faiZip(f),ii.length===1?pulito(nomeProg(ii[0]))+'.prlgprog':'Prologue_'+ii.length+'_programmi.prlglib');
+ scaricaB(await faiZip(f),ii.length===1?pulito(nomeProg(ii[0]))+'.prlgprog':'Prologue_'+ii.length+T('_programmi.prlglib'));
 }
-const voceP=(d,da)=>{need(progOk(d),'non contiene un programma prologue');return {t:'p',nome:nomeP(d),dati:b64(d),da}},voceU=(m,d,da)=>({t:'u',m,nome:nomeU(d),dati:b64(d),da});
+const voceP=(d,da)=>{need(progOk(d),T('non contiene un programma prologue'));return {t:'p',nome:nomeP(d),dati:b64(d),da}},voceU=(m,d,da)=>({t:'u',m,nome:nomeU(d),dati:b64(d),da});
 async function voci(b,nome){
- if(/\.prologuelab$/i.test(nome)){const o=await apri(new TextDecoder().decode(b));return [...o.unita.map(u=>({t:'u',m:u.modulo,nome:u.nome,dati:u.dati,da:nome+' · '+(u.posizione+1)})),...o.programmi.map((p,i)=>({t:'p',nome:nomeP(un64(p)),dati:p,seq:o.sequenze?.[i],da:nome+' · '+(i+1)+(o.sequenze?.[i]?' · sequenza':'')})).filter(v=>progOk(un64(v.dati)))]}
+ if(/\.prologuelab$/i.test(nome)){const o=await apri(new TextDecoder().decode(b));return [...o.unita.map(u=>({t:'u',m:u.modulo,nome:u.nome,dati:u.dati,da:nome+' · '+(u.posizione+1)})),...o.programmi.map((p,i)=>({t:'p',nome:nomeP(un64(p)),dati:p,seq:o.sequenze?.[i],da:nome+' · '+(i+1)+(o.sequenze?.[i]?T(' · sequenza'):'')})).filter(v=>progOk(un64(v.dati)))]}
  if(b.length===336)return [voceP(b,nome)];
- if(b[0]===0xF0){const k=registraMac(b);if(k)return Object.assign([],{mac:k});const r=[];for(let i=0;i<b.length;){const f=b.indexOf(0xF7,i);need(b[i]===0xF0&&f>0,'SysEx incompleto');const m=b.subarray(i,f);if(m[1]===0x42&&m[3]===0&&m[4]===1&&m[5]===0x4B&&(m[6]===0x4C||m[6]===0x40))r.push(voceP(un7(m.subarray(m[6]===0x40?7:9)),nome));i=f+1}need(r.length,'nessun programma prologue nel file');return r}
+ if(b[0]===0xF0){const k=registraMac(b);if(k)return Object.assign([],{mac:k});const r=[];for(let i=0;i<b.length;){const f=b.indexOf(0xF7,i);need(b[i]===0xF0&&f>0,T('SysEx incompleto'));const m=b.subarray(i,f);if(m[1]===0x42&&m[3]===0&&m[4]===1&&m[5]===0x4B&&(m[6]===0x4C||m[6]===0x40))r.push(voceP(un7(m.subarray(m[6]===0x40?7:9)),nome));i=f+1}need(r.length,T('nessun programma prologue nel file'));return r}
  const z=await leggiZip(b),man=[...z.keys()].filter(k=>/(^|\/)manifest\.json$/.test(k)),pr=[...z.keys()].filter(k=>/\.prog_bin$/.test(k)).sort();
- if(man.length)return man.map(k=>{const cod=z.get(k.replace(/manifest\.json$/,'payload.bin'));need(cod,'manca payload.bin');let j;try{j=JSON.parse(new TextDecoder().decode(z.get(k)))}catch{throw Error('manifest non leggibile')}need(j.header,'manifest non valido');const {m,d}=costruisciU(j.header,cod);return voceU(m,d,nome)});
- need(pr.length,'non contiene né unità né programmi');return pr.map((k,i)=>voceP(z.get(k),pr.length===1?nome:nome+' · '+(i+1)));
+ if(man.length)return man.map(k=>{const cod=z.get(k.replace(/manifest\.json$/,'payload.bin'));need(cod,T('manca payload.bin'));let j;try{j=JSON.parse(new TextDecoder().decode(z.get(k)))}catch{throw Error(T('manifest non leggibile'))}need(j.header,T('manifest non valido'));const {m,d}=costruisciU(j.header,cod);return voceU(m,d,nome)});
+ need(pr.length,T('non contiene né unità né programmi'));return pr.map((k,i)=>voceP(z.get(k),pr.length===1?nome:nome+' · '+(i+1)));
 }
 async function apriFile(ff){
- let mac=0;const nuovi=[],no=[];for(const f of ff)try{const v=await voci(new Uint8Array(await f.arrayBuffer()),f.name);if(v.mac)mac=v.mac;nuovi.push(...v)}catch(e){no.push('«'+f.name+'»: '+e.message);log(f.name+': '+e.message)}
+ let mac=0;const nuovi=[],no=[];for(const f of ff)try{const v=await voci(new Uint8Array(await f.arrayBuffer()),f.name);if(v.mac)mac=v.mac;nuovi.push(...v)}catch(e){no.push(T('«')+f.name+T('»: ')+e.message);log(f.name+': '+e.message)}
  return {nuovi,no,mac};
 }
-const errori=no=>no.length?' Non aperti: '+no.join('; ')+'.':'';
+const errori=no=>no.length?T(' Non aperti: ')+no.join('; ')+'.':'';
 
 // ---- azioni
 const una=t=>sel[t].size===1?[...sel[t]][0]:null;
 function mettiVoci(vv,verso){
  const pp=vv.filter(v=>v.t==='p'),uu=vv.filter(v=>v.t==='u'),fatte=[],no=[];let pos=una('p');const punto=una('u');
- if(pp.length&&pos===null&&verso===undefined)return say('ml','Scegli prima, nell’elenco Programmi, la posizione da cui cominciare.','bad');
+ if(pp.length&&pos===null&&verso===undefined)return say('ml',T('Scegli prima, nell’elenco Programmi, la posizione da cui cominciare.'),'bad');
  cambia(()=>{
-  for(const u of uu){let k=uu.length===1&&punto&&modulo(punto)===u.m?punto:null;if(!k)for(let s=0;s<MOD[u.m][1]&&!k;s++)if(!lib.u[u.m+'/'+s])k=u.m+'/'+s;if(!k){no.push(u.nome);continue}lib.u[k]={nome:u.nome,dati:u.dati};fatte.push(u.nome+' in '+nomeK(k));sel.u=new Set([k])}
-  if(pp.length){const p=lib.p.slice(),da=pos;for(const v of pp){if(pos>=NP){no.push(v.nome);continue}metteS(pos,v.seq);p[pos++]=v.dati}lib.p=p;if(pos>da)fatte.push(pos-da===1?pp[0].nome+' nella posizione '+(da+1):pos-da+' programmi nelle posizioni '+(da+1)+'–'+pos)}
+  for(const u of uu){let k=uu.length===1&&punto&&modulo(punto)===u.m?punto:null;if(!k)for(let s=0;s<MOD[u.m][1]&&!k;s++)if(!lib.u[u.m+'/'+s])k=u.m+'/'+s;if(!k){no.push(u.nome);continue}lib.u[k]={nome:u.nome,dati:u.dati};fatte.push(u.nome+T(' in ')+nomeK(k));sel.u=new Set([k])}
+  if(pp.length){const p=lib.p.slice(),da=pos;for(const v of pp){if(pos>=NP){no.push(v.nome);continue}metteS(pos,v.seq);p[pos++]=v.dati}lib.p=p;if(pos>da)fatte.push(pos-da===1?pp[0].nome+T(' nella posizione ')+(da+1):pos-da+T(' programmi nelle posizioni ')+(da+1)+'–'+pos)}
  });
- if(!fatte.length)passato.pop();say('ml',(fatte.length?'Messi nel librarian: '+fatte.join(', ')+'.':'')+(no.length?' Senza posto: '+no.join(', ')+'.':''),no.length?'bad':'ok');
+ if(!fatte.length)passato.pop();say('ml',(fatte.length?T('Messi nel librarian: ')+fatte.join(', ')+'.':'')+(no.length?T(' Senza posto: ')+no.join(', ')+'.':''),no.length?'bad':'ok');
 }
 function scambia(a,b,copia){
  if(vista==='u'){
-  if(modulo(a)!==modulo(b))return say('ml','Le unità si spostano solo dentro lo stesso modulo.','bad');
-  if(copia&&lib.u[a]&&!lib.u[a].dati)return say('ml','Per copiare serve il codice dell’unità, che non è arrivato al browser. Puoi però spostarla con «Scambia».','bad');
-  if(copia&&!lib.u[a])return say('ml','La posizione scelta è vuota.','bad');let n=0;
+  if(modulo(a)!==modulo(b))return say('ml',T('Le unità si spostano solo dentro lo stesso modulo.'),'bad');
+  if(copia&&lib.u[a]&&!lib.u[a].dati)return say('ml',T('Per copiare serve il codice dell’unità, che non è arrivato al browser. Puoi però spostarla con «Scambia».'),'bad');
+  if(copia&&!lib.u[a])return say('ml',T('La posizione scelta è vuota.'),'bad');let n=0;
   cambia(()=>{const x=lib.u[a],y=lib.u[b];lib.u[b]=x;if(!copia)lib.u[a]=y;for(const k of [a,b])if(!lib.u[k])delete lib.u[k];if(!copia&&$('suc').checked)n=segui(modulo(a),posto(a),posto(b));sel.u=new Set([b])});
-  return say('ml',copia?'Copiata in '+nomeK(b)+'.':'Scambiate '+nomeK(a)+' e '+nomeK(b)+'.'+(n?' Aggiornati '+conta(n,'programma','programmi')+'.':''),'ok');
+  return say('ml',copia?T('Copiata in ')+nomeK(b)+'.':T('Scambiate ')+nomeK(a)+T(' e ')+nomeK(b)+'.'+(n?T(' Aggiornati ')+conta(n,T('programma'),T('programmi'))+'.':''),'ok');
  }
  cambia(()=>{const p=lib.p.slice();[p[a],p[b]]=copia?[p[a],p[a]]:[p[b],p[a]];lib.p=p;const x=lib.q[a],y=lib.q[b];metteS(b,x);if(!copia)metteS(a,y);if(!copia&&$('spc').checked)refLS().forEach((r,x)=>r.forEach((n,i)=>{if(n===a||n===b)metteLS(x,i,n===a?b:a)}));sel.p=new Set([b])});
- say('ml',copia?'Copiato nella posizione '+(b+1)+'.':'Scambiate le posizioni '+(a+1)+' e '+(b+1)+'.','ok');
+ say('ml',copia?T('Copiato nella posizione ')+(b+1)+'.':T('Scambiate le posizioni ')+(a+1)+T(' e ')+(b+1)+'.','ok');
 }
 $('ls').onclick=$('lk').onclick=e=>{
- const a=una(vista),n=$('lq').valueAsNumber,mx=vista==='u'?MOD[modulo(a)][1]:NP;if(!(Number.isInteger(n)&&n>0&&n<=mx))return say('ml','Scrivi una posizione da 1 a '+mx+'.','bad');
- const b=vista==='u'?modulo(a)+'/'+(n-1):n-1;if(a===b)return say('ml','È già in quella posizione.','bad');scambia(a,b,e.currentTarget===$('lk'));
+ const a=una(vista),n=$('lq').valueAsNumber,mx=vista==='u'?MOD[modulo(a)][1]:NP;if(!(Number.isInteger(n)&&n>0&&n<=mx))return say('ml',T('Scrivi una posizione da 1 a ')+mx+'.','bad');
+ const b=vista==='u'?modulo(a)+'/'+(n-1):n-1;if(a===b)return say('ml',T('È già in quella posizione.'),'bad');scambia(a,b,e.currentTarget===$('lk'));
 };
-$('le').onclick=async()=>{try{if(vista==='u'){let n=0;for(const k of sel.u)if(lib.u[k]?.dati){await esportaU(k);n++}say('ml',conta(n,'unità esportata','unità esportate')+'. Il file è nella cartella dei download.','ok')}else{await esportaP([...sel.p].sort((a,b)=>a-b));say('ml',conta(sel.p.size,'programma esportato','programmi esportati')+'. Il file è nella cartella dei download.','ok')}}catch(e){say('ml',e.message,'bad')}};
+$('le').onclick=async()=>{try{if(vista==='u'){let n=0;for(const k of sel.u)if(lib.u[k]?.dati){await esportaU(k);n++}say('ml',conta(n,T('unità esportata'),T('unità esportate'))+T('. Il file è nella cartella dei download.'),'ok')}else{await esportaP([...sel.p].sort((a,b)=>a-b));say('ml',conta(sel.p.size,T('programma esportato'),T('programmi esportati'))+T('. Il file è nella cartella dei download.'),'ok')}}catch(e){say('ml',e.message,'bad')}};
 let qui=false;$('lf').onclick=()=>{qui=false;$('lfi').click()};$('lc').onclick=()=>{qui=true;$('lfi').click()};
 async function arrivano(ff,subito){
- const {nuovi,no,mac}=await apriFile(ff);if(mac){mostraMac();return say('ml','Caricato il codice di '+conta(mac,'unità','unità')+'. Ora premi «Leggi dal prologue».'+errori(no),'ok')}
+ const {nuovi,no,mac}=await apriFile(ff);if(mac){mostraMac();return say('ml',T('Caricato il codice di ')+conta(mac,T('unità'),T('unità#'))+T('. Ora premi «Leggi dal prologue».')+errori(no),'ok')}
  if(subito&&nuovi.length&&lib){mettiVoci(nuovi);if(no.length)say('ml',$('ml').textContent+errori(no),'bad');return}
  const da=vassoio.length;vassoio.push(...nuovi);if(nuovi.length)sel.t=new Set(nuovi.length<50?nuovi.map((_,i)=>da+i):[]);disegna();
- say('ml',(nuovi.length?'Aperti: '+[conta(nuovi.filter(v=>v.t==='u').length,'unità','unità'),conta(nuovi.filter(v=>v.t==='p').length,'programma','programmi')].filter(t=>t[0]!=='0').join(' e ')+'.'+(lib?'':' Ora leggi il prologue per metterli al loro posto.'):'')+errori(no),no.length?'bad':'ok');
+ say('ml',(nuovi.length?T('Aperti: ')+[conta(nuovi.filter(v=>v.t==='u').length,T('unità'),T('unità#')),conta(nuovi.filter(v=>v.t==='p').length,T('programma'),T('programmi'))].filter(t=>t[0]!=='0').join(T(' e '))+'.'+(lib?'':T(' Ora leggi il prologue per metterli al loro posto.')):'')+errori(no),no.length?'bad':'ok');
 }
 $('lfi').onchange=async()=>{const ff=[...$('lfi').files];$('lfi').value='';if(ff.length)await arrivano(ff,qui)};
 $('tp').onclick=()=>mettiVoci([...sel.t].sort((a,b)=>a-b).map(i=>vassoio[i]));
 $('tt').onclick=()=>{sel.t=new Set(vassoio.map((_,i)=>i));disegna()};$('tc').onclick=()=>{vassoio=[];sel.t.clear();disegna()};
 $('ln').onclick=()=>{
- const i=una('p'),n=prompt('Nome del programma, al massimo 12 caratteri',nomeProg(i));if(n===null)return;const t=n.trim();
- if(!t||t.length>12||/[^ -~]/.test(t))return say('ml','Usa da 1 a 12 caratteri, senza accenti.','bad');
- cambia(()=>{const d=un64(lib.p[i]);d.fill(0,4,16);for(let k=0;k<t.length;k++)d[4+k]=t.charCodeAt(k);lib.p=lib.p.with(i,b64(d))});say('ml','Rinominato: '+t+'.','ok');
+ const i=una('p'),n=prompt(T('Nome del programma, al massimo 12 caratteri'),nomeProg(i));if(n===null)return;const t=n.trim();
+ if(!t||t.length>12||/[^ -~]/.test(t))return say('ml',T('Usa da 1 a 12 caratteri, senza accenti.'),'bad');
+ cambia(()=>{const d=un64(lib.p[i]);d.fill(0,4,16);for(let k=0;k<t.length;k++)d[4+k]=t.charCodeAt(k);lib.p=lib.p.with(i,b64(d))});say('ml',T('Rinominato: ')+t+'.','ok');
 };
 $('ld').onclick=()=>{
  const kk=[...sel.u].filter(k=>lib.u[k]),q=new Set(kk.flatMap(k=>usati()[k]||[]));cambia(()=>{for(const k of kk)delete lib.u[k]});
- say('ml',(kk.length===1?nomeK(kk[0])+' svuotata.':kk.length+' posizioni svuotate.')+(q.size?' Attenzione: '+conta(q.size,'programma la usa','programmi le usano')+': '+[...q].slice(0,5).map(i=>i+1+' '+nomeProg(i)).join(', ')+(q.size>5?'…':'')+'.':''),q.size?'bad':'ok');
+ say('ml',(kk.length===1?nomeK(kk[0])+T(' svuotata.'):kk.length+T(' posizioni svuotate.'))+(q.size?T(' Attenzione: ')+conta(q.size,T('programma la usa'),T('programmi le usano'))+': '+[...q].slice(0,5).map(i=>i+1+' '+nomeProg(i)).join(', ')+(q.size>5?'…':'')+'.':''),q.size?'bad':'ok');
 };
-$('lu').onclick=()=>{lib=passato.pop();disegna();say('ml','Annullata l’ultima modifica.')};
+$('lu').onclick=()=>{lib=passato.pop();disegna();say('ml',T('Annullata l’ultima modifica.'))};
 $('lr').onclick=async()=>{
- if(modifiche().n&&!confirm('Ci sono modifiche non ancora scritte. Leggendo di nuovo il prologue si perdono. Continuo?'))return;
+ if(modifiche().n&&!confirm(T('Ci sono modifiche non ancora scritte. Leggendo di nuovo il prologue si perdono. Continuo?')))return;
  try{await lavora('lbar','ml',async()=>{await collega();const o=await leggiTutto(passo('lbar','ml'));orig=daBackup(o);orig.grezzo=o;lib=clona(orig);passato=[];sel.u.clear();sel.p.clear();disegna();
-  say('ml','Letti '+NP+' programmi e '+conta(o.unita.length+(o.senzaCodice?.length||0),'unità logue','unità logue')+'.'+spezzate(o),o.senzaCodice?'bad':'ok')})}
- catch(e){say('ml',e.message+' Sul prologue non è cambiato niente.','bad')}
+  say('ml',T('Letti ')+NP+T(' programmi e ')+conta(o.unita.length+(o.senzaCodice?.length||0),T('unità logue'),T('unità logue#'))+'.'+spezzate(o),o.senzaCodice?'bad':'ok')})}
+ catch(e){say('ml',e.message+T(' Sul prologue non è cambiato niente.'),'bad')}
 };
 $('lw').onclick=async()=>{
- const m=modifiche(),es=nuovoEsito(),t=[m.s.length&&'scambiare '+conta(m.s.length,'coppia di posizioni','coppie di posizioni'),m.v.length&&'svuotare '+conta(m.v.length,'posizione','posizioni'),m.u.length&&'scrivere '+conta(m.u.length,'unità','unità'),m.p.length&&'scrivere '+conta(m.p.length,'programma','programmi'),m.q.length&&'aggiornare '+conta(m.q.length,'sequenza','sequenze'),m.l&&'aggiornare i Live Set'].filter(Boolean).join(', ');
+ const m=modifiche(),es=nuovoEsito(),t=[m.s.length&&T('scambiare ')+conta(m.s.length,T('coppia di posizioni'),T('coppie di posizioni')),m.v.length&&T('svuotare ')+conta(m.v.length,T('posizione'),T('posizioni')),m.u.length&&T('scrivere ')+conta(m.u.length,T('unità'),T('unità#')),m.p.length&&T('scrivere ')+conta(m.p.length,T('programma'),T('programmi')),m.q.length&&T('aggiornare ')+conta(m.q.length,T('sequenza'),T('sequenze')),m.l&&T('aggiornare i Live Set')].filter(Boolean).join(', ');
  const restano=new Set(Object.values(lib.u)),perse=Object.values(orig.u).filter(u=>!u.dati&&!restano.has(u));
- if(!confirm('Sul prologue sto per '+t+'.\n\nPrima scarico un backup di com’è ora.'+(perse.length?'\n\nAttenzione, nel backup manca il codice di: '+perse.map(u=>u.nome).join(', ')+'.':'')+'\n\nNon spegnere e non staccare il cavo fino al messaggio finale.'))return;
+ if(!confirm(T('Sul prologue sto per ')+t+T('.\n\nPrima scarico un backup di com’è ora.')+(perse.length?T('\n\nAttenzione, nel backup manca il codice di: ')+perse.map(u=>u.nome).join(', ')+'.':'')+T('\n\nNon spegnere e non staccare il cavo fino al messaggio finale.')))return;
  try{await lavora('lbar','ml',async()=>{
-  await collega();const pr=passo('lbar','ml');pr(0,'Controllo che il prologue non sia cambiato');
-  const diverso=()=>Error('Il prologue è cambiato dopo la lettura: rileggilo e ripeti le modifiche.');
+  await collega();const pr=passo('lbar','ml');pr(0,T('Controllo che il prologue non sia cambiato'));
+  const diverso=()=>Error(T('Il prologue è cambiato dopo la lettura: rileggilo e ripeti le modifiche.'));
   for(const q of [...m.v,...m.u,...m.s.flatMap(x=>[{modulo:x.modulo,posizione:x.a},{modulo:x.modulo,posizione:x.b}])]){const a=orig.u[q.modulo+'/'+q.posizione],x=await leggi([0x19,q.modulo,q.posizione],0x49);if(!a!==!x||a&&(a.dati?!same(x,un64(a.dati).subarray(0,x.length)):nomeU(x)!==a.nome))throw diverso()}
   for(const [i] of m.p)if(b64(await leggiP(i))!==orig.p[i])throw diverso();
   for(const [i] of m.q){const x=await leggiS(i);if((x?b64(x):undefined)!==orig.q[i])throw diverso()}
-  await scarica(orig.grezzo,'Prologue_prima_del_librarian');await applica(m,pr,es);
+  await scarica(orig.grezzo,T('Prologue_prima_del_librarian'));await applica(m,pr,es);
   const g=orig.grezzo;orig=clona(lib);orig.grezzo={...g,creato:new Date().toISOString(),programmi:lib.p.slice(),...g.sequenze?{sequenze:{...lib.q}}:{},liveset:lib.l,unita:[],senzaCodice:[]};
   for(const [k,u] of Object.entries(lib.u))(u.dati?orig.grezzo.unita:orig.grezzo.senzaCodice).push({modulo:modulo(k),posizione:posto(k),nome:u.nome,...u.dati?{dati:u.dati}:{}});if(!orig.grezzo.senzaCodice.length)delete orig.grezzo.senzaCodice;
-  passato=[];disegna();log('Librarian, scritto e verificato: '+elenca(es));say('ml','Fatto. Scritti e riletti: '+elenca(es)+'.'+corte(es),'ok');
- })}catch(e){const s=scrivo;scrivo=false;if(s){lib=orig=null;passato=[];disegna()}say('ml',e.message+(s?(elenca(es)?' Già scritti e verificati: '+elenca(es)+'.':'')+' Leggi di nuovo il prologue per vedere che cosa manca. Il backup di prima è nei download.':' Non è stato scritto niente.'),'bad')}
+  passato=[];disegna();log(T('Librarian, scritto e verificato: ')+elenca(es));say('ml',T('Fatto. Scritti e riletti: ')+elenca(es)+'.'+corte(es),'ok');
+ })}catch(e){const s=scrivo;scrivo=false;if(s){lib=orig=null;passato=[];disegna()}say('ml',e.message+(s?(elenca(es)?T(' Già scritti e verificati: ')+elenca(es)+'.':'')+T(' Leggi di nuovo il prologue per vedere che cosa manca. Il backup di prima è nei download.'):T(' Non è stato scritto niente.')),'bad')}
 };
 
 // ---- disegno
@@ -752,25 +756,25 @@ $('pl').addEventListener('drop',async e=>{
 for(const [b,v] of [['gu','u'],['gp','p'],['gl','l']])$(b).onclick=()=>{vista=v;disegna()};
 $('lh').oninput=()=>disegnaP();
 function disegnaU(){
- const q=usati();$('vu').replaceChildren(...[4,1,2,3].map(m=>{const d=document.createElement('div'),h=document.createElement('h3'),l=document.createElement('ul');h.textContent={4:'Oscillatori',1:'Modulazione',2:'Delay',3:'Riverbero'}[m];l.className='lista';l.setAttribute('role','listbox');l.setAttribute('aria-label',h.textContent);
-  for(let s=0;s<MOD[m][1];s++){const k=m+'/'+s,u=lib.u[k],n=q[k]?.length||0,x=voce('u',k,s+1,u?u.nome:'vuota',[u&&(u.dati?infoU(u.dati):'solo nome'),n&&(u?'in ':'richiamata da ')+conta(n,'programma','programmi')].filter(Boolean).join(' · '),(u?'':'vuoto')+(u?.dati!==orig.u[k]?.dati||!u!==!orig.u[k]?' mod':''));x.draggable=true;if(n)x.title=q[k].slice(0,20).map(i=>i+1+' '+nomeProg(i)).join('\n');l.append(x)}
+ const q=usati();$('vu').replaceChildren(...[4,1,2,3].map(m=>{const d=document.createElement('div'),h=document.createElement('h3'),l=document.createElement('ul');h.textContent={4:T('Oscillatori'),1:T('Modulazione'),2:'Delay',3:T('Riverbero')}[m];l.className='lista';l.setAttribute('role','listbox');l.setAttribute('aria-label',h.textContent);
+  for(let s=0;s<MOD[m][1];s++){const k=m+'/'+s,u=lib.u[k],n=q[k]?.length||0,x=voce('u',k,s+1,u?u.nome:T('vuota'),[u&&(u.dati?infoU(u.dati):T('solo nome')),n&&(u?T('in '):T('richiamata da '))+conta(n,T('programma'),T('programmi'))].filter(Boolean).join(' · '),(u?'':'vuoto')+(u?.dati!==orig.u[k]?.dati||!u!==!orig.u[k]?' mod':''));x.draggable=true;if(n)x.title=q[k].slice(0,20).map(i=>i+1+' '+nomeProg(i)).join('\n');l.append(x)}
   d.append(h,l);return d}));
 }
 function disegnaP(){
- const c=$('lh').value.trim().toLowerCase(),y=$('pl2').scrollTop,el=[];lib.p.forEach((t,i)=>{const d=un64(t),n=nomeP(d);if(c&&!n.toLowerCase().includes(c)&&String(i+1)!==c)return;const us=[4,1,2,3].flatMap(m=>[...new Set(richiami(d,m).map(([o,b])=>d[o]-b))].map(s=>lib.u[m+'/'+s]?.nome||MOD[m][0]+' '+(s+1)+' vuota'));if(lib.q[i])us.push('sequenza');const x=voce('p',i,i+1,n,us.join(', '),t!==orig.p[i]||lib.q[i]!==orig.q[i]?'mod':'');x.draggable=true;el.push(x)});
+ const c=$('lh').value.trim().toLowerCase(),y=$('pl2').scrollTop,el=[];lib.p.forEach((t,i)=>{const d=un64(t),n=nomeP(d);if(c&&!n.toLowerCase().includes(c)&&String(i+1)!==c)return;const us=[4,1,2,3].flatMap(m=>[...new Set(richiami(d,m).map(([o,b])=>d[o]-b))].map(s=>lib.u[m+'/'+s]?.nome||MOD[m][0]+' '+(s+1)+T(' vuota')));if(lib.q[i])us.push(T('sequenza'));const x=voce('p',i,i+1,n,us.join(', '),t!==orig.p[i]||lib.q[i]!==orig.q[i]?'mod':'');x.draggable=true;el.push(x)});
  $('pl2').replaceChildren(...el);$('pl2').scrollTop=y;
 }
 function disegnaL(){
- $('vl').replaceChildren(...refLS().map((r,b)=>{const d=document.createElement('div'),h=document.createElement('h3');h.textContent='Banco '+'ABCD'[b];d.append(h);r.forEach((n,i)=>{const l=document.createElement('label'),x=document.createElement('input'),o=document.createElement('output');x.type='number';x.min=1;x.max=NP;x.value=n<NP?n+1:'';x.placeholder='–';x.setAttribute('aria-label','Banco '+'ABCD'[b]+', tasto '+(i+1));o.textContent=n<NP?nomeProg(n):'';x.onchange=()=>{const v=x.value===''?NP+1:x.valueAsNumber;if(!(Number.isInteger(v)&&v>0&&v<=NP+1&&(v<=NP||x.value===''))){x.value=n<NP?n+1:'';return}cambia(()=>metteLS(b,i,v-1))};const w=document.createElement('span');w.textContent=i+1;l.append(w,x,o);d.append(l)});return d}));
+ $('vl').replaceChildren(...refLS().map((r,b)=>{const d=document.createElement('div'),h=document.createElement('h3');h.textContent=T('Banco ')+'ABCD'[b];d.append(h);r.forEach((n,i)=>{const l=document.createElement('label'),x=document.createElement('input'),o=document.createElement('output');x.type='number';x.min=1;x.max=NP;x.value=n<NP?n+1:'';x.placeholder='–';x.setAttribute('aria-label',T('Banco ')+'ABCD'[b]+T(', tasto ')+(i+1));o.textContent=n<NP?nomeProg(n):'';x.onchange=()=>{const v=x.value===''?NP+1:x.valueAsNumber;if(!(Number.isInteger(v)&&v>0&&v<=NP+1&&(v<=NP||x.value===''))){x.value=n<NP?n+1:'';return}cambia(()=>metteLS(b,i,v-1))};const w=document.createElement('span');w.textContent=i+1;l.append(w,x,o);d.append(l)});return d}));
 }
 function disegnaBarra(){
  const m=modifiche(),n=vista==='l'?0:sel[vista].size,k=n===1?una(vista):null,u=vista==='u'&&k?lib?.u[k]:null,off=busy||!lib;
- $('lr').disabled=$('lf').disabled=busy;$('lu').disabled=off||!passato.length;$('lw').disabled=off||!m.n;$('lw').textContent=m.n?'Scrivi sul prologue ('+conta(m.n,'modifica','modifiche')+')':'Scrivi sul prologue';$('lw').classList.toggle('main',!!m.n);
+ $('lr').disabled=$('lf').disabled=busy;$('lu').disabled=off||!passato.length;$('lw').disabled=off||!m.n;$('lw').textContent=m.n?T('Scrivi sul prologue (')+conta(m.n,T('modifica'),T('modifiche'))+')':T('Scrivi sul prologue');$('lw').classList.toggle('main',!!m.n);
  $('le').disabled=off||!n||vista==='u'&&![...sel.u].some(k=>lib.u[k]?.dati);$('lc').disabled=off||n!==1;$('ln').disabled=off||vista!=='p'||n!==1;$('ld').disabled=off||vista!=='u'||![...sel.u].some(k=>lib.u[k]);
  $('ls').disabled=off||n!==1;$('lk').disabled=off||n!==1||vista==='u'&&!u?.dati;$('lq').max=vista==='u'&&k?MOD[modulo(k)][1]:NP;$('tp').disabled=off||!sel.t.size;$('tt').disabled=$('tc').disabled=busy;
 }
 function disegna(){
- $('lt').hidden=!vassoio.length;$('tl2').replaceChildren(...vassoio.map((v,i)=>voce('t',i,v.t==='p'?'Prog.':['','Mod.','Delay','Riv.','Osc.'][v.m],v.nome,v.da)));
+ $('lt').hidden=!vassoio.length;$('tl2').replaceChildren(...vassoio.map((v,i)=>voce('t',i,v.t==='p'?'Prog.':['','Mod.','Delay',T('Riv.'),'Osc.'][v.m],v.nome,v.da)));
  $('lv').hidden=!lib;
  if(lib){for(const [b,v,d] of [['gu','u','vu'],['gp','p','vp'],['gl','l','vl']]){$(b).setAttribute('aria-pressed',vista===v);$(d).hidden=vista!==v}
   $('lb').hidden=vista==='l';$('ln').hidden=$('lh').hidden=$('lz').hidden=vista!=='p';$('ld').hidden=vista!=='u';$('su').hidden=vista!=='u';$('sp').hidden=vista!=='p';({u:disegnaU,p:disegnaP,l:disegnaL})[vista]()}
@@ -781,11 +785,28 @@ const SCHEDE=[['tl','pl'],['tb','pb'],['tr','pr'],['tf','pf']];
 for(const [t,p] of SCHEDE)$(t).onclick=()=>{for(const [a,b] of SCHEDE){$(b).hidden=b!==p;$(a).setAttribute('aria-selected',a===t)}};
 
 addEventListener('beforeunload',e=>{if(scrivo||modifiche().n){e.preventDefault();e.returnValue=''}});
-$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('log').textContent],{type:'text/plain'}));a.download='prologue_registro.txt';a.click()};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('log').textContent],{type:'text/plain'}));a.download=T('prologue_registro.txt');a.click()};
 disegna();
-const carica=f=>prepara(f).then(c=>{$('kf').hidden=c;say('m1',c?'File integri. Tutti i 768 blocchi controllati.':'Librarian, backup e ripristino funzionano anche senza il file Korg.',c?'ok':'');ui()},e=>{log(e.message);say('m1',e.message,'bad');ui()});
+// ---- lingua
+const fissi=[],attr=[],tabelle=[[NOME,{...NOME}],[ERR,{...ERR}],[NAK,{...NAK}],[NPARTI,{...NPARTI}]],moduli=Object.fromEntries(Object.entries(MOD).map(([k,v])=>[k,v[0]]));
+for(const e of document.querySelectorAll('main *:not(script):not(kbd)')){
+ const t=e.innerHTML.trim();if(t in EN&&!e.matches('.msg,#bk,#lw,#go'))fissi.push([e,t]);
+ for(const a of ['aria-label','placeholder']){const v=e.getAttribute(a);if(v in EN)attr.push([e,a,v])}
+}
+function lingua(l){
+ const inversa=Object.fromEntries(Object.entries(EN).map(([a,b])=>[b,a])),msg=[...document.querySelectorAll('.msg')].map(e=>[e,L==='en'?inversa[e.textContent]:e.textContent]);
+ L=l;document.documentElement.lang=l;$('li').setAttribute('aria-pressed',l==='it');$('len').setAttribute('aria-pressed',l==='en');
+ for(const [e,t] of fissi)e.innerHTML=T(t);for(const [e,a,v] of attr)e.setAttribute(a,T(v));
+ for(const [o,v] of tabelle)for(const k in v)o[k]=T(v[k]);for(const k in MOD)MOD[k][0]=T(moduli[k]);
+ for(const [e,t] of msg)if(t in EN)e.textContent=T(t); // gli esiti composti restano nella lingua in cui sono nati
+ if(nd?.vl!==undefined)dicoFw();disegna();ui();
+}
+for(const [b,l] of [['li','it'],['len','en']])$(b).onclick=()=>{lingua(l);try{localStorage.setItem('prologue-lab-lingua',l)}catch{}};
+{let l=new URLSearchParams(location.search).get('lang');if(l!=='it'&&l!=='en')try{l=localStorage.getItem('prologue-lab-lingua')}catch{}
+ lingua(l==='it'||l==='en'?l:/^it\b/i.test(navigator.language)?'it':'en')}
+const carica=f=>prepara(f).then(c=>{$('kf').hidden=c;say('m1',c?T('File integri. Tutti i 768 blocchi controllati.'):T('Librarian, backup e ripristino funzionano anche senza il file Korg.'),c?'ok':'');ui()},e=>{log(e.message);say('m1',e.message,'bad');ui()});
 $('kb').onclick=()=>$('ki').click();
-$('ki').onchange=()=>{const f=$('ki').files[0];$('ki').value='';if(f){say('m1','Controllo del file…');carica(f)}};
+$('ki').onchange=()=>{const f=$('ki').files[0];$('ki').value='';if(f){say('m1',T('Controllo del file…'));carica(f)}};
 carica();
 ui();
 </script></body></html>

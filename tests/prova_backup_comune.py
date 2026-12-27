@@ -45,7 +45,7 @@ def unita_flash(p):
 def ultimo(p, t):
     i = max(i for i in range(0x160000, 0x162000, 16) if p.ext[i:i + 4] == t); return bytes(p.ext[i:i + 32])
 async def nuova(br, st, **kw):
-    c = await br.new_context(viewport=kw.get('vp', {'width': 900, 'height': 1100}), color_scheme=kw.get('cs', 'light'), accept_downloads=True); pg = await c.new_page(); errs = []
+    c = await br.new_context(locale='it-IT', viewport=kw.get('vp', {'width': 900, 'height': 1100}), color_scheme=kw.get('cs', 'light'), accept_downloads=True); pg = await c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: asyncio.ensure_future(d.accept())); st['file'] = []; st['t'] = time.time()
     async def dl(d): f = OUT / d.suggested_filename; await d.save_as(f); st['file'].append(f)
     pg.on('download', lambda d: asyncio.ensure_future(dl(d)))

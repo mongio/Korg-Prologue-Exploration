@@ -1,6 +1,8 @@
 # Prologue Lab 1.4
 
-> La 1.4 è verificata solo in emulazione. La 1.3 funziona su un solo prologue-8, con prove ancora brevi.
+*[English](en/PROLOGUE_LAB_1.md)*
+
+> La 1.4 funziona su un solo prologue-8, con prove ancora brevi. Il resto è verificato in emulazione.
 
 Codice in `firmware/`: `prologue_lab.c` (funzioni), `innesti.S` (raccordi), `korg.h` (mappa), `lab.ld` (posizione). Occupa 0x08072AC0 in poi; le variabili stanno in SDRAM a 0xC07F0000. `tools/compila.py` elenca ogni punto modificato con il valore Korg atteso.
 

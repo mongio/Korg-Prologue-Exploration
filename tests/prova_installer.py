@@ -6,7 +6,7 @@ from bootloader_virtuale import Boot,ORIG
 T=(R/'build/prologue_LAB1.4_2.11.vsb').read_bytes(); K=ORIG[0x100:0x80100]
 from finto_midi import FAKE,MAC,ALT
 async def nuova(br,st,nomi=MAC,**kw):
-    c=await br.new_context(viewport=kw.get('vp',{'width':900,'height':1100}),color_scheme=kw.get('cs','light')); pg=await c.new_page(); errs=[]
+    c=await br.new_context(locale='it-IT', viewport=kw.get('vp',{'width':900,'height':1100}),color_scheme=kw.get('cs','light')); pg=await c.new_page(); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('dialog',lambda d:asyncio.ensure_future(d.accept()))
     async def bm(cable,m):
         st['n']=st.get('n',0)+1

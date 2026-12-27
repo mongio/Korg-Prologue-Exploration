@@ -1,12 +1,14 @@
 # Korg Prologue Exploration
 
+*[English below](#in-english)*
+
 Studio del firmware di sistema del **Korg prologue** (8 e 16 voci, versione 2.10) per aggiungere funzioni nuove senza togliere niente di quelle originali.
 
-> **Stato: sperimentale.** Prologue Lab 1.4 è verificato solo in emulazione. La 1.3 è installata e funziona su un solo prologue-8, con sistema 2.10 e un Mac, dopo prove ancora brevi. Una scrittura del firmware andata male può rendere inutilizzabile lo strumento. Usalo solo se accetti questo rischio.
+> **Stato: sperimentale.** Prologue Lab 1.4 è installato e funziona su un solo prologue-8, con sistema 2.10 e un Mac, dopo prove ancora brevi. Il resto è verificato in emulazione. Una scrittura del firmware andata male può rendere inutilizzabile lo strumento. Usalo solo se accetti questo rischio.
 
 Il repository **non contiene firmware Korg**. Gli strumenti lavorano sul file ufficiale che ognuno scarica da Korg.
 
-**[Apri Prologue Lab nel browser](https://mongio.github.io/Editor-Lab/prologue-lab/1.4/)**: librarian, backup e installer per Chrome, su Mac o PC. Per installare serve il file ufficiale Korg 2.10, che scegli tu.
+**[Apri Prologue Lab nel browser](https://mongio.github.io/Editor-Lab/prologue-lab/1.4/)**: librarian, backup e installer per Chrome, su Mac o PC. Per installare serve il file ufficiale Korg 2.10, che scegli tu. La pagina è in italiano e in inglese.
 
 ## Obiettivi
 
@@ -16,7 +18,7 @@ Il repository **non contiene firmware Korg**. Gli strumenti lavorano sul file uf
 - **Sequencer** ispirato a quello del minilogue xd.
 - **Pagina web** con installer e librarian, unità logue comprese.
 
-La prima versione con queste funzioni è [Prologue Lab 1](docs/PROLOGUE_LAB_1.md). La bitimbricità è ancora da fare.
+Tutto questo è in [Prologue Lab 1](docs/PROLOGUE_LAB_1.md).
 
 **Prima di installare** fai un [backup completo dal Mac](docs/BACKUP_DAL_MAC.md): con il firmware Korg il browser da solo non riceve le unità logue.
 
@@ -56,6 +58,22 @@ Si costruiscono Prologue Lab 1.4 e una build di prova che cambia **una sola scri
 
 ## In English
 
-Research on the Korg prologue 2.10 system firmware, aimed at adding features without removing any stock ones. **Prologue Lab 1.4 has only been run in emulation; 1.3 runs on a single prologue-8**, with short sessions so far. Everything else is checked against Korg's own bootloader running in emulation. No Korg firmware is included: the tools patch the official file you download yourself. With the stock firmware, Chrome on macOS receives long unit dumps truncated: `mac/Leggi-unita-prologue.command` reads them through CoreMIDI, so you can make a full backup before updating. The [browser page](https://mongio.github.io/Editor-Lab/prologue-lab/1.4/) (librarian, backup, installer) asks you for Korg's own 2.10 updater ZIP. Page and documentation are in Italian.
+Research on the **Korg prologue** 2.10 system firmware (8 and 16 voices), aimed at adding features without removing any stock ones.
+
+> **Experimental.** Prologue Lab 1.4 runs on a single prologue-8 with system 2.10 and a Mac, in short sessions so far. Everything else is checked in emulation, against Korg's own code. A failed firmware write can leave the instrument unusable. Use it only if you accept that risk.
+
+**[Open Prologue Lab in your browser](https://mongio.github.io/Editor-Lab/prologue-lab/1.4/?lang=en)**: librarian, backup and installer for Chrome, on a Mac or PC, in English and Italian.
+
+It adds a 64-step sequencer with motion, pitch bend and modulation saved in every program, MIDI output for sequence and arpeggiator, HOLD modes with a note limit, ten more arpeggio types, and prologue-16-style commands for the two timbres.
+
+- [Commands](docs/en/PROLOGUE_LAB_1.md)
+- [Installation and recovery](docs/en/INSTALLATION.md)
+- [Full backup from a Mac](docs/en/BACKUP_FROM_MAC.md): **do this first**. With the stock firmware, the browser alone cannot receive logue units.
+
+This repository contains **no Korg firmware**. The tools work on the official 2.10 file that you download from Korg yourself. Calibration, service menus, bootloader, logue SDK tables, and voice and panel firmware are never touched. The technical notes are in Italian.
+
+Personal, independent project, not affiliated with Korg. Korg, prologue, minilogue xd and NTS-1 are trademarks of their respective owners.
+
+---
 
 Progetto personale e indipendente, non legato a Korg. Korg, prologue, minilogue xd e NTS-1 sono marchi dei rispettivi proprietari.

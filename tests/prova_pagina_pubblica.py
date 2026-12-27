@@ -30,7 +30,7 @@ async def principale():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
         async def apri(st, **kw):
-            c = await br.new_context(viewport=kw.get('vp', {'width': 900, 'height': 1000}), color_scheme=kw.get('cs', 'light')); pg = await c.new_page(); er = []; pg.on('pageerror', lambda e: er.append(str(e))); pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+            c = await br.new_context(locale='it-IT', viewport=kw.get('vp', {'width': 900, 'height': 1000}), color_scheme=kw.get('cs', 'light')); pg = await c.new_page(); er = []; pg.on('pageerror', lambda e: er.append(str(e))); pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
             async def bm(cable, m): return [[c, list(b)] for c, b in st['dev'].midi(cable, m)]
             await pg.expose_function('bootMidi', bm); await pg.add_init_script('window.__nomi=' + json.dumps(MAC) + ';' + FAKE)
             await pg.goto('http://localhost:%d/Prologue-Lab-1.4.html' % srv.server_port); await pg.wait_for_function("document.querySelector('#m1').textContent.startsWith('Librarian')"); await pg.click('#tf'); return pg, er

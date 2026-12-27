@@ -26,7 +26,9 @@ def main():
     ritorno = costruisci(korg, [])          # per l'updater Korg, che rifiuta di ricaricare la stessa versione
     lab = costruisci(korg, compila.modifiche(korg))
     pagina = (RADICE / 'installer' / 'modello.html').read_text(encoding='utf-8')
-    for segno, valore in (('@@SHA@@', json.dumps({'orig': sha(korg), 'prova': sha(prova), 'lab': sha(lab)})),
+    inglese = json.dumps(json.loads((RADICE / 'installer' / 'inglese.json').read_text(encoding='utf-8')), ensure_ascii=False, separators=(',', ':'))
+    for segno, valore in (('@@EN@@', inglese),
+                          ('@@SHA@@', json.dumps({'orig': sha(korg), 'prova': sha(prova), 'lab': sha(lab)})),
                           ('@@PATCH@@', json.dumps({'prova': tratti(korg, prova), 'lab': tratti(korg, lab)}, separators=(',', ':')))):
         assert pagina.count(segno) == 1, segno
         pagina = pagina.replace(segno, valore)

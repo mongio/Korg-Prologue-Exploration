@@ -1,5 +1,7 @@
 # Installazione e recupero
 
+*[English](en/INSTALLATION.md)*
+
 > Riuscita su un prologue-8, da Mac con Chrome.
 
 Apri in **Chrome**, su Mac o PC, la [pagina Prologue Lab](https://mongio.github.io/Editor-Lab/prologue-lab/1.4/). Puoi anche scaricarla e usarla senza rete.
@@ -30,4 +32,4 @@ Non usare [5] o [6] insieme a [EXIT] + [SHIFT]: avviano l'aggiornamento di voci 
 
 ## Cosa è stato provato
 
-Su un prologue-8 vero: installazione di Prologue Lab 1.1 da Korg 2.10 e poi della 1.2 e della 1.3. La 1.4 è provata solo in emulazione. Le installazioni sono state fatte con la versione personale della pagina, che contiene già il file Korg. La scelta del file Korg è provata in Chrome e in emulazione. In emulazione, contro il bootloader Korg: installazione, ritorno all'originale, blocco danneggiato, cavo staccato e recupero. Restano fuori USB elettrico, alimentazione, memoria reale e pannello.
+Su un prologue-8 vero: installazione di Prologue Lab 1.1 da Korg 2.10 e poi della 1.2, della 1.3 e della 1.4. Le installazioni sono state fatte con la versione personale della pagina, che contiene già il file Korg. La scelta del file Korg è provata in Chrome e in emulazione. In emulazione, contro il bootloader Korg: installazione, ritorno all'originale, blocco danneggiato, cavo staccato e recupero. Restano fuori USB elettrico, alimentazione, memoria reale e pannello.
