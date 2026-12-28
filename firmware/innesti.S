@@ -165,3 +165,21 @@ FN i_errore
   bl mt_togli
   pop {r0, lr}
   b.w K_PULISCI
+/* ---- PGM FETCH: il programma scelto per il Sub sta a 0xC079E6A0 dopo K_PRENDI ---- */
+FN i_prendi
+  push {r4, lr}
+  bl K_PRENDI
+  ldr r0, =0xc079e6a0
+  bl fx_presi
+  pop {r4, pc}
+FN i_ridai
+  push {r4, lr}
+  bl K_RIDAI
+  bl fx_ridati
+  pop {r4, pc}
+FN i_entra
+  push {r0, lr}
+  bl fx_inizio
+  pop {r0, lr}
+  b.w K_ENTRA
+  .ltorg

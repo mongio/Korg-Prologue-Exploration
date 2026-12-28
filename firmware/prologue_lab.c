@@ -5,6 +5,7 @@
 #define STEP 64
 #define NOTE 8
 #define KNOB 8                                         /* corsie per i knob */
+#define FX_N 24                                        /* byte del programma che descrivono gli effetti, vedi fx_dove */
 #define CORSIE 10                                      /* piu le due rotelle: 8 bend, 9 modulation */
 #define ROTELLE 0xf0                                   /* numero di parametro delle rotelle: 0xf0, 0xf1 */
 #define SUBS 4
@@ -19,6 +20,8 @@ struct corsia { volatile u8 usata, par, timbri, calda, via; u8 applicata; u16 re
 struct seq {
   volatile u8 lun, ris, dir, dest, morbido, motion, quant; volatile s8 swing; volatile u8 gate; volatile u32 attivi[2];
   struct passo p[STEP]; struct corsia c[CORSIE];
+  /* effetti dell'altro timbro: noti = 1 se si conoscono; da_sub bit 0 MOD, bit 1 DELAY/REVERB: quelli in uso vengono dal Sub */
+  u8 noti, da_sub, fx[FX_N];
 };
 struct evento { u8 par, timbri; u16 v; };
 struct suona { u8 on, n, parti; u32 fine; };
@@ -67,6 +70,12 @@ struct stato {
   /* archivio */
   volatile u8 archivio, scrivendo, esito, trasporto, opzioni;    /* trasporto: Start e Stop MIDI ascoltati */
   u8 usati[64]; u32 t_opzioni, pacco[340], settore[1024];
+  /* effetti all'inizio di PGM FETCH, da rimettere se si annulla */
+  u8 fx_salvo, fx_noti, fx_da, fx_altri[FX_N], fx_uso[FX_N];
+  /* editor: parametri dalla pagina, e quello appena cambiato da mostrare nella riga in basso */
+  volatile u8 ed_in, ed_out; volatile u16 ed_id[32], ed_v[32]; char ed_a[14], ed_b[12]; u32 t_ed;
+  /* cambio di programma in PLAY: la posizione va avanti in silenzio */
+  volatile u8 muto; u32 saltati;
   volatile u8 mt;                                      /* MT forse ancora sul display: da togliere */
   /* misuratore di carico: scritto dal compito audio, letto dalla pagina */
   volatile u8 azzera; u32 au_da, au_vuoto, t_suono; struct carico car;
@@ -301,7 +310,7 @@ static void pausa(void) {
   for (u32 i = 0; i < Q->p[S->accordo].num; i++) Q->p[S->accordo].n[i].gate = 54 + 72 * S->lega;
 }
 static void ferma(void) {
-  finita(); zitte(); S->play = S->rec = S->attesa = S->avviato = S->cancella = S->passi = 0; S->passo = S->t = 0;
+  finita(); zitte(); S->muto = 0; S->play = S->rec = S->attesa = S->avviato = S->cancella = S->passi = 0; S->passo = S->t = 0;
   for (u32 i = 0; i < 24; i++) if (S->a[i].on) chiudi(S->a[i].n);
   for (u32 i = 0; i < CORSIE; i++) Q->c[i].calda = 0;
 }
@@ -311,17 +320,33 @@ static int vuota(const struct seq *q) {
   for (u32 i = 0; i < CORSIE; i++) if (q->c[i].usata && !q->c[i].via) return 0;
   return 1;
 }
+/* cambio di programma in PLAY: si tace, ma il tempo continua. Poi la sequenza nuova prosegue dallo stesso punto */
+static void tace(void) {
+  zitte(); S->rec = S->attesa = S->cancella = S->passi = 0; S->muto = 1; S->saltati = 0;
+  for (u32 i = 0; i < 24; i++) S->a[i].on = 0;
+  for (u32 i = 0; i < CORSIE; i++) Q->c[i].calda = 0;
+}
+static void riprendi(u32 luogo, u32 gia) {
+  u32 d = durata(), n = Q->lun ? Q->lun : 1, t = luogo % d, u = S->saltati < t ? t - S->saltati : 0;
+  S->muto = 0; if (!gia) return;                       /* non era ancora partita: comincera dal primo passo */
+  S->passo = luogo / d % n; S->t = t; S->verso = 0; S->dopo = prossimo(S->passo);
+  if (S->saltati) for (; u <= t; u++) suona_note(S->passo, u, 0, 0);      /* cio che e caduto durante il caricamento, subito */
+  svuota();
+}
 /* chiamata a ogni giro del compito del suono */
 static void giro_tasti(void);
 USA void suono(void) {
   if (!pronto()) return;
   giro_tasti();
-  if (S->c_stop) { S->c_stop = 0; ferma(); }
+  if (S->c_stop) { S->c_stop = 0; if (S->riparti) tace(); else ferma(); }
   if (S->c_cambia) {                                   /* la sequenza del nuovo programma e pronta nell'altro banco */
-    ferma(); Q = &S->banco[Q == &S->banco[0]];
+    u32 segue = S->riparti && S->play, luogo = S->passo * durata() + S->t, gia = S->avviato;
+    if (!segue) ferma();
+    Q = &S->banco[Q == &S->banco[0]];
     for (u32 i = 0; i < 4; i++) S->tasti[i] = 0;
     S->sporca = S->colma = S->blocco = S->pagina = S->qui = 0;
-    if (S->riparti && !vuota(Q)) S->play = 1;
+    if (segue) riprendi(luogo, gia);
+    else if (S->riparti && !vuota(Q)) S->play = 1;
     S->riparti = S->c_midi = S->c_play = S->c_note = S->c_motion = S->fermo = 0; S->c_cambia = 0;
   }
   if (S->fermo) S->c_play = 0;
@@ -399,6 +424,7 @@ USA void tick(void) {
   } else if (S->t + 1u >= d) { S->t = 0; S->passo = S->dopo; S->dopo = prossimo(S->passo); }
   else S->t++;
   if (!S->t && S->rec && S->cancella) { Q->p[S->passo].num = 0; S->sporca = 1; }
+  if (S->muto) { S->saltati++; svuota(); return; }
   suona_note(S->passo, S->t, 0, inizio);
   suona_note(S->dopo, S->t, 1, 0);
   if (!(S->t % (d / SUBS))) punto_motion();
@@ -615,7 +641,9 @@ static void ciclo_hold(void) {
   u32 h = S->hold == 2 ? 0 : S->hold + 1;
   if (h == 1) for (u32 n = 0; n < 128; n++) if (S->giu[n]) S->tenuta[n] = 1;
   if (h) S->hold = h; else hold_spento();
-  mostra(h == 1 ? "HOLD +/-" : h == 2 ? "HOLD +" : "HOLD OFF");
+  char *d = metti(S->testo, h == 1 ? "HOLD +/-" : h == 2 ? "HOLD +" : "HOLD OFF");
+  if (h && S->tenute < TENUTE) { *d++ = ' '; numero(d, S->tenute); }
+  mostra(S->testo);
 }
 static void mostra_passo(u32 p) { numero(metti(S->testo, "Step "), p + 1); mostra(S->testo); }
 static void tasto_seq(u32 c) {
@@ -857,6 +885,7 @@ static u32 impacca(const struct seq *q, u8 *d, u32 s) {
       prima = v;
     }
   }
+  if (q->noti) { metti_bit(&b, 0xe5, 8); metti_bit(&b, q->da_sub, 2); for (u32 i = 0; i < FX_N; i++) metti_bit(&b, q->fx[i], 8); }   /* in coda: le versioni fino alla 1.6 si fermano prima */
   return (b.pos + 7) >> 3;
 }
 #define LIMITE (POSTO - 4)
@@ -877,6 +906,13 @@ static void iniziale(struct seq *q) {
   u8 *d = (u8 *)q;
   for (u32 i = 0; i < sizeof *q; i++) ((volatile u8 *)d)[i] = 0;
   q->lun = 16; q->ris = 2; q->gate = 100; q->motion = q->morbido = q->quant = 1; q->attivi[0] = q->attivi[1] = ~0u;
+}
+/* i valori arrivano dalla flash o dal computer: fuori dai limiti Korg non si usano */
+static u32 fx_u16(const u8 *f, u32 i) { return f[i] | f[i + 1] << 8; }
+static u32 fx_buoni(const u8 *f) {
+  for (u32 i = 5; i < 10; i++) if (f[i] > 15) return 0;
+  return f[0] - 1u < 5 && fx_u16(f, 1) < 1024 && fx_u16(f, 3) < 1024 && f[10] < 2 && fx_u16(f, 11) - 1u < 1025 && f[13] < 16 && f[14] < 16 && f[15] < 16
+    && f[16] - 1u < 2 && fx_u16(f, 17) < 1024 && fx_u16(f, 19) < 1024 && f[21] < 18 && f[22] < 20 && f[23] < 2;
 }
 static int spacca(struct seq *q, const u32 *w) {       /* 1 = buona. Controlla ogni valore: puo arrivare dal computer */
   u32 n = w[0] & 0xffff, s, k; u8 *d = (u8 *)w; struct bit b = { d, 64, n * 8 };
@@ -913,7 +949,12 @@ static int spacca(struct seq *q, const u32 *w) {       /* 1 = buona. Controlla o
     }
     c->ultimo = 0xffff; c->usata = 1;
   }
-  if (b.pos <= n * 8) return 1;
+  if (b.pos > n * 8) goto male;
+  if (b.pos + 10 + FX_N * 8 <= n * 8 && leggi_bit(&b, 8) == 0xe5) {
+    q->da_sub = leggi_bit(&b, 2); for (u32 i = 0; i < FX_N; i++) q->fx[i] = leggi_bit(&b, 8);
+    q->noti = fx_buoni(q->fx); if (!q->noti) q->da_sub = 0;
+  }
+  return 1;
 male:
   iniziale(q); return 0;
 }
@@ -925,7 +966,7 @@ static void servizio(void) {
     u32 n = S->salva - 1u, nota = S->sporca, r, l;
     S->salva = 0; if (n >= 500) return;
     S->sporca = 0;
-    l = vuota(Q) ? 0 : pacchetto(Q); r = !l && !vuota(Q) ? 3 : archivia(n, S->pacco, l);
+    u32 niente = vuota(Q) && !Q->noti; l = niente ? 0 : pacchetto(Q); r = !l && !niente ? 3 : archivia(n, S->pacco, l);
     if (r != 1) S->sporca = nota;
     if (r != 1 || (nota && l)) { S->esito = r + 1; }
     return;
@@ -934,7 +975,7 @@ static void servizio(void) {
   if (S->c_cambia || S->c_stop) return;                /* il compito del suono non ha ancora finito */
   if (S->rx_chiedi) {
     u32 r = 0, n = S->rx_posto;
-    if (!S->rx_lun || (S->rx_lun == (S->rx[0] & 0xffff) && spacca(altro, S->rx) && !vuota(altro))) r = archivia(n, S->rx, S->rx_lun);
+    if (!S->rx_lun || (S->rx_lun == (S->rx[0] & 0xffff) && spacca(altro, S->rx) && (!vuota(altro) || altro->noti))) r = archivia(n, S->rx, S->rx_lun);
     S->rx_esito = r == 1 ? 1 : r + 2; S->rx_chiedi = 0;
     if (r == 1 && n == PROGRAMMA && !S->sporca) ricarica(n);
     return;
@@ -969,16 +1010,18 @@ USA void mt_mostra(void) {
   k_al_pannello(0, m, n);
 }
 USA u32 mt_togli(void) { u8 m[4]; return k_al_pannello(0, m, pezzo(m, "\x85\4\x0a\2")); }
+static void editor(void);
 static void riga(void) {
-  u32 o = ORA, tipo = POPUP_TIPO, da = POPUP_DA, stile = tipo ? STILE_POPUP(tipo) : 1, avviso = S->blocco && o - S->t_blocco < 5000000, n, k;
+  u32 o = ORA, tipo = POPUP_TIPO, da = POPUP_DA, stile = tipo ? STILE_POPUP(tipo) : 1, avviso = S->blocco && o - S->t_blocco < 5000000, ed = !avviso && S->ed_a[0] && o - S->t_ed < 1500000, n, k;
   char a[14], b[12]; u8 m[80];
-  if (MODO != 1 || (stile != 1 && stile != 2 && stile != 6) || (!S->seq && !avviso)) {
+  if (MODO != 1 || (stile != 1 && stile != 2 && stile != 6) || (!S->seq && !avviso && !ed)) {
     if (S->riga && (stile == 7 || tipo == 15 || k_al_pannello(0, m, pezzo(m, "\x85\4\x0a\2")))) S->riga = 0;
     return;
   }
   if (S->riga && (tipo != S->riga_tipo || da != S->riga_da) && k_al_pannello(0, m, pezzo(m, "\x85\4\x09\2"))) { S->riga_tipo = tipo; S->riga_da = da; }   /* ogni finestra la spegne */
   if (S->riga && o - S->t_riga < 80000) return;
   if (avviso) { metti(a, S->blocco == 1 ? "WRITE SAVE" : "EXIT AGAIN"); metti(b, S->blocco == 1 ? "EXIT LOSE" : "TO LOSE"); }
+  else if (ed) { metti(a, S->ed_a); metti(b, S->ed_b); }
   else {
     char *d = numero(metti(a, S->passi ? "STEP " : S->attesa ? "READY " : !S->play ? "STOP " : S->rec ? "REC " : "PLAY "), (S->passi ? S->qui : S->play && S->avviato ? S->passo : 0) + 1);
     *d++ = '/'; numero(d, Q->lun);
@@ -1010,6 +1053,7 @@ USA void grafica(void) {
   u32 o = ORA;
   if (S->mt && mt_togli()) S->mt = 0;
   if (S->torna) ritorno();
+  editor();
   riga();
   if (o - S->t_motion >= 4000) { S->t_motion = o; motion(); }
   if (!OCCUPATO) servizio();
@@ -1052,6 +1096,64 @@ USA void voce_testo(char *d, s32 x) {
   if (MODO != 8 || MENU_PAGINA != 4 || MENU_VOCE < 4) k_numero(d, x);
   else metti(d, MENU_VOCE == 5 ? usc[(x - 1) & 3] : x > 1 ? "On" : "Off");
 }
+/* ---- effetti dal Main o dal Sub ----
+   Nel programma Korg stanno sempre gli effetti in uso; quelli dell'altro timbro stanno con la sequenza. Cambiare origine li scambia. */
+#define P_(x) B(PROGRAMMA_ORA + (x))
+static const u8 fx_dove[FX_N] = { 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 71, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 72 };
+#define FX_MOD 11                                      /* i primi sono del MOD */
+#define FX_VOCE 0xb0                                   /* numeri di parametro liberi: MOD From, DL/RV From */
+/* un programma caricato nel Sub: i suoi effetti vanno dove servono */
+static void fx_copia(volatile u8 *a, const volatile u8 *b) { for (u32 i = 0; i < FX_N; i++) a[i] = b[i]; }
+USA void fx_presi(u32 programma) {
+  u8 f[FX_N];
+  if (!pronto()) return;
+  if (!S->fx_salvo) { S->fx_salvo = 1; S->fx_noti = Q->noti; S->fx_da = Q->da_sub; fx_copia(S->fx_altri, Q->fx); for (u32 i = 0; i < FX_N; i++) S->fx_uso[i] = P_(fx_dove[i]); }
+  for (u32 i = 0; i < FX_N; i++) f[i] = B(programma + fx_dove[i]);
+  if (!fx_buoni(f)) return;
+  for (u32 i = 0; i < FX_N; i++) if (Q->da_sub >> (i >= FX_MOD) & 1) P_(fx_dove[i]) = f[i]; else Q->fx[i] = f[i];
+  Q->noti = 1;
+}
+USA void fx_ridati(void) {
+  if (!pronto() || !S->fx_salvo) return;
+  Q->noti = S->fx_noti; Q->da_sub = S->fx_da; fx_copia(Q->fx, S->fx_altri); for (u32 i = 0; i < FX_N; i++) P_(fx_dove[i]) = S->fx_uso[i];
+}
+USA void fx_inizio(void) { if (pronto()) S->fx_salvo = 0; }
+static void fx_scegli(u32 g, u32 sub) {
+  static const u8 ordine[2][4] = { { 0x3b, 0x23, 0x24, 0 }, { 0x3c, 0x35, 0x36, 0x30 } };      /* come Korg quando carica un programma */
+  if (!Q->noti || (Q->da_sub >> g & 1) == sub) return;
+  for (u32 i = g ? FX_MOD : 0; i < (g ? FX_N : FX_MOD); i++) { u8 x = P_(fx_dove[i]); P_(fx_dove[i]) = Q->fx[i]; Q->fx[i] = x; }
+  Q->da_sub ^= 1u << g; P_(69 + g) = sub ? 2 : 1;      /* vanno al timbro da cui vengono; Mod Effect e Delay/Reverb li allargano */
+  for (u32 i = 0; i < 4; i++) if (ordine[g][i]) k_applica(0, ordine[g][i], 0);
+}
+USA s32 prog_leggi(u32 t, u32 v) { return v - FX_VOCE < 2 ? (pronto() ? Q->da_sub >> (v - FX_VOCE) & 1 : 0) : (s32)k_prog_leggi(t, v); }
+USA u32 prog_min(u32 v) { return v - FX_VOCE < 2 ? 0 : k_prog_min(v); }
+USA u32 prog_max(u32 v) { return v - FX_VOCE < 2 ? pronto() && Q->noti : k_prog_max(v); }
+USA void prog_scrivi(u32 t, u32 v, u32 x) { if (v - FX_VOCE < 2) { if (pronto()) fx_scegli(v - FX_VOCE, x != 0); } else k_param(t, v, x); }
+USA void prog_testo(char *d, s32 x) {
+  if (MODO != 6 || MENU_PAGINA != 7 || MENU_VOCE - 4u > 1) k_numero(d, x);
+  else metti(d, x > 1 ? "Sub" : pronto() && Q->noti ? "Main" : "Main only");
+}
+__attribute__((used, section(".rodata.nomi"))) const char nome_fx1[] = "MOD From";
+__attribute__((used, section(".rodata.nomi"))) const char nome_fx2[] = "DL/RV From";
+
+/* ---- editor: un parametro dalla pagina passa per la stessa strada del pannello, nel compito principale ---- */
+/* ogni interruttore ha la sua finestra Korg; ottave, MOD e DELAY/REVERB ci arrivano con un altro numero */
+static const u8 ed_tasti[][2] = { { 0x13, 0x13 }, { 0x49, 0x49 }, { 0x4a, 0x90 }, { 0x4d, 0x4d }, { 0x4f, 0x4f }, { 0x50, 0x91 }, { 0x53, 0x53 }, { 0x56, 0x56 }, { 0x57, 0x92 }, { 0x63, 0x63 }, { 0x64, 0x64 }, { 0x65, 0x65 },
+                                  { 0x6f, 0x6f }, { 0x70, 0x70 }, { 0x73, 0x73 }, { 0x22, 0x94 }, { 0x3b, 0x94 }, { 0x34, 0x95 }, { 0x3c, 0x95 } };
+static void editor(void) {
+  for (u32 k = 0; k < 4 && S->ed_out != S->ed_in && !OCCUPATO; k++) {
+    u32 i = S->ed_out; S->ed_out = (i + 1) & 31;       /* prima si toglie: da qui in poi un valore nuovo va in un altro posto */
+    u32 id = S->ed_id[i], v = S->ed_v[i];
+    if (id - FX_VOCE < 2) { fx_scegli(id - FX_VOCE, v != 0); continue; }
+    if (id < 0x0d || id > 0x8f || !PAR[id].f) { if (id - 1 > 11 && id != 0x65 && id != 0x66 && id != 0x1e && id != 0x1a) continue; }
+    k_param(TIMBRO, id, v);
+    if (!SUONO || id == VM_DEPTH) continue;
+    u32 m = 0, x = k_leggi(TIMBRO, id); while (m < 0x23 && B(MANOPOLE + m) != id) m++;
+    if (id == 0x5c || id - 0x86 < 4) m = 13;           /* SHAPE del MULTI ENGINE: un parametro per ogni tipo */
+    if (m < 0x23) { k_mostra(id, x, m, 0); continue; }
+    for (m = 0; m < sizeof ed_tasti / 2; m++) if (ed_tasti[m][0] == id) { k_scatto(ed_tasti[m][1], x, 0, 0); break; }
+  }
+}
 __attribute__((used, section(".rodata.nomi"))) const char nome_voce[] = "MIDI Rx StartStop";
 __attribute__((used, section(".rodata.nomi"))) const char nome_voce2[] = "MIDI Tx Seq/Arp";
 __attribute__((used, section(".rodata.nomi"))) const char nome_voce3[] = "MIDI Tx StartStop";
@@ -1082,7 +1184,8 @@ USA void cambio_programma(u32 p) {
   if (!pronto()) return;
   S->hold = 0;                                         /* come il LATCH Korg */
   for (u32 n = 0; n < 128; n++) S->tenuta[n] = 0;
-  S->rec = S->attesa = S->passi = 0; ricarica(p);
+  u32 reg = S->rec || S->attesa || S->passi;
+  S->rec = S->attesa = S->passi = 0; ricarica(p); if (reg) S->riparti = 0;      /* solo da PLAY, non da REC */
 }
 /* WRITE sul pannello: con il programma si salva la sequenza, nel posto scelto */
 USA u32 scrivi(u32 posto, u32 tipo) {
@@ -1173,6 +1276,8 @@ static void giro_tasti(void) {
      cosa 0: versione. 1-4: unita, con dimensione e codice di controllo come nel comando Korg 1A. 5: sequenza del programma
      posizione + 128 * (blocco >> 7), blocco di 7 bit. 6: programmi con sequenza, un bit ciascuno. 7: esito dell'ultima scrittura.
      8: posizione 0 il carico, 1 lo azzera, 2 nome ed effetti del programma in uso.
+     9: posizione 0-2 il programma in uso, 3 stato per l'editor (impronta, programma, pagina, sequenza, effetti dell'altro timbro).
+   Parametri dall'editor: 7E e gruppi di cinque byte, senza risposta.
    Scrittura di una sequenza: 7C posizione(7+7 bit) blocco, 128 byte a 7 bit, somma -> 7D con posizione, blocco, 1.
      Blocco 127 con due byte di lunghezza: controlla e salva. Lunghezza 0: toglie la sequenza. ---- */
 #define BLOCCO 128
@@ -1186,9 +1291,9 @@ static void manda_blocco(const u8 *q) {
   static const u16 passo[4] = { 0x2000, 0x3ffc, 0x3ffc, 0x8ffc };
   static const u8 posti[4] = { 16, 8, 8, 16 };
   u32 m = q[0], n = 0, a = 0, somma = 0, *b = S->uscita;
-  if (m > 8) return;
+  if (m > 9) return;
   if (k_usb_libero() < 180) return;                    /* coda piena: nessuna risposta, la pagina ripete */
-  if (!m) { b[0] = 6; a = (u32)b; }
+  if (!m) { b[0] = 7; a = (u32)b; }
   else if (m < 5) {
     if (q[1] >= posti[m - 1]) return;
     a = base[m - 1] + q[1] * passo[m - 1];
@@ -1205,6 +1310,20 @@ static void manda_blocco(const u8 *q) {
       u32 k;                                           /* il compito audio puo interrompere: si copia finche il conto non cambia */
       do { k = S->car.blocchi; for (u32 i = 0; i < 30; i++) b[i] = ((volatile u32 *)&S->car)[i]; } while (k != ((volatile struct carico *)&S->car)->blocchi);
       b[0] = ORA - b[0];
+    }
+  }
+  else if (m == 9) {
+    if (q[1] > 6) return;
+    a = (u32)b;
+    if (q[1] > 3) { n = 128; for (u32 i = 0; i < 64; i++) { u32 id = (q[1] - 4u) * 64 + i; ((volatile u16 *)b)[i] = id < 0x9f ? PAR[id].max : 0; } }      /* massimi: alcuni dipendono dalle unita caricate */
+    else
+    if (q[1] < 3) { n = q[1] < 2 ? 128 : 336 - 256; for (u32 i = 0; i < n; i++) ((u8 *)b)[i] = B(PROGRAMMA_ORA + q[1] * 128 + i); }
+    else {
+      u32 h = 0; u8 *d = (u8 *)b; n = 16 + FX_N;
+      for (u32 i = 0; i < 336; i += 4) h = (h << 5 | h >> 27) + W(PROGRAMMA_ORA + i) * 0x9e3779b1u;
+      b[0] = h; d[4] = PROGRAMMA; d[5] = PROGRAMMA >> 8; d[6] = MODO; d[7] = S->play | S->seq << 1 | S->rec << 2 | S->sporca << 3;
+      d[8] = Q->noti; d[9] = Q->da_sub; d[10] = Q->lun; d[11] = S->passo; d[12] = TIMBRO; d[13] = S->hold; d[14] = (S->ed_in - S->ed_out) & 31; d[15] = 0;
+      for (u32 i = 0; i < FX_N; i++) d[16 + i] = Q->fx[i];
     }
   }
   else if (S->archivio != 1 || S->scrivendo) return;
@@ -1257,13 +1376,23 @@ USA u32 sysex(u32 porta, u32 byte) {
     if (byte == 0xf7) {
       const u8 *x = S->sx; u32 n = S->sx_n;
       if (n >= 6 && n < 180 && x[0] == 0x42 && x[1] == (0x30 | k_canale()) && !x[2] && x[3] == 1 && x[4] == 0x4b)
-        mio_ = x[5] == 0x7a && n == 10 ? 1 : x[5] == 0x7c ? 2 : 0;
+        mio_ = x[5] == 0x7a && n == 10 ? 1 : x[5] == 0x7c ? 2 : x[5] == 0x7e && n >= 11 ? 3 : x[5] == 0x79 && n == 30 ? 4 : 0;
     }
     else if (S->sx_n < 180) S->sx[S->sx_n++] = byte;
   }
   r = k_sysex(porta, byte);                            /* Korg riceve sempre tutto e ignora i comandi che non conosce */
   if (mio_ == 1) manda_blocco(S->sx + 6);
   if (mio_ == 2) ricevi_sequenza(S->sx + 6, S->sx_n - 6u);
+  if (mio_ == 3) for (u32 i = 6; i + 5 <= S->sx_n; i += 5) {       /* parametri dall'editor: numero(7+7 bit), valore(7+7+7 bit) */
+    const u8 *x = S->sx + i; u32 k = S->ed_in, id = x[0] | x[1] << 7;
+    if (k != S->ed_out && S->ed_id[(k - 1) & 31] == id) k = (k - 1) & 31;      /* lo stesso di prima, non ancora usato: basta l'ultimo valore */
+    else if (((k + 1) & 31) == S->ed_out) break;
+    S->ed_id[k] = id; S->ed_v[k] = x[2] | x[3] << 7 | x[4] << 14; S->ed_in = (k + 1) & 31;
+  }
+  if (mio_ == 4) {                                     /* nome e valore per la riga in basso: parametri senza manopola ne interruttore */
+    for (u32 i = 0; i < 24; i++) { u32 c = S->sx[6 + i]; if (c < 32 || c > 126) c = 0; if (i < 13) S->ed_a[i] = c; else S->ed_b[i - 13] = c; }
+    S->t_ed = ORA;
+  }
   if (mio_) S->sx_n = 180;
   return r;
 }

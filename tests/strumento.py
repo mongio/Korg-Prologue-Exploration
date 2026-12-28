@@ -10,7 +10,7 @@ CUTOFF, RESO = 0x11, 0x12
 
 class Strumento(Prologue):
     def __init__(s, img=LAB, vero=False, ext=None, elenco=False):      # elenco: la pagina SHIFT COMMANDS si apre davvero
-        super().__init__(immagine=img, ext=ext); s.lab = img is LAB
+        super().__init__(immagine=img, ext=ext); s.lab = img is LAB; s.menu = 0      # menu: tutti i tasti arrivano ai menu Korg
         s.voci = []; s.motore = []; s.scritte_popup = []; s.t = 0; s.led = {}
         u = s.u; R_ = u.reg_read
         def ret(v=0): u.reg_write(UC_ARM_REG_R0, v & 0xffffffff); u.reg_write(UC_ARM_REG_PC, R_(UC_ARM_REG_LR) | 1)
@@ -23,10 +23,11 @@ class Strumento(Prologue):
         H = {0x0801c388: tutte, 0x0801b21c: on, 0x0801b7c0: off, 0x080479d4: pop}
         # menu, ordinamento programmi e scrittura Korg: fuori da questa prova, serve solo sapere che il tasto ci arriva
         def tasti(*_):
-            if R_(UC_ARM_REG_R1) not in (ON, TYPE, RANGE, SHIFT): ret(0)
+            if R_(UC_ARM_REG_R1) not in (ON, TYPE, RANGE, SHIFT) and not s.menu: ret(0)
         H[0x08040e34] = tasti
         for z in (0x0801cce8, 0x08040a2c, 0x0801956e, 0x0804293c, 0x08046ab0, 0x080495dc, 0x0804e6a8, 0x0800ffe4, 0x08040e18, 0x08041ca6, 0x08043718, 0x0804e65e, 0x080157dc, 0x0804ad42,
-                  0x080421a0, 0x08046728, 0x0804670c, 0x080467d8, 0x0804731c, 0x08047298, 0x08024b7c, 0x080248fc, 0x0800918e, 0x08040fbc, 0x0804b548): H[z] = lambda *_: ret(0)
+                  0x080421a0, 0x08046728, 0x0804670c, 0x080467d8, 0x0804731c, 0x08047298, 0x08024b7c, 0x080248fc, 0x0800918e, 0x0804b548): H[z] = lambda *_: ret(0)
+        H[0x08040fbc] = lambda *_: s.menu or ret(0)
         if elenco:
             del H[0x0804293c]; s.pagine = []
             def pag(*_): m = 12 if R_(UC_ARM_REG_LR) & ~1 == 0x08047e82 else 1; s.pagine.append(m); s.w8(0x200115a6, m); ret(0)

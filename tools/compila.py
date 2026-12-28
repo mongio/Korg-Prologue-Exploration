@@ -34,7 +34,8 @@ def modifiche(korg):
                                (0x0804C048, 0x08043B88, 'voce_leggi', 1), (0x0804C050, 0x08043B58, 'voce_min', 1), (0x0804C058, 0x08043B70, 'voce_max', 1), (0x0804BE6C, 0x08043BA8, 'voce_scrivi', 0), (0x0804BCB4, 0x080418F4, 'voce_testo', 1),
                                (0x080178F0, 0x08016462, 'midi_on', 1), (0x08017916, 0x08016462, 'midi_on', 1), (0x08017872, 0x0801651C, 'midi_off', 1),
                                (0x080178C6, 0x0801651C, 'midi_off', 1), (0x08017934, 0x0801651C, 'midi_off', 1),
-                               (0x080120E0, 0x080091F2, 'i_audio', 1), (0x08049B88, 0x080227E4, 'i_logo', 0), (0x080409F0, 0x0804AEB0, 'i_prima', 1), (0x08050E00, 0x08048D16, 'i_errore', 1)):
+                               (0x080120E0, 0x080091F2, 'i_audio', 1), (0x0804CED2, 0x0804361C, 'i_prendi', 1), (0x0804CEF2, 0x08045FB0, 'i_ridai', 1), (0x0804CD38, 0x08045FB0, 'i_ridai', 1), (0x0804C01E, 0x0804CD18, 'i_entra', 1),
+                               (0x0804BFAA, 0x080455C8, 'prog_leggi', 1), (0x0804BFB2, 0x0804560C, 'prog_min', 1), (0x0804BFBA, 0x080455F0, 'prog_max', 1), (0x0804BE20, 0x080458D4, 'prog_scrivi', 1), (0x0804BB78, 0x080418F4, 'prog_testo', 1), (0x08049B88, 0x080227E4, 'i_logo', 0), (0x080409F0, 0x0804AEB0, 'i_prima', 1), (0x08050E00, 0x08048D16, 'i_errore', 1)):
         m.append((a, salto(a, prima, bl), salto(a, S[nome], bl), 'raccordo ' + nome))
     m += [(0x08044534, bytes.fromhex('2de9f04f'), salto(0x08044534, S['i_param'], 0), 'raccordo i_param'),
           (0x0801F29C, bytes.fromhex('2de9f84f'), salto(0x0801F29C, S['i_piega'], 0), 'raccordo i_piega'),
@@ -50,6 +51,9 @@ def modifiche(korg):
     g = 0x080695F4 + 4 * 0x8C                              # GLOBAL 5: da quattro a sette voci
     m += [(g + 4, b'\x04\0\0\0', b'\x07\0\0\0', 'GLOBAL 5: numero di voci'), (g + 0x18, b'\0' * 12, struct.pack('<III', S['nome_voce'], S['nome_voce2'], S['nome_voce3']), 'GLOBAL 5: nomi delle voci aggiunte'),
           (g + 0x40, b'\0' * 6, b'\x19\0\x1a\0\x1b\0', 'GLOBAL 5: numeri delle voci aggiunte')]
+    e = 0x08068D34 + 7 * 0x8C                              # PROGRAM EDIT, EFFECTS: da quattro a sei voci
+    m += [(e + 4, b'\x04\0\0\0', b'\x06\0\0\0', 'EFFECTS: numero di voci'), (e + 0x18, b'\0' * 8, struct.pack('<II', S['nome_fx1'], S['nome_fx2']), 'EFFECTS: nomi delle voci aggiunte'),
+          (e + 0x40, b'\0' * 4, b'\xb0\0\xb1\0', 'EFFECTS: numeri delle voci aggiunte')]
     p = 0x0806EE68 + 0x388 + 0x3F * 28 + 0x12
     m.append((p, b'\x05\x00', b'\x0f\x00', 'valore massimo del parametro tipo'))
     m.append((0x08057F18, struct.pack('<I', 0x08008345), struct.pack('<I', S['vuoto'] | 1), 'compito a vuoto, che misura il tempo libero'))
