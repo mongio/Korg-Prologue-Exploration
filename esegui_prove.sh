@@ -8,6 +8,8 @@ python3 tests/prova_avvio.py
 python3 tests/prova_lab.py
 python3 tests/prova_sequenze.py
 python3 tests/prova_display.py
+python3 tests/prova_carico.py
+python3 tests/prova_pagina_carico.py
 python3 tests/prova_installer.py
 python3 tests/prova_backup.py
 python3 tests/prova_librarian.py

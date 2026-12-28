@@ -33,7 +33,8 @@ def modifiche(korg):
                                (0x08042678, 0x080429A2, 'scegli', 1), (0x08042344, 0x08041BCC, 'preferito', 1), (0x0804243E, 0x08041BCC, 'preferito', 1), (0x0804AF5C, 0x08043644, 'scrivi', 1),
                                (0x0804C048, 0x08043B88, 'voce_leggi', 1), (0x0804C050, 0x08043B58, 'voce_min', 1), (0x0804C058, 0x08043B70, 'voce_max', 1), (0x0804BE6C, 0x08043BA8, 'voce_scrivi', 0), (0x0804BCB4, 0x080418F4, 'voce_testo', 1),
                                (0x080178F0, 0x08016462, 'midi_on', 1), (0x08017916, 0x08016462, 'midi_on', 1), (0x08017872, 0x0801651C, 'midi_off', 1),
-                               (0x080178C6, 0x0801651C, 'midi_off', 1), (0x08017934, 0x0801651C, 'midi_off', 1)):
+                               (0x080178C6, 0x0801651C, 'midi_off', 1), (0x08017934, 0x0801651C, 'midi_off', 1),
+                               (0x080120E0, 0x080091F2, 'i_audio', 1), (0x08049B88, 0x080227E4, 'i_logo', 0), (0x080409F0, 0x0804AEB0, 'i_prima', 1), (0x08050E00, 0x08048D16, 'i_errore', 1)):
         m.append((a, salto(a, prima, bl), salto(a, S[nome], bl), 'raccordo ' + nome))
     m += [(0x08044534, bytes.fromhex('2de9f04f'), salto(0x08044534, S['i_param'], 0), 'raccordo i_param'),
           (0x0801F29C, bytes.fromhex('2de9f84f'), salto(0x0801F29C, S['i_piega'], 0), 'raccordo i_piega'),
@@ -51,6 +52,7 @@ def modifiche(korg):
           (g + 0x40, b'\0' * 6, b'\x19\0\x1a\0\x1b\0', 'GLOBAL 5: numeri delle voci aggiunte')]
     p = 0x0806EE68 + 0x388 + 0x3F * 28 + 0x12
     m.append((p, b'\x05\x00', b'\x0f\x00', 'valore massimo del parametro tipo'))
+    m.append((0x08057F18, struct.pack('<I', 0x08008345), struct.pack('<I', S['vuoto'] | 1), 'compito a vuoto, che misura il tempo libero'))
     assert orig(0x0801A1AA, 2) == b'\x05\x2b' and orig(0x0804CF22, 2) == b'\x53\x1f', (orig(0x0801A1AA, 6).hex(), orig(0x0804CF22, 2).hex())
     return m
 

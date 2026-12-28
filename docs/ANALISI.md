@@ -104,5 +104,12 @@ Con il latch attivo e nessun tasto tenuto, da 0x0801A97A tutte le note vengono s
 - Modulation e aftertouch: 0x0804596C(valore, sorgente, vera), con sorgente 0 per la rotella e 2 per l'aftertouch di canale. Quello polifonico è ignorato. Parametro assegnato a 0x2001172C, un byte per timbro ogni 8.
 - Note in uscita: 0x08016462(nota, forza) e 0x0801651C(nota), chiamate dalla scansione dei tasti 0x08017798. L'arpeggiatore Korg non le chiama. Presa MIDI 0x0801680C, USB 0x08016B58, tempo reale 0x08015720.
 - Scansione dei tasti, arpeggiatore, clock e note girano nello stesso compito. Il clock MIDI esce ogni 12 tick, contati a 0x20006F55.
-- Schermata iniziale: 0x08049B4C, che chiede al pannello l'immagine 0 con 0x080227E4. Non modificata.
+- Schermata iniziale: 0x08049B4C, che chiede al pannello l'immagine 0 con 0x080227E4. L'immagine e del pannello e non si tocca: «MT» e un testo su uno strato sopra (x 99, y 31, 20 x 14, carattere 5), solo con stato 0 (0x20000088) e avvio non interrotto. Si toglie in 0x080409F0, subito prima che Korg cambi schermata (0x0804AEB0), e di nuovo al primo giro del compito principale.
+
+## Carico del processore
+
+- ChibiOS: stato a 0x20014338, attesa di un evento 0x080091F2, creazione di un compito 0x080088AC. Priorita: audio 255 (0x0801200C), 250 (0x0804F749), tasti e sequenza 128 (0x08017798), effetti 127 (0x08034275), a vuoto 1.
+- Il compito audio aspetta in 0x080120E0. Tra un'attesa e la successiva lavora a un blocco di 64 campioni: 240000 cicli a 180 MHz.
+- Compito a vuoto: descrizione a 0x08057F08, funzione a 0x08057F18 (0x08008344, un salto su se stesso). Il contatore di cicli 0xE0001004 e acceso da Korg in 0x08008396.
+- SysEx 7A con cosa 8: posizione 0 legge i contatori (30 parole, vedi `struct carico`), 1 li azzera, 2 legge i primi 80 byte del programma in uso (MOD 41 e 71, DELAY/REVERB 62, 67, 68 e 72, Sub 17).
 - SHIFT da solo per 500 ms porta la modalità 0x200115A6 da 1 a 12, elenco «SHIFT COMMANDS» (0x08048644). 0x0804293C annulla l'attesa o chiude l'elenco: Korg la chiama a ogni combinazione.

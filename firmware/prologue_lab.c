@@ -24,6 +24,13 @@ struct evento { u8 par, timbri; u16 v; };
 struct suona { u8 on, n, parti; u32 fine; };
 struct aperta { u8 on, n, passo; u32 da; };
 
+/* carico dall'ultimo azzeramento; tempi in cicli a 180 MHz salvo dove scritto. Un blocco audio: 64 campioni, 240000 cicli */
+struct carico {
+  u32 da, blocchi, somma, somma_alta, picco, oltre;    /* da: microsecondi dall'azzeramento; oltre: blocchi piu lunghi del loro tempo */
+  u32 libero, libero_alto;                             /* tempo in cui nessun compito lavorava */
+  u32 tasti;                                           /* massima distanza, in microsecondi, tra due giri di tasti, arpeggiatore e sequenza */
+  u32 fasce[21];                                       /* blocchi per fascia del 5%; l'ultima e il 100% e oltre */
+};
 struct stato {
   u32 magia;
   /* comandi e impostazioni, scritti dal pannello */
@@ -60,6 +67,9 @@ struct stato {
   /* archivio */
   volatile u8 archivio, scrivendo, esito, trasporto, opzioni;    /* trasporto: Start e Stop MIDI ascoltati */
   u8 usati[64]; u32 t_opzioni, pacco[340], settore[1024];
+  volatile u8 mt;                                      /* MT forse ancora sul display: da togliere */
+  /* misuratore di carico: scritto dal compito audio, letto dalla pagina */
+  volatile u8 azzera; u32 au_da, au_vuoto, t_suono; struct carico car;
 };
 #define S ((struct stato *)0xC07F0000)
 #define Q (S->q)
@@ -302,8 +312,10 @@ static int vuota(const struct seq *q) {
   return 1;
 }
 /* chiamata a ogni giro del compito del suono */
+static void giro_tasti(void);
 USA void suono(void) {
   if (!pronto()) return;
+  giro_tasti();
   if (S->c_stop) { S->c_stop = 0; ferma(); }
   if (S->c_cambia) {                                   /* la sequenza del nuovo programma e pronta nell'altro banco */
     ferma(); Q = &S->banco[Q == &S->banco[0]];
@@ -949,6 +961,14 @@ static u32 testo_riga(u8 *m, u32 stile, u32 x, u32 largo, const char *s) {
 static u32 pezzo(u8 *m, const char *s) { u32 n = (u8)s[1]; for (u32 i = 0; i < n; i++) m[i] = (u8)s[i]; return n; }
 /* 0 = uguali, 1 = cambia qualche lettera, 2 = cambia la lunghezza */
 static u32 diversa(const char *a, const char *b) { u32 d = 0; while (*a && *b) d |= *a++ != *b++; return *a || *b ? 2 : d; }
+/* ---- MT accanto al logo Korg, su uno strato sopra l'immagine: il logo resta quello del pannello. Solo in un avvio normale ---- */
+USA void mt_mostra(void) {
+  u8 m[40]; u32 n;
+  if (STATO || ANNULLATO) return;
+  n = pezzo(m, "\x85\x09\x08\1\0\x63\x1f\x13\x0d"); n += testo_riga(m + n, 0x15, 0, 20, "MT"); n += pezzo(m + n, "\x85\4\x09\2");
+  k_al_pannello(0, m, n);
+}
+USA u32 mt_togli(void) { u8 m[4]; return k_al_pannello(0, m, pezzo(m, "\x85\4\x0a\2")); }
 static void riga(void) {
   u32 o = ORA, tipo = POPUP_TIPO, da = POPUP_DA, stile = tipo ? STILE_POPUP(tipo) : 1, avviso = S->blocco && o - S->t_blocco < 5000000, n, k;
   char a[14], b[12]; u8 m[80];
@@ -988,6 +1008,7 @@ static void ritorno(void) {
 USA void grafica(void) {
   if (!pronto()) return;
   u32 o = ORA;
+  if (S->mt && mt_togli()) S->mt = 0;
   if (S->torna) ritorno();
   riga();
   if (o - S->t_motion >= 4000) { S->t_motion = o; motion(); }
@@ -1118,13 +1139,40 @@ USA void avvio(void) {
   u8 *d = (u8 *)S;
   for (u32 i = 0; i < sizeof(struct stato); i++) ((volatile u8 *)d)[i] = 0;
   iniziale(&S->banco[0]); iniziale(&S->banco[1]); Q = &S->banco[0]; S->caso = 0x2545F491; S->letti = CODA_IN; S->arp_letti = ARP_USCITE; S->trasporto = 1; S->tenute = TENUTE;
-  S->magia = MAGIA;
+  S->mt = S->azzera = 1; S->magia = MAGIA;
+}
+
+/* ---- misuratore di carico ---- */
+#define BLOCCO_CICLI 240000u
+USA void audio_inizio(void) { if (pronto()) S->au_da = CICLI; }
+USA void audio_fine(void) {
+  if (!pronto()) return;
+  struct carico *c = &S->car; u32 d = CICLI - S->au_da, v = VUOTO_C, l = v - S->au_vuoto;
+  S->au_vuoto = v;
+  if (S->azzera) {
+    for (u32 i = 0; i < sizeof *c / 4; i++) ((volatile u32 *)c)[i] = 0;
+    c->da = ORA; S->azzera = 0; return;
+  }
+  c->libero += l; if (c->libero < l) c->libero_alto++;
+  c->somma += d; if (c->somma < d) c->somma_alta++;
+  if (d < 6000) return;                                /* risveglio senza un blocco da calcolare */
+  c->blocchi++;
+  if (d > c->picco) c->picco = d;
+  if (d >= BLOCCO_CICLI) c->oltre++;
+  d /= BLOCCO_CICLI / 20; c->fasce[d > 20 ? 20 : d]++;
+}
+/* un giro del compito di tasti, arpeggiatore e sequenza */
+static void giro_tasti(void) {
+  u32 o = ORA, d = o - S->t_suono;
+  if (!S->azzera && d < 1000000 && d > S->car.tasti) S->car.tasti = d;
+  S->t_suono = o;
 }
 
 /* ---- dialogo con la pagina, a blocchi da 128 byte. I messaggi lunghi arrivano spezzati al computer, questi no.
    Lettura: F0 42 3g 00 01 4B 7A cosa posizione blocco(7+7 bit) F7 -> stesso inizio con 7B, dati a 7 bit, somma(7+7 bit), F7.
      cosa 0: versione. 1-4: unita, con dimensione e codice di controllo come nel comando Korg 1A. 5: sequenza del programma
      posizione + 128 * (blocco >> 7), blocco di 7 bit. 6: programmi con sequenza, un bit ciascuno. 7: esito dell'ultima scrittura.
+     8: posizione 0 il carico, 1 lo azzera, 2 nome ed effetti del programma in uso.
    Scrittura di una sequenza: 7C posizione(7+7 bit) blocco, 128 byte a 7 bit, somma -> 7D con posizione, blocco, 1.
      Blocco 127 con due byte di lunghezza: controlla e salva. Lunghezza 0: toglie la sequenza. ---- */
 #define BLOCCO 128
@@ -1138,9 +1186,9 @@ static void manda_blocco(const u8 *q) {
   static const u16 passo[4] = { 0x2000, 0x3ffc, 0x3ffc, 0x8ffc };
   static const u8 posti[4] = { 16, 8, 8, 16 };
   u32 m = q[0], n = 0, a = 0, somma = 0, *b = S->uscita;
-  if (m > 7) return;
+  if (m > 8) return;
   if (k_usb_libero() < 180) return;                    /* coda piena: nessuna risposta, la pagina ripete */
-  if (!m) { b[0] = 5; a = (u32)b; }
+  if (!m) { b[0] = 6; a = (u32)b; }
   else if (m < 5) {
     if (q[1] >= posti[m - 1]) return;
     a = base[m - 1] + q[1] * passo[m - 1];
@@ -1148,6 +1196,16 @@ static void manda_blocco(const u8 *q) {
     if (lun - 1 >= passo[m - 1] - 12u || da >= lun + 8) return;
     n = lun + 8 - da; if (n > BLOCCO) n = BLOCCO;
     a += da;
+  }
+  else if (m == 8) {
+    a = (u32)b; n = q[1] ? 80 : 4 * 30;
+    if (q[1] == 2) for (u32 i = 0; i < 80; i++) ((u8 *)b)[i] = B(PROGRAMMA_ORA + i);
+    else if (q[1] == 1) { S->azzera = 1; b[0] = 1; n = 1; }
+    else {
+      u32 k;                                           /* il compito audio puo interrompere: si copia finche il conto non cambia */
+      do { k = S->car.blocchi; for (u32 i = 0; i < 30; i++) b[i] = ((volatile u32 *)&S->car)[i]; } while (k != ((volatile struct carico *)&S->car)->blocchi);
+      b[0] = ORA - b[0];
+    }
   }
   else if (S->archivio != 1 || S->scrivendo) return;
   else if (m == 5) {

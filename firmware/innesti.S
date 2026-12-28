@@ -113,3 +113,55 @@ FN i_tipo
   mov.w r6, #-1
   mov r9, r6
   b.w K_NOTA
+/* ---- misuratore di carico ----
+   Compito audio, priorita massima: tra un'attesa e la successiva sta lavorando a un blocco. */
+FN i_audio
+  push {r4, lr}
+  mov r4, r0
+  bl audio_fine
+  mov r0, r4
+  bl K_ATTESA
+  mov r4, r0
+  bl audio_inizio
+  mov r0, r4
+  pop {r4, pc}
+/* Compito a vuoto, al posto del salto su se stesso di Korg: somma il tempo in cui nessun altro lavora.
+   Non usa la pila e non chiama niente. Un giro piu lungo di 100 cicli vuol dire che qualcuno ha interrotto: non conta. */
+FN vuoto
+  ldr r0, =0xe0001004
+  ldr r3, =VUOTO
+  ldr r8, =0x20000088
+  movs r2, #0
+  movs r7, #0
+  ldr r1, [r0]
+1: ldr r5, [r0]
+  subs r6, r5, r1
+  mov r1, r5
+  cmp r6, #100
+  it lo
+  addlo r2, r6
+  adds r7, #1
+  lsls r6, r7, #24
+  bne 1b
+  ldrb r6, [r8]
+  cmp r6, #3
+  it eq
+  streq r2, [r3]
+  b 1b
+  .ltorg
+/* ---- MT sul logo ---- */
+FN i_logo
+  push {r4, lr}
+  bl K_IMMAGINE
+  bl mt_mostra
+  pop {r4, pc}
+FN i_prima
+  push {r0, lr}
+  bl mt_togli
+  pop {r0, lr}
+  b.w K_PRIMA
+FN i_errore
+  push {r0, lr}
+  bl mt_togli
+  pop {r0, lr}
+  b.w K_PULISCI

@@ -44,7 +44,7 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 <p class="dim">Librarian, backup e firmware per Korg prologue 8 e 16 con sistema 2.10. Da aprire in Chrome su Mac o PC. Progetto personale, non legato a Korg.</p>
 <p id="fwv" role="status" hidden></p>
 <nav role="tablist" aria-label="Funzioni">
-<button role="tab" id="tl" aria-controls="pl" aria-selected="true">Librarian</button><button role="tab" id="tb" aria-controls="pb" aria-selected="false">Backup</button><button role="tab" id="tr" aria-controls="pr" aria-selected="false">Ripristino</button><button role="tab" id="tf" aria-controls="pf" aria-selected="false">Firmware</button></nav>
+<button role="tab" id="tl" aria-controls="pl" aria-selected="true">Librarian</button><button role="tab" id="tb" aria-controls="pb" aria-selected="false">Backup</button><button role="tab" id="tr" aria-controls="pr" aria-selected="false">Ripristino</button><button role="tab" id="tf" aria-controls="pf" aria-selected="false">Firmware</button><button role="tab" id="tm" aria-controls="pm" aria-selected="false">Carico</button></nav>
 
 <div role="tabpanel" id="pl" aria-labelledby="tl">
 <section><h2>Librarian</h2>
@@ -103,11 +103,11 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 <section id="s1"><h2>1. Firmware</h2>
 <div id="kf" hidden><p>Questa pagina non contiene firmware Korg: serve il tuo file ufficiale 2.10. Dal <a href="https://www.korg.com/us/support/download/product/0/778/" target="_blank" rel="noopener">sito Korg</a> scarica «System Updater 2.10» per Win, anche se usi un Mac, e scegli qui lo ZIP. Va bene anche il file .vsb che contiene. Il file resta sul tuo computer. Conservalo: serve anche per tornare all’originale.</p>
 <div class="bar"><button class="main" id="kb">Scegli il file Korg…</button></div><input type="file" id="ki" hidden accept=".zip,.vsb"></div>
-<label class="op"><input type="radio" name="fw" value="lab" checked><b>Prologue Lab 1.5</b><span>Sequencer fino a 64 passi con motion, salvato in ogni programma. Registra anche bend e modulation. Uscita MIDI di sequenza e arpeggiatore. HOLD con limite di note, comandi per i due timbri, nuovi arpeggi, stato del sequencer sul display, lettura completa di unità e sequenze. Sperimentale: provata su un solo prologue-8, con prove ancora brevi.</span></label>
+<label class="op"><input type="radio" name="fw" value="lab" checked><b>Prologue Lab 1.6 di prova</b><span>Sequencer fino a 64 passi con motion, salvato in ogni programma. Registra anche bend e modulation. Uscita MIDI di sequenza e arpeggiatore. HOLD con limite di note, comandi per i due timbri, nuovi arpeggi, stato del sequencer sul display, lettura completa di unità e sequenze. Sperimentale: provata su un solo prologue-8, con prove ancora brevi.</span></label>
 <label class="op"><input type="radio" name="fw" value="prova"><b>Prova 2.11</b><span>Cambia solo una scritta: «Voice Spread» diventa «Mario Spread».</span></label>
 <label class="op"><input type="radio" name="fw" value="orig"><b>Originale Korg 2.10</b><span>Il file Korg intatto. Serve per tornare indietro o rimediare a un caricamento interrotto.</span></label>
 <div class="msg" id="m1">Controllo dei file…</div>
-<details style="margin-top:14px"><summary>Comandi di Prologue Lab 1.5</summary>
+<details style="margin-top:14px"><summary>Comandi di Prologue Lab 1.6</summary>
 <table class="k"><tbody>
 <tr><td><kbd>SHIFT</kbd> + <kbd>EDIT MODE</kbd></td><td>Entra nella pagina SEQ. Di nuovo: esce e ferma la sequenza.</td></tr>
 <tr><td><kbd>EXIT</kbd> in SEQ</td><td>Esce e la sequenza continua. Fuori dalla pagina non si registra mai.</td></tr>
@@ -149,6 +149,22 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 <section id="s4" hidden><h2>Esito</h2><progress id="bar" max="768" value="0" aria-label="Avanzamento"></progress>
 <div class="msg" id="m3" role="status" aria-live="polite"></div></section></div>
 
+<div role="tabpanel" id="pm" aria-labelledby="tm" hidden>
+<section><h2>Carico del processore</h2>
+<p>Misura quanto lavora il prologue mentre suoni. Il suono non cambia. Premi «Avvia la misura» e suona: a ogni cambio di programma o di effetto comincia da sola una prova nuova. Contano quelle di almeno 5 secondi.</p>
+<div class="bar"><button class="main" id="ma">Avvia la misura</button><button id="mz">Riparti da zero</button><button id="mc">Copia i risultati</button><button id="mv">Svuota i risultati</button></div>
+<div class="msg" id="mm" role="status" aria-live="off"></div>
+<table class="k"><tbody>
+<tr><td>Prova in corso</td><td id="mp">–</td></tr>
+<tr><td>Effetti, media adesso</td><td id="mn">–</td></tr>
+<tr><td>Effetti, media della prova</td><td id="me">–</td></tr>
+<tr><td>Effetti, blocco peggiore</td><td id="mk">–</td></tr>
+<tr><td>Blocchi oltre il tempo</td><td id="mo">–</td></tr>
+<tr><td>Processore libero</td><td id="mf">–</td></tr>
+<tr><td>Attesa massima di tasti e sequencer</td><td id="mt">–</td></tr>
+</tbody></table>
+<h2 style="margin-top:18px">Prove fatte</h2><pre id="mr"></pre></section></div>
+
 <section><details id="reg"><summary>Registro</summary><pre id="log"></pre><button id="save">Salva registro</button></details></section>
 </main>
 <script id="dati" type="text/plain">@@DATI@@</script>
@@ -159,7 +175,7 @@ const $=i=>document.getElementById(i);
 const EN=@@EN@@;let L='it';
 const T=t=>L==='en'?EN[t]??t:t.replace(/#$/,'');
 const SHA=@@SHA@@,PATCH=@@PATCH@@;
-const NOME={orig:'Originale Korg 2.10',prova:'Prova 2.11',lab:'Prologue Lab 1.5'};
+const NOME={orig:'Originale Korg 2.10',prova:'Prova 2.11',lab:'Prologue Lab 1.6'};
 const HDR=[0xF0,0x42,0x23,0,1,0x4B],BLK=1024,TOT=0xC0000,N=TOT/BLK;
 const pk=(...b)=>Uint8Array.from([...HDR,...b,0xF7]);
 const u28=v=>[v>>>21&127,v>>>14&127,v>>>7&127,v&127];
@@ -271,7 +287,7 @@ function ui(){
  for(const i of ['c1','c2'])$(i).disabled=busy||chiuso;
  $('go').disabled=busy||chiuso||!dev||!$('c1').checked||!$('c2').checked;
  $('go').textContent=T('Installa ')+NOME[scelta()];
- etichettaB();$('tl').disabled=$('li').disabled=$('len').disabled=busy;disegnaBarra();$('r1').inert=busy;$('r2').inert=busy||!copia;$('r3').inert=busy;for(const t of ['tb','tr','tf'])$(t).disabled=busy;
+ etichettaB();$('tl').disabled=$('li').disabled=$('len').disabled=busy;disegnaBarra();$('r1').inert=busy;$('r2').inert=busy||!copia;$('r3').inert=busy;for(const t of ['tb','tr','tf','tm'])$(t).disabled=busy;
  contaScelte();
 }
 document.querySelectorAll('[name=fw],#c1,#c2').forEach(e=>e.onchange=()=>{
@@ -341,7 +357,7 @@ function dialogo(m,ok,ms,muto){
   try{nd.tx.send(m)}catch{attesa.no(Error(T('Invio USB non riuscito.')))}
  });
 }
-const dicoFw=()=>{const k='Korg '+nd.ver;$('fwv').hidden=false;$('fwv').textContent=T('Firmware sul prologue: ')+(nd.vl>5?T('Prologue Lab successivo alla 1.5'):[k,k,'Prologue Lab 1.1',T('Prologue Lab 1.2 o 1.3'),T('Prologue Lab 1.4 (WRITE ed EXIT scambiati: installa la 1.5)'),'Prologue Lab 1.5'][nd.vl])+'.'};
+const dicoFw=()=>{const k='Korg '+nd.ver;$('fwv').hidden=false;$('fwv').textContent=T('Firmware sul prologue: ')+(nd.vl>6?T('Prologue Lab successivo alla 1.6'):[k,k,'Prologue Lab 1.1',T('Prologue Lab 1.2 o 1.3'),T('Prologue Lab 1.4 (WRITE ed EXIT scambiati: installa la 1.5)'),'Prologue Lab 1.5',T('Prologue Lab 1.6 di prova')][nd.vl])+'.'};
 async function collega(){
  const outs=await porte(T('accendi lo strumento normalmente.'));
  for(const tx of outs)for(let k=0;k<2;k++){
@@ -782,8 +798,38 @@ function disegna(){
  disegnaBarra();
 }
 
-const SCHEDE=[['tl','pl'],['tb','pb'],['tr','pr'],['tf','pf']];
+const SCHEDE=[['tl','pl'],['tb','pb'],['tr','pr'],['tf','pf'],['tm','pm']];
 for(const [t,p] of SCHEDE)$(t).onclick=()=>{for(const [a,b] of SCHEDE){$(b).hidden=b!==p;$(a).setAttribute('aria-selected',a===t)}};
+
+// ---- misuratore di carico, da Prologue Lab 1.6
+const EFM=['','Chorus','Ensemble','Phaser','Flanger','User'],CIC=180;let misura=false,mzero=false;
+const ms=x=>(x/1000).toFixed(1).replace('.',L==='en'?'.':','),pc=(x,n=0)=>x.toFixed(n).replace('.',L==='en'?'.':',')+'%';
+const chiaveM=d=>{const m=d[71]?'MOD '+(EFM[d[41]]||d[41]):'',f=d[72]&&d[62]?(d[62]===2?'REVERB '+(d[67]+1):'DELAY '+(d[68]+1)):'';return nomeP(d)+' · '+([m,f].filter(Boolean).join(' + ')||T('effetti spenti'))+(d[17]?' · Main + Sub':'')};
+function calcola(d){const w=i=>u32(d,i*4),g=i=>w(i)+w(i+1)*4294967296,c={us:w(0),n:w(1),somma:g(2),picco:w(4),oltre:w(5),libero:g(6),tasti:w(8),fasce:[...Array(21)].map((_,i)=>w(9+i))};
+ const tot=c.us*CIC;c.media=tot?100*c.somma/tot:0;c.pp=100*c.picco/240000;c.lib=tot?100*c.libero/tot:0;
+ let k=c.fasce.reduce((a,x)=>a+x,0)*.999,i=0;for(;i<20&&(k-=c.fasce[i])>0;)i++;c.quasi=i*5+5;return c}
+const rigaM=(nome,c)=>nome+'\n   '+T('durata ')+Math.round(c.us/1e6)+' s · '+T('media ')+pc(c.media,1)+' · '+T('peggiore ')+pc(c.pp,1)+' · '+T('99,9% sotto ')+c.quasi+'% · '+T('oltre ')+c.oltre+' · '+T('libero ')+pc(c.lib,1)+' · '+T('attesa ')+ms(c.tasti)+' ms\n';
+$('mz').onclick=()=>{mzero=true};$('mv').onclick=()=>{$('mr').textContent='';say('mm','')};
+$('mc').onclick=async()=>{const x=$('mr').textContent;if(!x)return say('mm',T('Non c’è ancora nessuna prova.'),'bad');try{await navigator.clipboard.writeText(x);say('mm',T('Risultati copiati.'),'ok')}catch{getSelection().selectAllChildren($('mr'));say('mm',T('Copia non riuscita: il testo è selezionato, copialo a mano.'),'bad')}};
+$('ma').onclick=async()=>{
+ if(misura){misura=false;return}
+ let nome='',ult=null,prima=null;const chiudi=()=>{if(ult&&ult.us>=5e6&&ult.n)$('mr').textContent+=rigaM(nome,ult);ult=prima=null};
+ misura=busy=true;ui();$('ma').textContent=T('Ferma la misura');say('mm',T('Cerco il prologue…'));
+ try{
+  await collega();need(nd.vl>5,T('Serve Prologue Lab 1.6: installalo dalla scheda Firmware.'));say('mm',T('Misura in corso: suona.'),'ok');
+  while(misura){
+   const q=await blocco(8,2,0);need(q?.length===80,T('Il prologue non risponde.'));const k=chiaveM(q);
+   if(k!==nome||mzero){chiudi();nome=k;mzero=false;$('mp').textContent=k;await wait(300);need(await blocco(8,1,0),T('Il prologue non risponde.'));await wait(100);continue}
+   const d=await blocco(8,0,0);need(d?.length===120,T('Il prologue non risponde.'));const c=calcola(d);
+   if(ult&&c.us<ult.us)prima=null;ult=c;
+   if(prima&&c.us-prima.us>1e6){$('mn').textContent=pc(100*(c.somma-prima.somma)/((c.us-prima.us)*CIC),1);prima=c}prima??=c;
+   $('me').textContent=pc(c.media,1);$('mk').textContent=pc(c.pp,1);$('mo').textContent=c.oltre+' / '+c.n;$('mf').textContent=pc(c.lib,1);$('mt').textContent=ms(c.tasti)+' ms';
+   await wait(250);
+  }
+  chiudi();say('mm',T('Misura ferma.'));
+ }catch(e){chiudi();log(e.message);say('mm',e.message,'bad')}
+ misura=busy=false;$('ma').textContent=T('Avvia la misura');ui();
+};
 
 addEventListener('beforeunload',e=>{if(scrivo||modifiche().n){e.preventDefault();e.returnValue=''}});
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('log').textContent],{type:'text/plain'}));a.download=T('prologue_registro.txt');a.click()};

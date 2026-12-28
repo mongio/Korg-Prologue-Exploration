@@ -15,6 +15,9 @@ typedef unsigned int u32; typedef int s32;
 /* codici dei tasti, dalla tabella Korg a 0x08041D78 (fino alla 1.4 questi due erano scambiati) */
 #define TASTO_EXIT   0x09
 #define TASTO_WRITE  0x0a
+#define CICLI        W(0xe0001004)              /* contatore di cicli a 180 MHz, acceso da Korg all'avvio */
+#define VUOTO_C      W(0xc07f8000)              /* tempo a vuoto, stessa cella di VUOTO in lab.ld */
+#define ANNULLATO    B(0x2000008a)              /* avvio interrotto: niente pagina di suono */
 #define ORA          (W(W(0x20014638 + 0xc) + 0x24))   /* contatore a 1 MHz */
 
 /* note */

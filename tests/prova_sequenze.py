@@ -335,12 +335,12 @@ def start_uscita():
     s = nuovo(); s.w8(CK, 3); s.w8(CK + 0x45, 7); pieno(s); s.rt.clear(); s.tasto(ON); s.tick(20); ok('con SYNC: Start si, clock non spostato', [x for _, x in s.rt] == [0xfa] and s.r(CK + 0x45, '<B') == 7, s.rt)
 
 def accensione():
-    """avvio e schermata iniziale: codice e comandi al display identici a Korg"""
-    a = 0x08049b4c - 0x08000000 + 0x100; ok('codice della schermata iniziale intatto', KORG[a:a + 0x100] == LAB[a:a + 0x100]); a = 0x080409d4 - 0x08000000 + 0x100; ok('codice della prima pagina intatto', KORG[a:a + 0x60] == LAB[a:a + 0x60])
-    a = 0x08050bb0 - 0x08000000 + 0x100; d = [hex(0x08050bb0 + i) for i in range(0x450) if KORG[a + i] != LAB[a + i]]; ok('nel programma principale cambiano solo i due agganci di sempre', {int(x, 16) & ~3 for x in d} <= {0x08050fac, 0x08050fb0, 0x08050fd4}, d)
+    """avvio e schermata iniziale: identici a Korg, salvo i tre punti di MT; ad avvio finito anche i comandi al display sono gli stessi"""
+    div = lambda a, n: {a + i & ~3 for i in range(n) if KORG[a - 0x08000000 + 0x100 + i] != LAB[a - 0x08000000 + 0x100 + i]}; ok('schermata iniziale: cambia solo il salto di MT', div(0x08049b4c, 0x100) == {0x08049b88}); ok('prima pagina: cambia solo la chiamata che toglie MT', div(0x080409d4, 0x60) == {0x080409f0})
+    a = 0x08050bb0 - 0x08000000 + 0x100; d = [hex(0x08050bb0 + i) for i in range(0x450) if KORG[a + i] != LAB[a + i]]; ok('nel programma principale cambiano solo i due agganci di sempre e la pagina di errore', {int(x, 16) & ~3 for x in d} <= {0x08050e00, 0x08050fac, 0x08050fb0, 0x08050fd4}, d)
     T_ = {}
     for img in (KORG, LAB):
-        s = Strumento(img); T_[img is LAB] = v = []; s.u.hook_add(UC_HOOK_CODE, lambda u, *_: (v.append(bytes(u.mem_read(u.reg_read(UC_ARM_REG_R1), u.reg_read(UC_ARM_REG_R2) & 255))), u.reg_write(UC_ARM_REG_R0, 1), u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR) | 1)), begin=0x080217c0, end=0x080217c0)
+        s = Strumento(img); T_[img is LAB] = v = []; s.u.hook_add(UC_HOOK_CODE, lambda u, *_: (v.append(bytes(u.mem_read(u.reg_read(UC_ARM_REG_R1), u.reg_read(UC_ARM_REG_R2) & 255))), u.reg_write(UC_ARM_REG_R0, 1), u.reg_write(UC_ARM_REG_PC, u.reg_read(UC_ARM_REG_LR) | 1)), begin=0x080217c0, end=0x080217c0); s.u.ctl_flush_tb()
         for m in (0, 6, 0x15): s.f(0x08049b4c, m)
     ok('stessi comandi al display', T_[0] == T_[1] and len(T_[0]) > 4, T_)
 
@@ -455,7 +455,7 @@ def dialogo():
     def spacca(m): q = m[:-2]; assert sum(q) & 16383 == m[-2] | m[-1] << 7; o = b''; d = q[4:]; return q[:4], b''.join(bytes(x | (d[i] >> j & 1) << 7 for j, x in enumerate(d[i + 1:i + 8])) for i in range(0, len(d), 8))
     def sx(m, giri=4):
         r = [x[7:-1] for c, x in s.midi(1, H + m + b'\xf7', giri) if c == 1 and x[6:7] in (b'\x7b', b'\x7d')]; return r
-    r = sx(b'\x7a\0\0\0\0'); ok('versione 5', r == [bytes([0, 0, 0, 0, 5, 5, 0])], r)
+    r = sx(b'\x7a\0\0\0\0'); ok('versione 6', r == [bytes([0, 0, 0, 0, 6, 6, 0])], r)
     riempi(s, random.Random(1)); a = tutto(s); s.w16(CUR, 200); scrive(s); p = 200; dati = b''.join(spacca(sx(bytes([0x7a, 5, p & 127, k, p >> 7]))[0])[1] for k in range(11)); n = struct.unpack_from('<H', dati)[0]; ok('sequenza letta a blocchi: %d byte' % n, len(dati) == 1360 and dati == bytes(s.ext[0x310000 + 66 * 4096 + 2 * 1360:][:1360]))
     u = spacca(sx(b'\x7a\x06\0\0\0')[0])[1]; ok('elenco dei programmi con sequenza', [i for i in range(500) if u[i // 8] >> i % 8 & 1] == [200])
     def manda(p, d, guasta=None):
@@ -468,7 +468,7 @@ def dialogo():
     s.w16(CUR, 33); e = manda(33, b''); s.tick(10); ok('tolta dal computer: sparisce anche da quella in uso', e == 1 and vergine(s)); programma_(s, 200); ok('le altre restano', tutto(s) == a)
     riempi(s, random.Random(8)); c = tutto(s); manda(200, b''); ok('modifiche non salvate: il computer non le butta', tutto(s) == c)
     K = Strumento(KORG); K.libero = 383
-    for m in (b'\x7c\x01', b'\x7c' + bytes(151) + b'\1', b'\x7a\x08\0\0\0', b'\x7a\x05\x7f\0\x03', b'\x7a\x05\0\x0b\0', b'\x7c' + bytes(200)): x, y = s.midi(1, H + m + b'\xf7'), K.midi(1, H + m + b'\xf7'); assert x == y, (m, x, y)
+    for m in (b'\x7c\x01', b'\x7c' + bytes(151) + b'\1', b'\x7a\x09\0\0\0', b'\x7a\x05\x7f\0\x03', b'\x7a\x05\0\x0b\0', b'\x7c' + bytes(200)): x, y = s.midi(1, H + m + b'\xf7'), K.midi(1, H + m + b'\xf7'); assert x == y, (m, x, y)
     ok('messaggi sbagliati: come Korg', True)
 
 def mano(s, r):
