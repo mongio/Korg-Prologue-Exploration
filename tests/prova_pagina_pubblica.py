@@ -16,7 +16,7 @@ def codice_korg(pagina, korg):
     return trovati
 
 async def principale():
-    K_ = leggi_korg(); f = R / 'build/Prologue-Lab-1.6.html'; t = f.read_text(encoding='utf-8')
+    K_ = leggi_korg(); f = R / 'build/Prologue-MT-Lab-1.7.html'; t = f.read_text(encoding='utf-8')
     ok('nessun blocco di dati nella pagina', re.search(r'<script id="dati"[^>]*></script>', t) is not None and len(t) < 250000)
     v = codice_korg(t, K_); print('  ', len(v), v[:3]); ok('nessun tratto di codice Korg', not v)
     z = io.BytesIO(); w = zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED); w.writestr('prologue/leggimi.txt', 'x' * 99); w.writestr('__MACOSX/prologue/._a.vsb', b'no'); w.writestr('prologue/prologue_SYSTEM_ver0210.vsb', K_); w.close(); z = z.getvalue()
@@ -33,7 +33,7 @@ async def principale():
             c = await br.new_context(locale='it-IT', viewport=kw.get('vp', {'width': 900, 'height': 1000}), color_scheme=kw.get('cs', 'light')); pg = await c.new_page(); er = []; pg.on('pageerror', lambda e: er.append(str(e))); pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
             async def bm(cable, m): return [[c, list(b)] for c, b in st['dev'].midi(cable, m)]
             await pg.expose_function('bootMidi', bm); await pg.add_init_script('window.__nomi=' + json.dumps(MAC) + ';' + FAKE)
-            await pg.goto('http://localhost:%d/Prologue-Lab-1.6.html' % srv.server_port); await pg.wait_for_function("document.querySelector('#m1').textContent.startsWith('Librarian')"); await pg.click('#tf'); return pg, er
+            await pg.goto('http://localhost:%d/Prologue-MT-Lab-1.7.html' % srv.server_port); await pg.wait_for_function("document.querySelector('#m1').textContent.startsWith('Librarian')"); await pg.click('#tf'); return pg, er
         async def scegli(pg, n):
             await pg.set_input_files('#ki', str(D / n)); await pg.wait_for_function("!/^(Controllo|Librarian)/.test(document.querySelector('#m1').textContent)", timeout=60000); r = await pg.text_content('#m1'); await pg.evaluate("say('m1','Controllo')") if not r.startswith('File') else None; return r
         st = dict(dev=Boot(chunk=64)); pg, er = await apri(st); ok('chiede il file', await pg.is_visible('#kb') and await pg.evaluate("document.querySelector('#s2').inert")); await pg.screenshot(path=str(D / 'prima.png'), full_page=True)

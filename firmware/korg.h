@@ -97,6 +97,7 @@ struct par { u32 f, nome, nome2; u16 off, sub, min, max, pre, sempre; u8 timbro,
 #define k_prog_min       ((u32 (*)(u32))K(0x0804560c))
 #define k_prog_max       ((u32 (*)(u32))K(0x080455f0))
 #define k_param          ((void (*)(u32, u32, u32))K(0x080458d4))      /* cambia un parametro come dal pannello */
+#define k_pannello(id, v) ((void (*)(u32, u32, u32, u32, s32))K(0x08044a54))(id, 1, v, 1, -1) /* come una manopola: in Main+Sub cambia tutti e due i timbri */
 #define k_applica        ((void (*)(u32, u32, u32))K(0x08044df0))      /* timbro, parametro, 0: manda al suono il valore del programma */
 #define k_mostra         ((void (*)(u32, u32, u32, u32))K(0x08046ab0)) /* finestra di una manopola: parametro, valore, manopola, 0 */
 #define k_scatto         ((void (*)(u32, u32, u32, u32))K(0x08046d98)) /* finestra di un interruttore: numero, valore, 0, 1 se e quello salvato */

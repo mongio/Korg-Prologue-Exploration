@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prologue Lab</title>
+<title>Prologue MT Lab</title>
 <style>
 :root{--bg:#f4f2ee;--card:#fff;--ink:#1d1c1a;--dim:#66625b;--line:#d9d4ca;--acc:#8a4b1f;--ok:#24683f;--bad:#a3271b;--okbg:#e6f1e9;--badbg:#f8e7e4}
 @media(prefers-color-scheme:dark){:root{--bg:#161513;--card:#201e1b;--ink:#efece5;--dim:#a8a297;--line:#3a3732;--acc:#e0a06a;--ok:#86cf9f;--bad:#f2978c;--okbg:#1c2c22;--badbg:#36201d}}
@@ -39,12 +39,39 @@ main:has(#pl:not([hidden])){max-width:1080px}
 .ls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}.ls label{display:flex;gap:8px;align-items:center;margin-bottom:6px}.ls input{width:76px}.ls label>span{flex:0 0 12px;color:var(--dim)}.ls output{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .testa{display:flex;justify-content:space-between;align-items:center;gap:12px}.testa .seg button{padding:6px 12px;font-size:14px}a{color:var(--acc)}table.k{border-collapse:collapse;width:100%;font-size:15px}table.k td{border-top:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top}table.k td:first-child{width:42%}
 code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
+main:has(#pe:not([hidden])){max-width:1500px}
+#ep{--k:46px;background:#1a1b1d;color:#e9e6df;border-radius:6px;border:solid #5a3a22;border-width:2px 16px;padding:14px 10px 16px;display:grid;grid-template-columns:minmax(96px,.7fr) minmax(366px,2.7fr) minmax(70px,.45fr) minmax(176px,1.2fr) minmax(290px,2fr) minmax(196px,1.35fr) minmax(212px,1.5fr);gap:0;font-size:12px;overflow:hidden}
+#ep[inert]{filter:saturate(.25) brightness(.72)}
+#ep .z{padding:0 8px;border-left:1px solid #3b3d41;min-width:0}#ep .z:first-child{border-left:0}
+#ep h3{font:600 11px/1.2 system-ui,sans-serif;letter-spacing:.09em;text-align:center;margin:0 0 8px;color:#c9c5bc;border-bottom:1px solid #3b3d41;padding-bottom:5px}#ep .f+h3{margin-top:16px}#ep h3+.f{margin-top:0}
+#ep .f{display:flex;flex-wrap:nowrap;gap:6px;justify-content:space-around;align-items:flex-start;margin-top:14px}#ep .col{flex-direction:column;align-items:center;gap:12px}
+.kn{display:flex;flex-direction:column;align-items:center;width:60px;min-width:0;text-align:center}
+.kn .r{width:var(--k);height:var(--k);touch-action:none;cursor:ns-resize;border-radius:50%;margin:3px 0 1px;display:block}.kn.g{width:84px}.kn.g .r{width:66px;height:66px}
+.kn .r:focus-visible{outline:2px solid #ffb27a;outline-offset:3px}
+.kn .e,.sw .e{font-size:10px;letter-spacing:0;color:#e9e6df;line-height:1.15;min-height:12px;white-space:nowrap}
+.kn .v{font:11px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#ff9a57;white-space:nowrap}
+.kn.spento,.sw.spento{opacity:.38}
+.sw{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.sw:has(select){flex:1;max-width:150px;gap:5px}.sw .b{display:flex;flex-direction:column;border:1px solid #4a4d52;border-radius:4px;overflow:hidden;background:#101113}
+.sw button{all:unset;box-sizing:border-box;font:600 10px/1 system-ui,sans-serif;color:#a9a69e;padding:5px 7px;min-width:44px;text-align:center;cursor:pointer;white-space:nowrap}.sw button+button{border-top:1px solid #33363a}
+.sw button[aria-checked=true]{background:#e2541b;color:#fff}.sw button:focus-visible{outline:2px solid #ffb27a;outline-offset:-2px}
+#ep select,#eo select,#eo input,#en{font:13px system-ui,sans-serif;max-width:100%;border-radius:5px;padding:4px 6px}
+#ep select{background:#101113;color:#e9e6df;border:1px solid #4a4d52;width:100%;font-size:12px}
+#ep .fx>div+div{margin-top:18px}.ds{background:#000;border-radius:5px;border:3px solid #2b2d30;padding:10px 12px;height:118px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-family:ui-monospace,Menlo,Consolas,monospace;color:#f4f7ff;text-align:center;position:relative;overflow:hidden}
+.ds .n{font-size:13px;letter-spacing:.06em;color:#c9d2e6;min-height:18px}.ds .a{font-size:26px;font-weight:700;line-height:1.15;white-space:nowrap;max-width:100%;overflow:hidden}
+.ds .s{position:absolute;left:10px;right:10px;bottom:5px;font-size:11px;display:flex;justify-content:space-between;color:#aeb7cb}
+#eo{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px 26px}#eo h3{font-size:14px;margin:0 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+#eo label{display:grid;grid-template-columns:1fr 132px;gap:8px;align-items:center;font-size:14px;margin:5px 0}#eo label>span{min-width:0}#eo select,#eo input{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink)}#eo label.spento{opacity:.45}
+#eo .cu{display:flex;gap:6px;align-items:center}#eo .cu input{padding:0;min-width:0;flex:1;accent-color:var(--acc)}#eo .cu output{flex:0 0 54px;font:12px ui-monospace,Menlo,monospace;text-align:right;white-space:nowrap}
+@media(max-width:1420px){#ep{--k:42px;grid-template-columns:minmax(100px,.7fr) minmax(320px,2.4fr) minmax(68px,.45fr) minmax(170px,1.1fr) minmax(280px,2fr)}#ep .z.w{border-top:1px solid #3b3d41;margin-top:14px;padding-top:14px}#ep .z.fx{grid-column:1/5;border-left:0;display:grid;grid-template-columns:1fr 1fr;gap:20px}#ep .fx>div+div{margin-top:0}#ep .z.di{grid-column:5/6}}
+@media(max-width:1060px){#ep{display:flex;flex-wrap:wrap;border-width:2px 6px;row-gap:16px}#ep .z,#ep .z.fx,#ep .z.di{display:block;flex:1 1 auto;border-left:0;margin-top:0;padding-top:0;border-top:0}#ep .f{gap:8px;justify-content:flex-start}}
+@media(max-width:560px){#ep .f{flex-wrap:wrap}}
 </style></head><body><main>
-<div class="testa"><h1>Prologue Lab</h1><span class="seg" role="group" aria-label="Lingua / Language"><button id="li" lang="it" aria-pressed="true" title="Italiano">IT</button><button id="len" lang="en" aria-pressed="false" title="English">EN</button></span></div>
-<p class="dim">Librarian, backup e firmware per Korg prologue 8 e 16 con sistema 2.10. Da aprire in Chrome su Mac o PC. Progetto personale, non legato a Korg.</p>
+<div class="testa"><h1>Prologue MT Lab</h1><span class="seg" role="group" aria-label="Lingua / Language"><button id="li" lang="it" aria-pressed="true" title="Italiano">IT</button><button id="len" lang="en" aria-pressed="false" title="English">EN</button></span></div>
+<p class="dim">Editor, librarian, backup e firmware per Korg prologue 8 e 16 con sistema 2.10. Da aprire in Chrome su Mac o PC. Progetto personale, non legato a Korg.</p>
 <p id="fwv" role="status" hidden></p>
 <nav role="tablist" aria-label="Funzioni">
-<button role="tab" id="tl" aria-controls="pl" aria-selected="true">Librarian</button><button role="tab" id="tb" aria-controls="pb" aria-selected="false">Backup</button><button role="tab" id="tr" aria-controls="pr" aria-selected="false">Ripristino</button><button role="tab" id="tf" aria-controls="pf" aria-selected="false">Firmware</button><button role="tab" id="tm" aria-controls="pm" aria-selected="false">Carico</button></nav>
+<button role="tab" id="tl" aria-controls="pl" aria-selected="true">Librarian</button><button role="tab" id="te" aria-controls="pe" aria-selected="false">Editor</button><button role="tab" id="tb" aria-controls="pb" aria-selected="false">Backup</button><button role="tab" id="tr" aria-controls="pr" aria-selected="false">Ripristino</button><button role="tab" id="tf" aria-controls="pf" aria-selected="false">Firmware</button><button role="tab" id="tm" aria-controls="pm" aria-selected="false">Carico</button></nav>
 
 <div role="tabpanel" id="pl" aria-labelledby="tl">
 <section><h2>Librarian</h2>
@@ -61,6 +88,15 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 <label class="chk" id="su"><input type="checkbox" id="suc" checked><span>Quando sposto un’unità, aggiorno i programmi che la usano.</span></label>
 <label class="chk" id="sp"><input type="checkbox" id="spc" checked><span>Quando scambio due programmi, aggiorno i Live Set.</span></label>
 <div id="vu" class="due"></div><div id="vp" hidden><ul class="lista" id="pl2" role="listbox" aria-multiselectable="true" aria-label="Programmi"></ul></div><div id="vl" class="ls" hidden></div></section></div>
+
+<div role="tabpanel" id="pe" aria-labelledby="te" hidden>
+<section><h2>Editor</h2>
+<p>Il pannello del prologue sullo schermo. Quello che muovi qui suona subito, e quello che muovi sul prologue si muove qui. Le modifiche restano nel programma in uso finché non premi <kbd>WRITE</kbd> sul prologue.</p>
+<div class="bar" style="margin:0"><button class="main" id="ec">Collega l’editor</button><label for="en">Nome del programma</label><input id="en" type="text" maxlength="12" size="14" autocomplete="off" spellcheck="false" disabled><button id="ea" disabled>Torna al programma com’era</button></div>
+<div class="msg" id="em" role="status" aria-live="polite"></div></section>
+<div id="ep" inert style="margin-top:16px"></div>
+<p class="dim" style="margin:8px 0 0;font-size:14px">Trascina una manopola su o giù. Con <kbd>SHIFT</kbd> si muove piano, con le frecce di un valore alla volta, con doppio clic torna al valore iniziale.</p>
+<section><h2>Fuori dal pannello</h2><div id="eo" inert></div></section></div>
 
 <div role="tabpanel" id="pb" aria-labelledby="tb" hidden>
 <section><h2>Salva in un file</h2>
@@ -103,11 +139,11 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 <section id="s1"><h2>1. Firmware</h2>
 <div id="kf" hidden><p>Questa pagina non contiene firmware Korg: serve il tuo file ufficiale 2.10. Dal <a href="https://www.korg.com/us/support/download/product/0/778/" target="_blank" rel="noopener">sito Korg</a> scarica «System Updater 2.10» per Win, anche se usi un Mac, e scegli qui lo ZIP. Va bene anche il file .vsb che contiene. Il file resta sul tuo computer. Conservalo: serve anche per tornare all’originale.</p>
 <div class="bar"><button class="main" id="kb">Scegli il file Korg…</button></div><input type="file" id="ki" hidden accept=".zip,.vsb"></div>
-<label class="op"><input type="radio" name="fw" value="lab" checked><b>Prologue Lab 1.6 di prova</b><span>Sequencer fino a 64 passi con motion, salvato in ogni programma. Registra anche bend e modulation. Uscita MIDI di sequenza e arpeggiatore. HOLD con limite di note, comandi per i due timbri, nuovi arpeggi, stato del sequencer sul display, lettura completa di unità e sequenze. Sperimentale: provata su un solo prologue-8, con prove ancora brevi.</span></label>
+<label class="op"><input type="radio" name="fw" value="lab" checked><b>Prologue MT Lab 1.7 di prova</b><span>Sequencer fino a 64 passi con motion, salvato in ogni programma: cambiando programma in PLAY si prosegue con la sua sequenza. Effetti presi dal Main o dal Sub. Editor in tempo reale da questa pagina. Uscita MIDI di sequenza e arpeggiatore, HOLD con limite di note, comandi per i due timbri, nuovi arpeggi. Versione di prova: per ora verificata solo in emulazione.</span></label>
 <label class="op"><input type="radio" name="fw" value="prova"><b>Prova 2.11</b><span>Cambia solo una scritta: «Voice Spread» diventa «Mario Spread».</span></label>
 <label class="op"><input type="radio" name="fw" value="orig"><b>Originale Korg 2.10</b><span>Il file Korg intatto. Serve per tornare indietro o rimediare a un caricamento interrotto.</span></label>
 <div class="msg" id="m1">Controllo dei file…</div>
-<details style="margin-top:14px"><summary>Comandi di Prologue Lab 1.6</summary>
+<details style="margin-top:14px"><summary>Comandi di Prologue MT Lab 1.7</summary>
 <table class="k"><tbody>
 <tr><td><kbd>SHIFT</kbd> + <kbd>EDIT MODE</kbd></td><td>Entra nella pagina SEQ. Di nuovo: esce e ferma la sequenza.</td></tr>
 <tr><td><kbd>EXIT</kbd> in SEQ</td><td>Esce e la sequenza continua. Fuori dalla pagina non si registra mai.</td></tr>
@@ -126,6 +162,8 @@ code{font-size:12px;overflow-wrap:anywhere}ol{margin:0 0 10px;padding-left:22px}
 <tr><td>GLOBAL 5, «MIDI Tx StartStop»</td><td>Su On manda Start e Stop quando la sequenza parte e si ferma, salvo quando si segue il clock MIDI. All’inizio è su Off.</td></tr>
 <tr><td><kbd>SHIFT</kbd> + <kbd>ON/LATCH</kbd></td><td>HOLD +/−, HOLD +, spento. Il LATCH Korg resta com’è.</td></tr>
 <tr><td><kbd>SHIFT</kbd> + <kbd>ON/LATCH</kbd> tenuti, poi manopola</td><td>Quante note può tenere HOLD, da 1 a 14. Oltre il limite la nota nuova sostituisce la più vecchia.</td></tr>
+<tr><td>PROGRAM EDIT <kbd>8</kbd>, «MOD From» e «DL/RV From»</td><td>Main o Sub: da quale dei due programmi viene l’effetto. Va da solo al timbro da cui viene; «Mod Effect» e «Delay/Reverb» lo estendono all’altro. Vale per i programmi caricati come Sub da questa versione in poi: quelli già pronti vanno ricaricati una volta con PGM FETCH. Si salva con <kbd>WRITE</kbd>.</td></tr>
+<tr><td>Cambio programma in PLAY</td><td>La sequenza del programma nuovo prosegue dallo stesso passo, con il suo tempo. Se non ne ha una, PLAY resta acceso in silenzio. In REC si ferma.</td></tr>
 <tr><td><kbd>SHIFT</kbd> + <kbd>OCTAVE −</kbd></td><td>Timbro Sub acceso o spento. Tenuto a lungo: carica un programma come Sub.</td></tr>
 <tr><td><kbd>SHIFT</kbd> + <kbd>OCTAVE +</kbd></td><td>Timbro da modificare: Main, Main+Sub, Sub.</td></tr>
 <tr><td><kbd>SHIFT</kbd> + <kbd>TEMPO</kbd></td><td>Layer, XFade, Split. Se li tieni e premi un tasto della tastiera, quello è il punto di split.</td></tr>
@@ -175,7 +213,7 @@ const $=i=>document.getElementById(i);
 const EN=@@EN@@;let L='it';
 const T=t=>L==='en'?EN[t]??t:t.replace(/#$/,'');
 const SHA=@@SHA@@,PATCH=@@PATCH@@;
-const NOME={orig:'Originale Korg 2.10',prova:'Prova 2.11',lab:'Prologue Lab 1.6'};
+const NOME={orig:'Originale Korg 2.10',prova:'Prova 2.11',lab:'Prologue MT Lab 1.7'};
 const HDR=[0xF0,0x42,0x23,0,1,0x4B],BLK=1024,TOT=0xC0000,N=TOT/BLK;
 const pk=(...b)=>Uint8Array.from([...HDR,...b,0xF7]);
 const u28=v=>[v>>>21&127,v>>>14&127,v>>>7&127,v&127];
@@ -287,7 +325,7 @@ function ui(){
  for(const i of ['c1','c2'])$(i).disabled=busy||chiuso;
  $('go').disabled=busy||chiuso||!dev||!$('c1').checked||!$('c2').checked;
  $('go').textContent=T('Installa ')+NOME[scelta()];
- etichettaB();$('tl').disabled=$('li').disabled=$('len').disabled=busy;disegnaBarra();$('r1').inert=busy;$('r2').inert=busy||!copia;$('r3').inert=busy;for(const t of ['tb','tr','tf','tm'])$(t).disabled=busy;
+ etichettaB();$('tl').disabled=$('li').disabled=$('len').disabled=busy;disegnaBarra();$('r1').inert=busy;$('r2').inert=busy||!copia;$('r3').inert=busy;for(const t of ['te','tb','tr','tf','tm'])$(t).disabled=busy;
  contaScelte();
 }
 document.querySelectorAll('[name=fw],#c1,#c2').forEach(e=>e.onchange=()=>{
@@ -357,7 +395,7 @@ function dialogo(m,ok,ms,muto){
   try{nd.tx.send(m)}catch{attesa.no(Error(T('Invio USB non riuscito.')))}
  });
 }
-const dicoFw=()=>{const k='Korg '+nd.ver;$('fwv').hidden=false;$('fwv').textContent=T('Firmware sul prologue: ')+(nd.vl>6?T('Prologue Lab successivo alla 1.6'):[k,k,'Prologue Lab 1.1',T('Prologue Lab 1.2 o 1.3'),T('Prologue Lab 1.4 (WRITE ed EXIT scambiati: installa la 1.5)'),'Prologue Lab 1.5',T('Prologue Lab 1.6 di prova')][nd.vl])+'.'};
+const dicoFw=()=>{const k='Korg '+nd.ver;$('fwv').hidden=false;$('fwv').textContent=T('Firmware sul prologue: ')+(nd.vl>7?T('Prologue MT Lab successivo alla 1.7'):[k,k,'Prologue Lab 1.1',T('Prologue Lab 1.2 o 1.3'),T('Prologue Lab 1.4 (WRITE ed EXIT scambiati: installa la 1.5)'),'Prologue Lab 1.5',T('Prologue Lab 1.6 di prova'),T('Prologue MT Lab 1.7 di prova')][nd.vl])+'.'};
 async function collega(){
  const outs=await porte(T('accendi lo strumento normalmente.'));
  for(const tx of outs)for(let k=0;k<2;k++){
@@ -467,8 +505,8 @@ async function leggiTutto(passo,parti=PARTI){
  controlla(o);log(T('Letto: ')+o.programmi.length+T(' programmi, ')+o.unita.length+T(' unità')+(o.sequenze?', '+Object.keys(o.sequenze).length+T(' sequenze'):'')+'.');return o;
 }
 function controlla(o){
- need(o&&o.formato==='prologue-lab-backup'&&o.versione===1,T('Questo non è un backup di Prologue Lab.'));
- need(o.parti===undefined||Array.isArray(o.parti)&&o.parti.length&&o.parti.every(x=>PARTI.includes(x)),T('Questo non è un backup di Prologue Lab.'));const conP=partiDi(o).includes('p');
+ need(o&&o.formato==='prologue-lab-backup'&&o.versione===1,T('Questo non è un backup di Prologue MT Lab.'));
+ need(o.parti===undefined||Array.isArray(o.parti)&&o.parti.length&&o.parti.every(x=>PARTI.includes(x)),T('Questo non è un backup di Prologue MT Lab.'));const conP=partiDi(o).includes('p');
  need(Array.isArray(o.programmi)&&o.programmi.length===(conP?NP:0)&&o.programmi.every(p=>un64(p).length===336),T('Il file non contiene 500 programmi completi.'));
  need(Array.isArray(o.unita)&&o.unita.length<=48,T('Elenco unità non valido.'));const v=new Set;
  for(const u of o.unita){const k=u.modulo+'/'+u.posizione;need(MOD[u.modulo]&&partiDi(o).includes(String(u.modulo))&&Number.isInteger(u.posizione)&&u.posizione>=0&&u.posizione<MOD[u.modulo][1]&&!v.has(k)&&unitOk(u.modulo,un64(u.dati)),T('Unità non valida nel file.'));v.add(k)}
@@ -478,7 +516,7 @@ function controlla(o){
 async function impacca(o){return JSON.stringify({sha256:await sha(new TextEncoder().encode(JSON.stringify(o))),dati:o})}
 async function apri(t){
  let j;try{j=JSON.parse(t)}catch{throw Error(T('Il file non è leggibile. Forse il download si è interrotto.'))}
- need(j?.dati&&j.sha256,T('Questo non è un backup di Prologue Lab.'));
+ need(j?.dati&&j.sha256,T('Questo non è un backup di Prologue MT Lab.'));
  need(await sha(new TextEncoder().encode(JSON.stringify(j.dati)))===j.sha256,T('Il file è danneggiato o modificato.'));controlla(j.dati);return j.dati;
 }
 const quando=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'_'+z(d.getHours())+z(d.getMinutes())};
@@ -616,6 +654,8 @@ function segui(m,a,b){
 }
 const refLS=()=>{const d=un64(lib.l);return [0,1,2,3].map(b=>Array.from({length:8},(_,i)=>d[b*32+4+i*2]|d[b*32+5+i*2]<<8))};
 const metteLS=(b,i,n)=>{const d=un64(lib.l),o=b*32+4+i*2;d[o]=n&255;d[o+1]=n>>8;lib.l=b64(d)};
+/* un dato salvato che tiene solo gli effetti del Sub: nessuna nota e nessun motion */
+const soloFx=t=>{const d=un64(t);for(let i=102;i<170;i++)if(d[8+(i>>3)]>>(i&7)&1)return false;return true};
 const nomeProg=i=>nomeP(un64(lib.p[i]));
 
 // ---- file: .prlgunit, .prlgprog, .prlglib, .prologuelab, .syx
@@ -778,7 +818,7 @@ function disegnaU(){
   d.append(h,l);return d}));
 }
 function disegnaP(){
- const c=$('lh').value.trim().toLowerCase(),y=$('pl2').scrollTop,el=[];lib.p.forEach((t,i)=>{const d=un64(t),n=nomeP(d);if(c&&!n.toLowerCase().includes(c)&&String(i+1)!==c)return;const us=[4,1,2,3].flatMap(m=>[...new Set(richiami(d,m).map(([o,b])=>d[o]-b))].map(s=>lib.u[m+'/'+s]?.nome||MOD[m][0]+' '+(s+1)+T(' vuota')));if(lib.q[i])us.push(T('sequenza'));const x=voce('p',i,i+1,n,us.join(', '),t!==orig.p[i]||lib.q[i]!==orig.q[i]?'mod':'');x.draggable=true;el.push(x)});
+ const c=$('lh').value.trim().toLowerCase(),y=$('pl2').scrollTop,el=[];lib.p.forEach((t,i)=>{const d=un64(t),n=nomeP(d);if(c&&!n.toLowerCase().includes(c)&&String(i+1)!==c)return;const us=[4,1,2,3].flatMap(m=>[...new Set(richiami(d,m).map(([o,b])=>d[o]-b))].map(s=>lib.u[m+'/'+s]?.nome||MOD[m][0]+' '+(s+1)+T(' vuota')));if(lib.q[i])us.push(soloFx(lib.q[i])?T('effetti del Sub'):T('sequenza'));const x=voce('p',i,i+1,n,us.join(', '),t!==orig.p[i]||lib.q[i]!==orig.q[i]?'mod':'');x.draggable=true;el.push(x)});
  $('pl2').replaceChildren(...el);$('pl2').scrollTop=y;
 }
 function disegnaL(){
@@ -798,13 +838,13 @@ function disegna(){
  disegnaBarra();
 }
 
-const SCHEDE=[['tl','pl'],['tb','pb'],['tr','pr'],['tf','pf'],['tm','pm']];
+const SCHEDE=[['tl','pl'],['te','pe'],['tb','pb'],['tr','pr'],['tf','pf'],['tm','pm']];
 for(const [t,p] of SCHEDE)$(t).onclick=()=>{for(const [a,b] of SCHEDE){$(b).hidden=b!==p;$(a).setAttribute('aria-selected',a===t)}};
 
 // ---- misuratore di carico, da Prologue Lab 1.6
 const EFM=['','Chorus','Ensemble','Phaser','Flanger','User'],CIC=180;let misura=false,mzero=false;
 const ms=x=>(x/1000).toFixed(1).replace('.',L==='en'?'.':','),pc=(x,n=0)=>x.toFixed(n).replace('.',L==='en'?'.':',')+'%';
-const chiaveM=d=>{const m=d[71]?'MOD '+(EFM[d[41]]||d[41]):'',f=d[72]&&d[62]?(d[62]===2?'REVERB '+(d[67]+1):'DELAY '+(d[68]+1)):'';return nomeP(d)+' · '+([m,f].filter(Boolean).join(' + ')||T('effetti spenti'))+(d[17]?' · Main + Sub':'')};
+const chiaveM=d=>{const s=d[[,46,48,49,47,50][d[41]]],m=d[71]?'MOD '+(EFM[d[41]]||d[41])+' '+(TIPI[EFSUB[d[41]]]?.[s]||s+1):'',f=d[72]&&d[62]?(d[62]===2?'REVERB '+(d[67]+1):'DELAY '+(d[68]+1)):'';return nomeP(d)+' · '+([m,f].filter(Boolean).join(' + ')||T('effetti spenti'))+(d[17]?' · Main + Sub':'')};
 function calcola(d){const w=i=>u32(d,i*4),g=i=>w(i)+w(i+1)*4294967296,c={us:w(0),n:w(1),somma:g(2),picco:w(4),oltre:w(5),libero:g(6),tasti:w(8),fasce:[...Array(21)].map((_,i)=>w(9+i))};
  const tot=c.us*CIC;c.media=tot?100*c.somma/tot:0;c.pp=100*c.picco/240000;c.lib=tot?100*c.libero/tot:0;
  let k=c.fasce.reduce((a,x)=>a+x,0)*.999,i=0;for(;i<20&&(k-=c.fasce[i])>0;)i++;c.quasi=i*5+5;return c}
@@ -816,7 +856,7 @@ $('ma').onclick=async()=>{
  let nome='',ult=null,prima=null;const chiudi=()=>{if(ult&&ult.us>=5e6&&ult.n)$('mr').textContent+=rigaM(nome,ult);ult=prima=null};
  misura=busy=true;ui();$('ma').textContent=T('Ferma la misura');say('mm',T('Cerco il prologue…'));
  try{
-  await collega();need(nd.vl>5,T('Serve Prologue Lab 1.6: installalo dalla scheda Firmware.'));say('mm',T('Misura in corso: suona.'),'ok');
+  await collega();need(nd.vl>5,T('Serve Prologue MT Lab 1.7: installalo dalla scheda Firmware.'));say('mm',T('Misura in corso: suona.'),'ok');
   while(misura){
    const q=await blocco(8,2,0);need(q?.length===80,T('Il prologue non risponde.'));const k=chiaveM(q);
    if(k!==nome||mzero){chiudi();nome=k;mzero=false;$('mp').textContent=k;await wait(300);need(await blocco(8,1,0),T('Il prologue non risponde.'));await wait(100);continue}
@@ -830,6 +870,166 @@ $('ma').onclick=async()=>{
  }catch(e){chiudi();log(e.message);say('mm',e.message,'bad')}
  misura=busy=false;$('ma').textContent=T('Avvia la misura');ui();
 };
+
+// ---- editor in tempo reale, da Prologue MT Lab 1.7. La pagina tiene una copia del programma in uso e la confronta con lo strumento
+let PAR=null,vivo=false,prg=null,partenza=null,st=null,posti={},massimi={},coda=[],tocco=new Map,daRifare=false,popTempo=0,popDa=0;
+const SUBO=126,EFSUB=[,0x25,0x26,0x27,0x28,0x29],TIPI={0x25:['STEREO','LIGHT','DEEP','TRIPHASE','HARMONIC','MONO','FEEDBACK','VIBRATO'],0x26:['STEREO','LIGHT','MONO'],0x27:['STEREO','FAST','ORANGE','SMALL','SMALL RESO','BLACK','FORMANT','TWINKLE'],0x28:['STEREO','LIGHT','MONO','HIGH SWEEP','MID SWEEP','PAN SWEEP','MONO SWEEP','TRIPHASE'],
+ 0x22:[,'CHORUS','ENSEMBLE','PHASER','FLANGER','USER'],0x34:[,'DELAY','REVERB'],0x37:['HALL','SMOOTH','ARENA','PLATE','ROOM','EARLY REF','SPACE','RISER','SUBMARINE','HORROR'],0x38:['STEREO','MONO','PING PONG','HIPASS','TAPE','ONE TAP','STEREO BPM','MONO BPM','PING BPM','HIPASS BPM','TAPE BPM','DOUBLING'],0xB0:['Main','Sub'],0xB1:['Main','Sub']},
+ NOMEPAR={0x0f:'SUB TIMBRE',0x10:'EDIT TIMBRE',0x17:'TEMPO',0x25:'CHORUS',0x26:'ENSEMBLE',0x27:'PHASER',0x28:'FLANGER',0x29:'MOD USER',0x30:'DRY/WET',0x34:'DELAY/REVERB',0x37:'REVERB TYPE',0x38:'DELAY TYPE',0x39:'MOD EFFECT',0x3a:'DELAY/REVERB',0x3b:'MOD EFFECT',0x3c:'DELAY/REVERB',0x44:'V.M DEPTH',0x45:'VOICE MODE',0x55:'MULTI ROUTING',0x58:'NOISE TYPE',0x59:'VPM TYPE',0x5a:'USER OSC',0x86:'MOD DEPTH',0x87:'RATIO OFFSET',0x88:'SHAPE',0x89:'SHIFT SHAPE',0x78:'Feedback',0x79:'Noise Depth',0x7a:'Shape Mod Int',0x7b:'Mod Attack',0x7c:'Mod Decay',0x7d:'Mod Key Track',0xB0:'MOD FROM',0xB1:'DL/RV FROM'},
+ CURVE={0x4b:'pitch',0x51:'pitch',0x4e:'pitcheg',0x62:'egint',0x5c:'percento',0x86:'vpm',0x87:'rapporto',0x88:'percento',0x89:'percento'},DUEVERSI=new Set([0x4b,0x51,0x4e,0x62,0x72,0x30,0x14,0x78,0x79,0x7a,0x7b,0x7c,0x7d,0x8a]),
+ // per questi il prologue apre la sua finestra; per gli altri nome e valore li manda la pagina
+ SUOI=new Set([0x13,0x14,0x22,0x23,0x24,0x34,0x35,0x36,0x3b,0x3c,0x42,0x43,0x44,0x49,0x4a,0x4b,0x4c,0x4d,0x4e,0x4f,0x50,0x51,0x52,0x53,0x54,0x56,0x57,0x5b,0x5c,0x5d,0x5e,0x5f,0x60,0x61,0x62,0x63,0x64,0x65,0x67,0x68,0x69,0x6a,0x6b,0x6c,0x6d,0x6e,0x6f,0x70,0x71,0x72,0x73,0x86,0x87,0x88,0x89]);
+const segno=v=>(v>0?'+':'')+v,s8=x=>x<<24>>24;
+const conSub=()=>!!prg?.[17],timbroE=()=>conSub()&&prg[18]===0?1:0,posto_=(id,t)=>{const o=PAR.par[id][0];return o+(t&&o>79&&o<206?SUBO:0)};
+const leggiPar=(d,id,t)=>{if(id>=0xB0)return st?st.da>>(id-0xB0)&1:0;const o=posto_(id,t);return PAR.par[id][1]===2?d[o]|d[o+1]<<8:d[o]};
+const scriviPar=(d,id,t,v)=>{const o=posto_(id,t);d[o]=v&255;if(PAR.par[id][1]===2)d[o+1]=v>>8};
+const val=id=>prg?leggiPar(prg,id,timbroE()):id>=0xB0?0:PAR.par[id][4];
+const parU=id=>{const u=posti['4/'+val(0x5a)],i=id-0x7e;if(!u||i>=u32(u,32))return null;const o=36+i*16;return {n:asc(u,o+3,13)||'PARAM '+(i+1),a:s8(u[o]),b:s8(u[o+1]),t:u[o+2]}};
+function limiti(id){
+ if(id>=0xB0)return [0,st?.noti?1:0,0];
+ if(id>0x7d&&id<0x84){const u=parU(id);if(!u)return [0,0,0];const k=u.t===1?100:0;return [u.a+k,u.b+k,Math.min(Math.max(k,u.a+k),u.b+k)]}
+ const [,,a,b,d]=PAR.par[id];return [a,massimi[id]>=a?massimi[id]:b,d];
+}
+const nomeUn=(m,s)=>posti[m+'/'+s]?nomeU(posti[m+'/'+s]):'USER '+(s+1);
+function testo(id,v){
+ if(id===0x5b)return PAR.curve[['taglio','taglio','banda','frequenza'][val(0x58)&3]][v];
+ if(id===0x44){const m=val(0x45);return m===1?'Sub '+v:PAR.curve['vm'+(m&3)][v]}
+ if(CURVE[id])return PAR.curve[CURVE[id]][v]??String(v);
+ if(id===0x72)return segno(v-512);if(id===0x17)return (v/10).toFixed(1);
+ if(id===0x30)return v===513?'MIX':(v<513?'DRY ':'WET ')+Math.round(Math.abs(v-513)/5.12)+'%';
+ if(id>0x77&&id<0x7e)return segno(v-100)+'%';
+ if(id>0x7d&&id<0x84){const u=parU(id);return !u?'–':u.t===2?String(v+1):u.t===1?segno(v-100)+'%':v+'%'}
+ if(id===0x5a)return nomeUn(4,v);if(id===0x29)return nomeUn(1,v);if(id===0x37&&v>9)return nomeUn(3,v-10);if(id===0x38&&v>11)return nomeUn(2,v-12);
+ if(TIPI[id])return TIPI[id][v]||String(v);
+ return PAR.testi[id]?.[v-PAR.par[id][2]]??String(v);
+}
+const nomePar=id=>(id>0x7d&&id<0x84&&parU(id)?.n||NOMEPAR[id]||PAR.par[id][5]).toUpperCase();
+// il display: quando un valore cambia lo mostra, poi torna al programma
+function mostra(id){popDa=id;popTempo=performance.now();rifai()}
+function disegnaDisplay(){
+ const n=$('dn'),a=$('da');if(!n)return;const pop=popDa&&performance.now()-popTempo<2500;if(!pop)popDa=0;
+ n.textContent=!prg?'PROLOGUE MT LAB':pop?nomePar(popDa):'PROGRAM '+String(st.p+1).padStart(3,'0');a.textContent=!prg?'–':pop?testo(popDa,val(popDa)):nomeP(prg);
+ a.style.fontSize=a.textContent.length>13?'19px':'';$('ds1').textContent=!prg?'':!conSub()?'MAIN':['SUB','MAIN+SUB','MAIN'][prg[18]]||'';
+ $('ds2').textContent=!st?'':st.f&1?(st.f&4?'REC ':'PLAY ')+(st.passo+1)+'/'+st.lun:st.f&2?'SEQ':'';
+}
+function rifai(){if(daRifare)return;daRifare=true;requestAnimationFrame(()=>{daRifare=false;if(PAR){for(const f of viste)f();disegnaDisplay()}})}
+/* L'ordine conta: un valore nuovo prende il posto di quello in attesa, ma non scavalca un cambio di timbro. */
+function accoda(id,v){for(let i=coda.length;i--&&coda[i][0]!==0x10;)if(coda[i][0]===id){coda[i][1]=v;return}coda.push([id,v])}
+function imposta(id,v){
+ if(!vivo||!prg)return;const [a,b]=limiti(id);v=Math.max(a,Math.min(b,Math.round(v)));if(v===val(id))return mostra(id);
+ if(id>=0xB0)st.da^=1<<id-0xB0;
+ else{const t=timbroE();scriviPar(prg,id,t,v);if(conSub()&&prg[18]===1&&PAR.par[id][0]>79)scriviPar(prg,id,1,v)}
+ tocco.set(id,performance.now());accoda(id,v);mostra(id);
+}
+function svuota(){
+ if(!coda.length||!st||st.coda>16)return;const c=coda.splice(0,8);nd.tx.send(msg([0x7E,...c.flatMap(([i,v])=>[i&127,i>>7,v&127,v>>7&127,v>>14&3])]));
+ const u=c[c.length-1];if(!coda.length&&!SUOI.has(u[0])&&u[0]>12){const s=(t,n)=>[...t.replace(/[^ -~]/g,'').slice(0,n).padEnd(n,'\0')].map(x=>x.charCodeAt(0));nd.tx.send(msg([0x79,...s(nomePar(u[0]),13),...s(testo(u[0],u[1]),11)]))}
+}
+const impronta=d=>{let h=0;for(let i=0;i<336;i+=4)h=(h<<5|h>>>27)+Math.imul(u32(d,i),0x9e3779b1)|0;return h>>>0};
+function arriva(d,nuovo){
+ if(nuovo||!prg){prg=d;partenza={d:d.slice(),da:st.da};tocco.clear();coda=[];popDa=0;if(document.activeElement!==$('en'))$('en').value=asc(d,4,12);rifai();return}
+ let ult=0;const ora=performance.now(),e=timbroE();
+ for(const k in PAR.par){const id=+k;for(const t of PAR.par[id][0]>79&&PAR.par[id][0]<206?[0,1]:[0]){
+  const x=leggiPar(prg,id,t),y=leggiPar(d,id,t);if(x===y)continue;
+  if(ora-(tocco.get(id)||-9e9)<700||coda.some(c=>c[0]===id))scriviPar(d,id,t,x);else if(t===e&&id!==0x40&&id!==0x41)ult=id;
+ }}
+ const n=asc(d,4,12);if(n!==asc(prg,4,12)&&document.activeElement!==$('en'))$('en').value=n;
+ prg=d;if(ora-Math.max(tocco.get(0xB0)||-9e9,tocco.get(0xB1)||-9e9)<1500)ult=0;if(ult&&(NOMEPAR[ult]||PAR.par[ult][5]))mostra(ult);else rifai();
+}
+// ---- comandi
+const viste=[],SV='http://www.w3.org/2000/svg',crea=(t,c,...f)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...f);return e},ARCO=2*Math.PI*21*.75;
+function manopola(chi,et,o={}){
+ const id=()=>typeof chi==='function'?chi():chi,v=crea('span','v'),e=crea('span','e',et),w=crea('div','kn'+(o.g?' g':'')),s=document.createElementNS(SV,'svg');
+ s.setAttribute('viewBox','0 0 48 48');s.setAttribute('class','r');s.setAttribute('tabindex','0');s.setAttribute('role','slider');
+ s.innerHTML='<circle cx="24" cy="24" r="21" fill="none" stroke="#3b3d41" stroke-width="3" pathLength="100" stroke-dasharray="75 100" transform="rotate(135 24 24)"/><circle class="q" cx="24" cy="24" r="21" fill="none" stroke="#ff7a2f" stroke-width="3" pathLength="100"/><circle cx="24" cy="24" r="17" fill="#2c2e32" stroke="#0c0d0e"/><circle cx="24" cy="24" r="13" fill="#3a3d42"/><path class="i" d="M24 8v10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>';
+ const q=s.querySelector('.q'),i=s.querySelector('.i');w.append(e,s,v);
+ viste.push(()=>{const k=id(),[a,b]=limiti(k),x=val(k),f=b>a?(x-a)/(b-a):0,t=testo(k,x),z=DUEVERSI.has(k)?.5:0;
+  if(o.nome)e.textContent=o.nome(k);w.classList.toggle('spento',!!o.off?.());v.textContent=t;i.setAttribute('transform','rotate('+(f*270-135)+' 24 24)');
+  q.setAttribute('stroke-dasharray',Math.abs(f-z)*75+' 100');q.setAttribute('transform','rotate('+(135+Math.min(f,z)*270)+' 24 24)');
+  for(const [n,y] of [['aria-label',o.dir?o.dir+' '+e.textContent:e.textContent],['aria-valuemin',a],['aria-valuemax',b],['aria-valuenow',x],['aria-valuetext',t]])s.setAttribute(n,y)});
+ let y0=null,c=0;const mossa=d=>{const [a,b]=limiti(id());c=Math.max(a,Math.min(b,c+d));imposta(id(),c)};
+ s.onpointerdown=x=>{if(x.button)return;x.preventDefault();s.focus();s.setPointerCapture(x.pointerId);y0=x.clientY;c=val(id());mostra(id())};
+ s.onpointermove=x=>{if(y0===null)return;const [a,b]=limiti(id()),d=y0-x.clientY;y0=x.clientY;if(d)mossa(d*(b-a)/(b-a>200?200:120)*(x.shiftKey?.12:1))};
+ s.onpointerup=s.onpointercancel=()=>{y0=null};s.ondblclick=()=>imposta(id(),limiti(id())[2]);
+ s.addEventListener('wheel',x=>{if(document.activeElement!==s)return;x.preventDefault();const [a,b]=limiti(id());c=val(id());mossa((x.deltaY<0?1:-1)*(x.shiftKey?1:Math.max(1,(b-a)/100)))},{passive:false});
+ s.onkeydown=x=>{const [a,b]=limiti(id()),k={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:(b-a)/16,PageDown:(a-b)/16,Home:-1e6,End:1e6}[x.key];if(!k)return;x.preventDefault();c=val(id());mossa(Math.abs(k)<1?Math.sign(k):k)};
+ return w;
+}
+/* scelte: [valore, scritta], dall'alto in basso come sul pannello */
+function leva(et,scelte,leggi_,metti_,dir){
+ const b=crea('div','b'),w=crea('div','sw',crea('span','e',et),b);b.setAttribute('role','radiogroup');b.setAttribute('aria-label',[dir,et].filter(Boolean).join(' '));
+ const bb=scelte.map(([v,t])=>{const x=crea('button','',t);x.type='button';x.setAttribute('role','radio');x.onclick=()=>metti_(v);b.append(x);return [v,x]});
+ viste.push(()=>{const v=leggi_();for(const [k,x] of bb)x.setAttribute('aria-checked',k===v)});return w;
+}
+const levaP=(id,et,dir)=>{const [,,a]=PAR.par[id];return leva(et,PAR.testi[id].map((t,i)=>[a+i,t]).reverse(),()=>val(id),v=>imposta(id,v),dir)};
+function menu(et,scelte,leggi_,metti_){
+ const s=crea('select');s.setAttribute('aria-label',et);let f='';s.onchange=()=>metti_(+s.value);
+ viste.push(()=>{const c=scelte(),v=leggi_(),k=JSON.stringify(c);if(k!==f){f=k;s.replaceChildren(...c.map(([x,t])=>new Option(t,x)))}if(!c.some(([x])=>x===v))s.selectedIndex=-1;else if(+s.value!==v||s.selectedIndex<0)s.value=v});return s;
+}
+const caricate=(m,n,b=0)=>[...Array(n)].map((_,i)=>i).filter(i=>posti[m+'/'+i]).map(i=>[b+i,nomeUn(m,i)]);
+function costruisciEditor(){
+ const f=(...x)=>crea('div','f',...x),col=(...x)=>crea('div','f col',...x),z=(c,...x)=>crea('div','z '+c,...x),h=t=>crea('h3','',t),mt=()=>val(0x56)%3;
+ const sceltaMulti=menu('MULTI ENGINE TYPE',()=>mt()===2?caricate(4,16):PAR.testi[mt()?0x59:0x58].map((t,i)=>[i,t]),()=>val(0x58+mt()),v=>imposta(0x58+mt(),v));
+ const dl=()=>val(0x3c)?val(0x34):0,mod=()=>val(0x3b)?1:0;
+ const sceltaMod=menu('MOD EFFECT TYPE',()=>TIPI[0x22].slice(1).map((t,i)=>[i+1,t]).filter(([v])=>v<5||caricate(1,16).length),()=>val(0x22),v=>imposta(0x22,v));
+ const sottoMod=menu('MOD EFFECT SUB TYPE',()=>{const k=EFSUB[val(0x22)]||0x25;return k===0x29?caricate(1,16):TIPI[k].slice(0,(massimi[k]||99)+1).map((t,i)=>[i,t])},()=>val(EFSUB[val(0x22)]||0x25),v=>imposta(EFSUB[val(0x22)]||0x25,v));
+ const sceltaDl=menu('DELAY/REVERB TYPE',()=>val(0x34)===2?[...TIPI[0x37].map((t,i)=>[i,t]),...caricate(3,8,10)]:[...TIPI[0x38].map((t,i)=>[i,t]),...caricate(2,8,12)],()=>val(val(0x34)===2?0x37:0x38),v=>imposta(val(0x34)===2?0x37:0x38,v));
+ const ds=crea('div','ds'),sp=(i,c)=>{const e=crea('span',c);e.id=i;return e};ds.append(sp('dn','n'),sp('da','a'),crea('div','s',sp('ds1'),sp('ds2')));ds.setAttribute('role','status');ds.setAttribute('aria-live','off');
+ const edit=leva('EDIT TIMBRE',[[2,'MAIN'],[1,'MAIN+SUB'],[0,'SUB']],()=>conSub()?val(0x10):2,v=>{if(conSub())imposta(0x10,v);else mostra(0x10)});viste.push(()=>edit.classList.toggle('spento',!conSub()));
+ $('ep').replaceChildren(
+  z('',h('MASTER'),f(manopola(0x42,'PORTAMENTO')),f(leva('VOICE MODE',PAR.testi[0x45].map((t,i)=>[i,t]),()=>val(0x45),v=>imposta(0x45,v))),f(manopola(0x44,'DEPTH',{dir:'VOICE MODE'}))),
+  z('',h('VCO 1'),f(levaP(0x49,'WAVE','VCO 1'),levaP(0x4a,'OCTAVE','VCO 1'),manopola(0x4b,'PITCH',{dir:'VCO 1'}),manopola(0x4c,'SHAPE',{dir:'VCO 1'}),levaP(0x4d,'PITCH EG'),manopola(0x4e,'INT',{dir:'PITCH EG'})),
+   h('VCO 2'),f(levaP(0x4f,'WAVE','VCO 2'),levaP(0x50,'OCTAVE','VCO 2'),manopola(0x51,'PITCH',{dir:'VCO 2'}),manopola(0x52,'SHAPE',{dir:'VCO 2'}),levaP(0x53,'SYNC/RING'),manopola(0x54,'CROSS MOD')),
+   h('MULTI ENGINE'),f(leva('TYPE',[[2,'USR'],[1,'VPM'],[0,'NOISE']],mt,v=>imposta(0x56,v),'MULTI ENGINE'),levaP(0x57,'OCTAVE','MULTI ENGINE'),crea('div','sw',crea('span','e','SELECT'),sceltaMulti),manopola(()=>[0x5b,0x86,0x88][mt()],'SHAPE',{dir:'MULTI ENGINE'}),manopola(()=>[0x5c,0x87,0x89][mt()],'SHIFT SHAPE',{off:()=>mt()===0&&val(0x58)!==3}))),
+  z('',h('MIXER'),col(manopola(0x5d,'VCO 1',{dir:'MIXER'}),manopola(0x5e,'VCO 2',{dir:'MIXER'}),manopola(0x5f,'MULTI',{dir:'MIXER'}))),
+  z('',h('FILTER'),f(manopola(0x60,'CUTOFF',{g:1})),f(manopola(0x61,'RESONANCE'),manopola(0x62,'EG INT',{dir:'FILTER'})),f(levaP(0x63,'DRIVE'),levaP(0x64,'LOW CUT'),levaP(0x65,'KEYTRACK'))),
+  z('',h('AMP EG'),f(...['ATTACK','DECAY','SUSTAIN','RELEASE'].map((t,i)=>manopola(0x67+i,t,{dir:'AMP EG'}))),h('EG'),f(...['ATTACK','DECAY','SUSTAIN','RELEASE'].map((t,i)=>manopola(0x6b+i,t,{dir:'EG'}))),
+   h('LFO'),f(levaP(0x6f,'WAVE','LFO'),levaP(0x70,'MODE','LFO'),manopola(0x71,'RATE',{dir:'LFO'}),manopola(0x72,'INT',{dir:'LFO'}),levaP(0x73,'TARGET','LFO'))),
+  z('w fx',crea('div','',h('MOD EFFECT'),f(leva('MOD',[[1,'ON'],[0,'OFF']],mod,v=>imposta(0x3b,v)),crea('div','sw',crea('span','e','TYPE'),sceltaMod,sottoMod)),f(manopola(0x23,'SPEED',{dir:'MOD EFFECT',off:()=>!mod()}),manopola(0x24,'DEPTH',{dir:'MOD EFFECT',off:()=>!mod()}))),crea('div','',
+   h('DELAY / REVERB'),f(leva('DL/RV',[[2,'REVERB'],[1,'DELAY'],[0,'OFF']],dl,v=>{if(v)imposta(0x34,v);if(!!v!==!!val(0x3c))imposta(0x3c,v?1:0)}),crea('div','sw',crea('span','e','TYPE'),sceltaDl)),f(manopola(0x35,'TIME',{dir:'DELAY/REVERB',off:()=>!dl()}),manopola(0x36,'DEPTH',{dir:'DELAY/REVERB',off:()=>!dl()}),manopola(0x30,'DRY/WET',{dir:'DELAY/REVERB',off:()=>!dl()})))),
+  z('w di',ds,f(edit,crea('div','sw',crea('span','e','ARPEGGIATOR'),leva('',[[1,'ON'],[0,'OFF']],()=>val(0x3d),v=>imposta(0x3d,v),'ARPEGGIATOR').querySelector('.b')),manopola(0x17,'TEMPO')),
+   f(crea('div','sw',crea('span','e','ARP TYPE'),menu('ARP TYPE',()=>PAR.testi[0x3f].map((t,i)=>[i,t]),()=>val(0x3f),v=>imposta(0x3f,v))),crea('div','sw',crea('span','e','ARP RANGE'),menu('ARP RANGE',()=>PAR.testi[0x3e].map((t,i)=>[i,t]),()=>val(0x3e),v=>imposta(0x3e,v))))));
+ // fuori dal pannello: le stesse pagine di PROGRAM EDIT
+ const voce_=(id,nome,off)=>{const n=crea('span','',nome||''),l=crea('label','',n);let c;const [a,b]=id>=0xB0?[0,1]:[PAR.par[id][2],PAR.par[id][3]],tt=TIPI[id]||PAR.testi[id];
+  if(tt&&(b-a<40||id===0x2a)){c=menu(nome,()=>tt.map((t,i)=>[(id>=0xB0?0:a)+i,t]).filter(([,t])=>t),()=>val(id),v=>imposta(id,v))}
+  else{const r=document.createElement('input'),o=document.createElement('output');r.type='range';r.oninput=()=>imposta(id,+r.value);r.ondblclick=()=>imposta(id,limiti(id)[2]);c=crea('span','cu',r,o);
+   viste.push(()=>{const [x,y]=limiti(id),v=val(id);r.min=x;r.max=y;r.value=v;r.disabled=y<=x;o.textContent=y>x?testo(id,v):'–';r.setAttribute('aria-valuetext',o.textContent)})}
+  l.append(c);viste.push(()=>{if(!nome||id>0x7d&&id<0x84)n.textContent=id>0x7d&&id<0x84?parU(id)?.n||'–':NOMEPAR[id];const s=!!off?.();l.classList.toggle('spento',s);if(c.tagName==='SELECT')c.disabled=s});return l};
+ const blocchi=PAR.menu.map(([t,v])=>crea('div','',h(t),...v.map(id=>voce_(id,PAR.par[id][5]==='Balance'?'Main/Sub Balance':PAR.par[id][5],[0x10,0x13,0x14,0x15,0x16].includes(id)?()=>!conSub():null))));
+ const vpm=[...Array(6)].map((_,i)=>voce_(0x78+i,NOMEPAR[0x78+i])),usr=[...Array(6)].map((_,i)=>voce_(0x7e+i,'')),nulla=crea('p','dim','NOISE: –');viste.push(()=>{vpm.forEach(e=>e.hidden=mt()!==1);usr.forEach((e,i)=>e.hidden=mt()!==2||!parU(0x7e+i));nulla.hidden=mt()!==0&&(mt()!==2||!!parU(0x7e));nulla.textContent=mt()?nomeUn(4,val(0x5a))+': –':'NOISE: –'});
+ blocchi.push(crea('div','',h('MULTI ENGINE'),...vpm,...usr,nulla),crea('div','',h('EFFECTS'),voce_(0x39,'Mod Effect',()=>!conSub()),voce_(0x3a,'Delay/Reverb',()=>!conSub()),voce_(0xB0,'MOD From',()=>!st?.noti),voce_(0xB1,'DL/RV From',()=>!st?.noti)));
+ $('eo').replaceChildren(...blocchi);rifai();
+}
+$('en').onkeydown=e=>{if(e.key==='Enter')$('en').blur()};
+$('en').onchange=()=>{const t=$('en').value.replace(/[^ -~]/g,'').slice(0,12);$('en').value=t;if(!vivo||!prg)return;[...t.padEnd(12)].forEach((c,i)=>{prg[4+i]=c.charCodeAt(0);accoda(1+i,c.charCodeAt(0))});rifai()};
+/* Rimanda i valori letti quando il programma è stato scelto: prima gli effetti, poi Main, poi Sub. */
+$('ea').onclick=()=>{
+ if(!vivo||!prg)return;const p=partenza.d,due=conSub()||p[17],fx=st.da!==partenza.da;for(let g=0;g<2;g++)if((st.da^partenza.da)>>g&1)coda.push([0xB0+g,partenza.da>>g&1]);
+ const lista=t=>Object.keys(PAR.par).map(Number).filter(id=>id!==0x10&&id!==0x0f&&(PAR.par[id][5]||NOMEPAR[id])&&(t?PAR.par[id][0]>79&&PAR.par[id][0]<206:1)&&(leggiPar(prg,id,t)!==leggiPar(p,id,t)||fx&&!t&&PAR.par[id][0]>40&&PAR.par[id][0]<73));
+ const a=lista(0),b=due?lista(1):[],sub=v=>coda.push([0x0f,v]),edit=v=>coda.push([0x10,v]);
+ if(due&&!conSub())sub(1);if(due)edit(2);for(const id of a)coda.push([id,leggiPar(p,id,0)]);if(b.length){edit(0);for(const id of b)coda.push([id,leggiPar(p,id,1)])}if(due){edit(p[18]);if(!p[17])sub(0)}
+ for(let i=0;i<12;i++)if(prg[4+i]!==p[4+i])coda.push([1+i,p[4+i]||32]);$('en').value=asc(p,4,12);tocco.clear();st.da=partenza.da;prg=p.slice();rifai();
+};
+$('ec').onclick=async()=>{
+ if(vivo){vivo=false;return}
+ vivo=busy=true;prg=st=null;coda=[];ui();$('ec').textContent=T('Scollega l’editor');say('em',T('Cerco il prologue…'));
+ try{
+  await collega();need(nd.vl>6,T('Serve Prologue MT Lab 1.7: installalo dalla scheda Firmware.'));say('em',T('Leggo i nomi delle unità…'));posti={};massimi={};
+  for(const m of [4,1,2,3])for(let s=0;s<MOD[m][1];s++){const t=await leggi([0x19,m,s],0x49);if(!t)continue;let u=t;if(m===4){const a=await blocco(4,s,0),b=await blocco(4,s,1);need(a?.length===128&&b?.length===128,T('Il prologue non risponde.'));u=new Uint8Array(248);u.set(a.subarray(8));u.set(b,120)}posti[m+'/'+s]=u}
+  for(let k=0;k<3;k++){const b=await blocco(9,4+k,0);need(b?.length===128,T('Il prologue non risponde.'));for(let i=0;i<64;i++)massimi[k*64+i]=b[i*2]|b[i*2+1]<<8}
+  let h=null;$('ep').inert=$('eo').inert=false;$('en').disabled=$('ea').disabled=false;say('em',T('Collegato. Quello che muovi qui suona subito.'),'ok');
+  while(vivo){
+   svuota();const x=await blocco(9,3,0);need(x?.length===40,T('Il prologue non risponde.'));
+   const s={h:u32(x,0),p:x[4]|x[5]<<8,modo:x[6],f:x[7],noti:x[8],da:x[9],lun:x[10],passo:x[11],coda:x[14]},nuovo=!st||s.p!==st.p;
+   if(st&&performance.now()-Math.max(tocco.get(0xB0)||0,tocco.get(0xB1)||0)<700)s.da=st.da;if(st&&(st.noti!==s.noti||st.da!==s.da))rifai();st=s;
+   if(nuovo||s.h!==h){const d=new Uint8Array(336);for(let k=0;k<3;k++){const b=await blocco(9,k,0);need(b?.length===(k<2?128:80),T('Il prologue non risponde.'));d.set(b,k*128)}h=impronta(d);arriva(d,nuovo)}
+   disegnaDisplay();await wait(20);
+  }
+  say('em',T('Editor scollegato.'));
+ }catch(e){log(e.message);say('em',e.message,'bad')}
+ vivo=busy=false;$('ep').inert=$('eo').inert=true;$('en').disabled=$('ea').disabled=true;$('ec').textContent=T('Collega l’editor');ui();
+};
+passaFlusso(un64('@@PARAM@@'),new DecompressionStream('gzip')).then(b=>{PAR=JSON.parse(new TextDecoder().decode(b));for(const k in PAR.curve){const c=PAR.curve[k],o=[];for(let i=0;i<c.length;i+=2)for(let n=c[i+1];n--;)o.push(c[i]);PAR.curve[k]=o}costruisciEditor()}).catch(e=>log('Editor: '+e.message));
 
 addEventListener('beforeunload',e=>{if(scrivo||modifiche().n){e.preventDefault();e.returnValue=''}});
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('log').textContent],{type:'text/plain'}));a.download=T('prologue_registro.txt');a.click()};

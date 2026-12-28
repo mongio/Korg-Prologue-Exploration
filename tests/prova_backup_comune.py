@@ -12,7 +12,7 @@ class Vivo(Prologue):
         s.f(sim['i_avvio'], 3); s.w8(0x20000088, 3); s.sim = sim; s.libero = 383; s.passa(6); s.scritte.clear(); s.cancellate.clear()
     def giro(s):
         super().giro()
-        if s.sim: s.f(s.sim['grafica']); s.f(s.sim['suono'])
+        if s.sim: s.f(s.sim['editor']); s.f(s.sim['grafica']); s.f(s.sim['suono'])
 H = lambda c=0: bytes([0xF0, 0x42, 0x30 | c, 0, 1, 0x4B]); OUT = R / 'build'
 def pack(d):
     o = bytearray()
@@ -67,7 +67,7 @@ async def nuova(br, st, **kw):
         disturbo = [[1, [0xB0, 74, 3]], [1, [0xF0, 0x7E, 0, 9, 1, 0xF7]]] if st['n'] % 97 == 0 else []
         return disturbo + [[c, list(b)] for c, b in r]
     await pg.expose_function('bootMidi', bm); await pg.add_init_script('window.__nomi=' + json.dumps(MAC) + ';' + FAKE)
-    await pg.goto((OUT / 'Prologue-Lab-1.6-personale.html').as_uri()); await pg.wait_for_function("document.querySelector('#m1').textContent.startsWith('File')", timeout=60000); await pg.click('#tb')
+    await pg.goto((OUT / 'Prologue-MT-Lab-1.7-personale.html').as_uri()); await pg.wait_for_function("document.querySelector('#m1').textContent.startsWith('File')", timeout=60000); await pg.click('#tb')
     return pg, errs
 async def premi(pg, b, m, fine=600000):
     await pg.click('#' + b); await pg.wait_for_function('!busy', timeout=fine); await pg.wait_for_timeout(150); return await pg.text_content('#' + m)

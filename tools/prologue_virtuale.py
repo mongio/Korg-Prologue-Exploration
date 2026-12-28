@@ -51,7 +51,9 @@ class Prologue:
             s.ext[x:x + k] = d; ret(0)
         def cancella(uc, a, n, _): x = R(UC_ARM_REG_R0) << 12; s.cancellate.append(x); s.ext[x:x + 4096] = b'\xff' * 4096; ret(0)
         def manda(uc, a, n, _):
-            c, b, _x = a3(); q = s.out.setdefault(c, bytearray()); q.append(b & 255)
+            c, b, _x = a3(); q = s.out.setdefault(c, bytearray())
+            if b & 255 == 0xf0 and q: s.tx.append((c, bytes(q))); q.clear()      # prima c'era un messaggio breve: un CC, per esempio
+            q.append(b & 255)
             if b & 255 == 0xf7: s.tx.append((c, bytes(q))); q.clear()
             ret(1)
         def scritta(uc, a, n, _):

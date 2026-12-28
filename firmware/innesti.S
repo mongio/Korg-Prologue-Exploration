@@ -21,6 +21,7 @@ FN i_suono
   b.w K_SUONO
 FN i_grafica
   push {r4, lr}
+  bl editor
   bl grafica
   pop {r4, lr}
   b.w K_GRAFICA

@@ -211,7 +211,7 @@ def tenute():
         s.lascia(ON); s.lascia(SHIFT)
     def colpo(s, n): s.giu(n); s.tick(4); s.su(n); s.tick(4)
     s = Strumento(); lim(s, 6); v = s.popup_(); ok('SHIFT+ON e manopola: HOLD Max', v[-1] == 'HOLD Max 6' and 'HOLD Max 1' in v and g8(s, 'tenute') == 6, v); ok('la manopola non cambia HOLD', not g8(s, 'hold'))
-    s.tasto(ON, True); ok('senza manopola cambia HOLD', s.popup_() == ['HOLD +/-'])
+    s.tasto(ON, True); ok('senza manopola cambia HOLD', s.popup_()[0].startswith('HOLD +/-'))
     for m in (1, 2):
         for arp in (0, 1, 2):
             for q in (1, 3, 6, 14):

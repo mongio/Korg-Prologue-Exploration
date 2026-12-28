@@ -27,7 +27,8 @@ def main():
     lab = costruisci(korg, compila.modifiche(korg))
     pagina = (RADICE / 'installer' / 'modello.html').read_text(encoding='utf-8')
     inglese = json.dumps(json.loads((RADICE / 'installer' / 'inglese.json').read_text(encoding='utf-8')), ensure_ascii=False, separators=(',', ':'))
-    for segno, valore in (('@@EN@@', inglese),
+    param = base64.b64encode(gzip.compress((RADICE / 'installer' / 'parametri.json').read_bytes(), 9, mtime=0)).decode()
+    for segno, valore in (('@@EN@@', inglese), ('@@PARAM@@', param),
                           ('@@SHA@@', json.dumps({'orig': sha(korg), 'prova': sha(prova), 'lab': sha(lab)})),
                           ('@@PATCH@@', json.dumps({'prova': tratti(korg, prova), 'lab': tratti(korg, lab)}, separators=(',', ':')))):
         assert pagina.count(segno) == 1, segno
@@ -37,8 +38,8 @@ def main():
     pubblica = pagina.replace('@@DATI@@', '')
     personale = pagina.replace('@@DATI@@', base64.b64encode(gzip.compress(korg, 9, mtime=0)).decode())
     BUILD.mkdir(exist_ok=True)
-    for nome, dati in (('prologue_LAB1.6_2.11.vsb', lab), ('prologue_PROVA_2.11.vsb', prova), ('prologue_ORIGINALE_2.11.vsb', ritorno),
-                       ('Prologue-Lab-1.6.html', pubblica.encode('utf-8')), ('Prologue-Lab-1.6-personale.html', personale.encode('utf-8'))):
+    for nome, dati in (('prologue_MTLAB1.7_2.11.vsb', lab), ('prologue_PROVA_2.11.vsb', prova), ('prologue_ORIGINALE_2.11.vsb', ritorno),
+                       ('Prologue-MT-Lab-1.7.html', pubblica.encode('utf-8')), ('Prologue-MT-Lab-1.7-personale.html', personale.encode('utf-8'))):
         (BUILD / nome).write_bytes(dati)
         print(sha(dati), nome)
 

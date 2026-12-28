@@ -1010,7 +1010,6 @@ USA void mt_mostra(void) {
   k_al_pannello(0, m, n);
 }
 USA u32 mt_togli(void) { u8 m[4]; return k_al_pannello(0, m, pezzo(m, "\x85\4\x0a\2")); }
-static void editor(void);
 static void riga(void) {
   u32 o = ORA, tipo = POPUP_TIPO, da = POPUP_DA, stile = tipo ? STILE_POPUP(tipo) : 1, avviso = S->blocco && o - S->t_blocco < 5000000, ed = !avviso && S->ed_a[0] && o - S->t_ed < 1500000, n, k;
   char a[14], b[12]; u8 m[80];
@@ -1053,7 +1052,6 @@ USA void grafica(void) {
   u32 o = ORA;
   if (S->mt && mt_togli()) S->mt = 0;
   if (S->torna) ritorno();
-  editor();
   riga();
   if (o - S->t_motion >= 4000) { S->t_motion = o; motion(); }
   if (!OCCUPATO) servizio();
@@ -1140,13 +1138,15 @@ __attribute__((used, section(".rodata.nomi"))) const char nome_fx2[] = "DL/RV Fr
 /* ogni interruttore ha la sua finestra Korg; ottave, MOD e DELAY/REVERB ci arrivano con un altro numero */
 static const u8 ed_tasti[][2] = { { 0x13, 0x13 }, { 0x49, 0x49 }, { 0x4a, 0x90 }, { 0x4d, 0x4d }, { 0x4f, 0x4f }, { 0x50, 0x91 }, { 0x53, 0x53 }, { 0x56, 0x56 }, { 0x57, 0x92 }, { 0x63, 0x63 }, { 0x64, 0x64 }, { 0x65, 0x65 },
                                   { 0x6f, 0x6f }, { 0x70, 0x70 }, { 0x73, 0x73 }, { 0x22, 0x94 }, { 0x3b, 0x94 }, { 0x34, 0x95 }, { 0x3c, 0x95 } };
-static void editor(void) {
+/* chiamata da i_grafica prima di grafica(), fuori dal suo spazio di pila */
+USA void editor(void) {
+  if (!pronto()) return;
   for (u32 k = 0; k < 4 && S->ed_out != S->ed_in && !OCCUPATO; k++) {
     u32 i = S->ed_out; S->ed_out = (i + 1) & 31;       /* prima si toglie: da qui in poi un valore nuovo va in un altro posto */
     u32 id = S->ed_id[i], v = S->ed_v[i];
     if (id - FX_VOCE < 2) { fx_scegli(id - FX_VOCE, v != 0); continue; }
     if (id < 0x0d || id > 0x8f || !PAR[id].f) { if (id - 1 > 11 && id != 0x65 && id != 0x66 && id != 0x1e && id != 0x1a) continue; }
-    k_param(TIMBRO, id, v);
+    if (PAR[id].timbro) k_pannello(id, v); else k_param(0, id, v);
     if (!SUONO || id == VM_DEPTH) continue;
     u32 m = 0, x = k_leggi(TIMBRO, id); while (m < 0x23 && B(MANOPOLE + m) != id) m++;
     if (id == 0x5c || id - 0x86 < 4) m = 13;           /* SHAPE del MULTI ENGINE: un parametro per ogni tipo */

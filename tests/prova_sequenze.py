@@ -386,7 +386,7 @@ def blocco():
     s.tasto(ON); s.prendi()
     for _ in range(60): programma_(s, r.randrange(6)); s.tick(r.randrange(300)); v += s.prendi(); g8(s, 'play') or (g8(s, 'seq') or s.tasto(EDIT, True), s.tasto(ON), s.tick(1))
     g8(s, 'play') and s.tasto(ON); s.tick(20); v += s.prendi(); ok('60 cambi programma mentre suona: nulla appeso (%d eventi)' % len(v), not accese(v), accese(v))
-    programma_(s, 0); s.tasto(ON); s.tick(500); assert g8(s, 'play'); programma_(s, 1); ok('se suonava, continua con la nuova', g8(s, 'play')); programma_(s, 5); ok('programma senza sequenza: si ferma', not g8(s, 'play'))
+    programma_(s, 0); s.tasto(ON); s.tick(500); assert g8(s, 'play'); programma_(s, 1); ok('se suonava, continua con la nuova', g8(s, 'play')); programma_(s, 5); ok('programma senza sequenza: PLAY resta acceso', g8(s, 'play')); s.tasto(ON)
 
 def corrente():
     """la corrente manca a ogni singola operazione sulla memoria: alla riaccensione vecchia o nuova, mai rotta, vicine intatte"""
@@ -455,7 +455,7 @@ def dialogo():
     def spacca(m): q = m[:-2]; assert sum(q) & 16383 == m[-2] | m[-1] << 7; o = b''; d = q[4:]; return q[:4], b''.join(bytes(x | (d[i] >> j & 1) << 7 for j, x in enumerate(d[i + 1:i + 8])) for i in range(0, len(d), 8))
     def sx(m, giri=4):
         r = [x[7:-1] for c, x in s.midi(1, H + m + b'\xf7', giri) if c == 1 and x[6:7] in (b'\x7b', b'\x7d')]; return r
-    r = sx(b'\x7a\0\0\0\0'); ok('versione 6', r == [bytes([0, 0, 0, 0, 6, 6, 0])], r)
+    r = sx(b'\x7a\0\0\0\0'); ok('versione 7', r == [bytes([0, 0, 0, 0, 7, 7, 0])], r)
     riempi(s, random.Random(1)); a = tutto(s); s.w16(CUR, 200); scrive(s); p = 200; dati = b''.join(spacca(sx(bytes([0x7a, 5, p & 127, k, p >> 7]))[0])[1] for k in range(11)); n = struct.unpack_from('<H', dati)[0]; ok('sequenza letta a blocchi: %d byte' % n, len(dati) == 1360 and dati == bytes(s.ext[0x310000 + 66 * 4096 + 2 * 1360:][:1360]))
     u = spacca(sx(b'\x7a\x06\0\0\0')[0])[1]; ok('elenco dei programmi con sequenza', [i for i in range(500) if u[i // 8] >> i % 8 & 1] == [200])
     def manda(p, d, guasta=None):
@@ -468,7 +468,7 @@ def dialogo():
     s.w16(CUR, 33); e = manda(33, b''); s.tick(10); ok('tolta dal computer: sparisce anche da quella in uso', e == 1 and vergine(s)); programma_(s, 200); ok('le altre restano', tutto(s) == a)
     riempi(s, random.Random(8)); c = tutto(s); manda(200, b''); ok('modifiche non salvate: il computer non le butta', tutto(s) == c)
     K = Strumento(KORG); K.libero = 383
-    for m in (b'\x7c\x01', b'\x7c' + bytes(151) + b'\1', b'\x7a\x09\0\0\0', b'\x7a\x05\x7f\0\x03', b'\x7a\x05\0\x0b\0', b'\x7c' + bytes(200)): x, y = s.midi(1, H + m + b'\xf7'), K.midi(1, H + m + b'\xf7'); assert x == y, (m, x, y)
+    for m in (b'\x7c\x01', b'\x7c' + bytes(151) + b'\1', b'\x7a\x0a\0\0\0', b'\x7a\x05\x7f\0\x03', b'\x7a\x05\0\x0b\0', b'\x7c' + bytes(200)): x, y = s.midi(1, H + m + b'\xf7'), K.midi(1, H + m + b'\xf7'); assert x == y, (m, x, y)
     ok('messaggi sbagliati: come Korg', True)
 
 def mano(s, r):
