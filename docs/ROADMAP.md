@@ -22,7 +22,11 @@
 - [x] Uscita MIDI di note, Start e Stop di sequenza e arpeggiatore, disinseribile. Solo in emulazione.
 - [x] Prima prova della 1.4 su un prologue-8 vero.
 - [x] Prima prova della 1.5 su un prologue-8 vero: riga di stato, WRITE ed EXIT.
-- [ ] Uscita MIDI della 1.5 con altri strumenti agganciati.
+- [x] Prima prova della 1.7 su un prologue-8 vero: editor e cambio programma in PLAY.
+- [ ] Effetti dal Main o dal Sub su un prologue-8 vero. Provati solo in emulazione.
+- [ ] Effetti diversi per Main e Sub insieme: da misurare se il processore ce la fa.
+- [ ] LFO in più.
+- [ ] Uscita MIDI con altri strumenti agganciati.
 - [x] Pagina e guide anche in inglese.
 - [ ] Trasposizione della sequenza.
 - [x] Comandi per i due timbri, come sul prologue 16. Solo in emulazione.
@@ -31,9 +35,10 @@
 - [ ] Modulazione, delay e riverbero insieme e in serie, come su minilogue xd e NTS-1. Da capire perché Korg l'ha escluso: memoria, tempo di calcolo, comandi o formato dei programmi.
 - [ ] Frasi per l'arpeggiatore.
 
-## Prologue Lab, la pagina web
+## Prologue MT Lab, la pagina web
 Una pagina web come quella di [MTXT-1](https://github.com/mongio/nts1-mkii-firmware-lab):
 - [x] Installer USB.
+- [x] Editor in tempo reale. Provato su un prologue-8.
 - [x] Backup di programmi, unità logue e Live Set, anche a scelta. Provato su un prologue-8.
 - [x] Ripristino, completo o parziale. Provato solo in emulazione.
 - [ ] Ripristino di accordature utente e impostazioni generali, che oggi sono solo salvate nel file.

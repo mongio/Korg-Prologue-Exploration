@@ -36,7 +36,7 @@ async def main():
         q = dict(q0); q[300] = q.pop(77); q[9] = q[0]; q[5], q[130] = q[130], q[5]; r = await premi(pg, 'lw', 'ml'); print('  ', r); L.passa(400); ok('scritte sul prologue', r.startswith('Fatto') and '5 sequenze' in r and in_flash(L) == q and not L.errori)
         pp = list(pr0); pp[77], pp[300] = pp[300], pp[77]; pp[9] = pp[0]; pp[5], pp[130] = pp[130], pp[5]; ok('programmi al loro posto', programmi(L) == pp)
         r = await premi(pg, 'lr', 'ml'); ok('riletto', {int(k): D(v) for k, v in (await pg.evaluate('lib.q')).items()} == q)
-        t = await pg.text_content('#fwv'); ok(t, t == 'Firmware sul prologue: Prologue MT Lab 1.7 di prova.')
+        t = await pg.text_content('#fwv'); ok(t, t == 'Firmware sul prologue: Prologue MT Lab 1.7.')
         # confronto e ripristino
         a, b = await confronta(pg, f0); t = await pg.text_content('#rl'); print('  ', t[:200]); ok('confronto: sequenze diverse', 'Sequenze' in t and '(da togliere)' in t); r = await premi(pg, 'rg', 'mr3'); L.passa(400); ok('ripristino: ' + r[:90], r.startswith('Fatto') and in_flash(L) == q0 and programmi(L) == pr0 and not L.errori)
         a, b = await confronta(pg, f0); ok('ora identico: ' + b[:60], 'identici' in b)

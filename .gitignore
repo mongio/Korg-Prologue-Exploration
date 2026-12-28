@@ -8,5 +8,6 @@
 /korg/*
 !/korg/LEGGIMI.md
 Prologue-Lab-*.html
+Prologue-MT-Lab-*.html
 __pycache__/
 .venv/

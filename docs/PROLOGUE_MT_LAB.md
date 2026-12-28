@@ -1,8 +1,8 @@
-# Prologue Lab 1.5
+# Prologue MT Lab 1.7
 
-*[English](en/PROLOGUE_LAB_1.md)*
+*[English](en/PROLOGUE_MT_LAB.md)*
 
-> La 1.5 funziona su un solo prologue-8, con prove ancora brevi. Il resto è verificato in emulazione.
+> Fino alla 1.6 si chiamava Prologue Lab. La 1.7 funziona su un solo prologue-8, con prove ancora brevi: editor e cambio programma in PLAY sono stati provati lì. La scelta degli effetti tra Main e Sub e il resto sono verificati solo in emulazione. All’accensione, accanto al logo Korg compare «MT».
 
 Codice in `firmware/`: `prologue_lab.c` (funzioni), `innesti.S` (raccordi), `korg.h` (mappa), `lab.ld` (posizione). Occupa 0x08072AC0 in poi; le variabili stanno in SDRAM a 0xC07F0000. `tools/compila.py` elenca ogni punto modificato con il valore Korg atteso.
 
@@ -43,7 +43,7 @@ Due voci in fondo a GLOBAL 5, spente di partenza e salvate da sole.
 
 La riga in basso sul display mostra stato, passo, lunghezza e tempo (o MIDI/SYNC con un clock esterno). Quando si muove un controllo lascia il posto al parametro, poi torna. La forma d'onda resta visibile sopra.
 
-WRITE salva il programma e la sua sequenza nella posizione scelta. Al cambio programma si carica quella nuova; se la precedente suonava, riparte dal primo passo.
+WRITE salva il programma e la sua sequenza nella posizione scelta. Al cambio programma si carica quella nuova. In PLAY si prosegue dallo stesso passo, con il tempo del programma nuovo; se questo non ha una sequenza, PLAY resta acceso in silenzio. In registrazione, invece, il sequencer si ferma.
 
 Una sequenza non salvata blocca il cambio programma dal pannello («SEQ Unsaved»): WRITE la salva, EXIT due volte entro 5 secondi la scarta. Nelle versioni fino alla 1.4 questi due tasti erano scambiati: WRITE due volte scartava la sequenza. Il Program Change MIDI passa sempre e la scarta.
 
@@ -53,13 +53,13 @@ Le sequenze stanno nella memoria esterna da 4 MB, tra 0x310000 e 0x3B7FFF, una z
 - Un settore che non è vuoto e non porta la sigla di Prologue Lab non viene toccato: compare «SEQ No Mem».
 - Il nuovo contenuto va prima nella scorta. Se manca la corrente durante il salvataggio, si completa alla riaccensione.
 - Una sequenza piena di note e movimenti può non starci: la registrazione si ferma prima, con «SEQ Full» o «Motion Full». In casi estremi i valori di motion vengono arrotondati, al massimo di 15 su 1023.
-- Il Librarian Korg non vede le sequenze. Le salva la pagina di Prologue Lab, vedi [Backup e ripristino](BACKUP.md).
+- Il Librarian Korg non vede le sequenze. Le salva la pagina di Prologue MT Lab, vedi [Backup e ripristino](BACKUP.md).
 
 ## HOLD
 
 SHIFT + ON/LATCH: HOLD +/- (ribattere toglie), HOLD + (ribattere non toglie), spento. Vale per tastiera e arpeggio. Il LATCH Korg non viene toccato.
 
-**Limite di note**: tieni premuti SHIFT + ON/LATCH e gira la manopola, da 1 a 14 («HOLD Max 6»). Oltre il limite la nota nuova sostituisce la più vecchia. I tasti ancora premuti non vengono mai tolti: contano, ma si sfoltisce quando li rilasci. Il valore vale per tutti i programmi e si salva da solo quando la sequenza è ferma. Il massimo è 14 perché l'elenco Korg contiene 20 note.
+**Limite di note**: tieni premuti SHIFT + ON/LATCH e gira la manopola, da 1 a 14 («HOLD Max 6»). Oltre il limite la nota nuova sostituisce la più vecchia. I tasti ancora premuti non vengono mai tolti: contano, ma si sfoltisce quando li rilasci. Il valore vale per tutti i programmi e si salva da solo quando la sequenza è ferma. Il massimo è 14 perché l'elenco Korg contiene 20 note. Se il limite è sotto 14, compare accanto al modo: «HOLD + 6».
 
 ## Due timbri
 
@@ -75,6 +75,26 @@ Gli stessi comandi del pannello del prologue 16, con le stesse funzioni Korg. Si
 | SHIFT + knob PORTAMENTO | bilanciamento Main/Sub | MAIN/SUB BALANCE |
 
 Con Sub spento i comandi di modifica e di tipo mostrano «No Sub» e non cambiano nulla.
+
+## Effetti dal Main o dal Sub
+
+Il prologue ha un solo MOD e un solo DELAY/REVERB per tutto il programma, e di norma sono quelli del Main. Due voci aggiunte in PROGRAM EDIT 8, EFFECTS, scelgono da quale dei due programmi prenderli.
+
+| Voce | Scelta |
+|---|---|
+| MOD From | Main o Sub |
+| DL/RV From | Main o Sub |
+
+- L'effetto scelto va solo al timbro da cui viene. Le voci Korg «Mod Effect» e «Delay/Reverb» lo estendono all'altro.
+- Gli effetti del Sub si prendono con PGM FETCH e si salvano con WRITE. «Main only» vuol dire che non sono noti: succede con i programmi preparati prima della 1.7, basta ricaricare il Sub una volta.
+- Stanno in coda alla sequenza del programma, quindi entrano nel backup della pagina. Le versioni fino alla 1.6 li ignorano.
+- Due delay o riverberi insieme, uno per timbro, non ci sono: il processore non ha margine.
+
+## Editor in tempo reale
+
+La scheda «Editor» della pagina riproduce il pannello e mostra tutti i parametri del programma in uso, anche quelli che sul prologue stanno nei menu. Funziona nei due versi: i movimenti sullo schermo suonano subito e aprono sul display le finestre Korg, quelli sul prologue muovono lo schermo. Le modifiche restano nel programma in uso finché non premi WRITE. I parametri passano per la stessa funzione dei knob: se MIDI Tx CC è acceso, escono anche come CC.
+
+La scheda «Carico» misura quanto tempo di calcolo usano gli effetti.
 
 ## Arpeggi
 
@@ -100,4 +120,4 @@ Comandi SysEx 7A (lettura) e 7C (scrittura di una sequenza), a blocchi da 128 by
 
 ## Prove
 
-`tests/prova_lab.py` esegue il codice Korg vero: con le funzioni spente eventi, stato e programma sono identici all'originale. `tests/prova_sequenze.py` prova passi, salvataggio, mancanza di corrente a ogni operazione e dati rovinati. `tests/prova_pagina_sequenze.py` prova la pagina in Chrome.
+`tests/prova_lab.py` esegue il codice Korg vero: con le funzioni spente eventi, stato e programma sono identici all'originale. `tests/prova_sequenze.py` prova passi, salvataggio, mancanza di corrente a ogni operazione e dati rovinati. `tests/prova_1_7.py` prova effetti, cambio programma in PLAY e comandi dell'editor. `tests/prova_pagina_sequenze.py` e `tests/prova_pagina_editor.py` provano la pagina in Chrome.

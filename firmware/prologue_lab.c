@@ -1,4 +1,4 @@
-/* Prologue Lab: sequencer in tempo reale con motion, HOLD +/- e HOLD +, tipi di arpeggio aggiunti.
+/* Prologue MT Lab: sequencer in tempo reale con motion, HOLD +/- e HOLD +, tipi di arpeggio aggiunti.
    Gira accanto al firmware Korg 2.10. Tutto lo stato sta nella SDRAM non usata da Korg.
    Compiti: suono (tick, suono), pannello (pannello, rotella, param) e principale (grafica). */
 #include "korg.h"

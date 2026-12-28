@@ -25,7 +25,7 @@ Se compare «NON LETTA», ripeti senza suonare e senza toccare i comandi. Per fe
 
 ## 2. Creare il backup completo
 
-1. Apri la pagina Prologue Lab in Chrome, scheda **Backup**. Si costruisce con `python3 tools/costruisci.py`.
+1. Apri la pagina Prologue MT Lab in Chrome, scheda **Backup**. Si costruisce con `python3 tools/costruisci.py`.
 2. Apri «Se le unità arrivano spezzate» e scegli il file `.syx`.
 3. Premi **Crea il backup completo**. Il messaggio finale deve iniziare con «Backup completo».
 
