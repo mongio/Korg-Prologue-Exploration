@@ -1,8 +1,8 @@
-# Prologue Lab 1.4: commands
+# Prologue Lab 1.5: commands
 
 *[Italiano, with technical notes](../PROLOGUE_LAB_1.md)*
 
-> 1.4 runs on a single prologue-8, in short sessions so far. Everything else is checked in emulation.
+> 1.5 runs on a single prologue-8, in short sessions so far. Everything else is checked in emulation.
 
 "Program knob" is the PROGRAM/VALUE knob. Nothing Korg assigned to the panel has been removed.
 
@@ -14,6 +14,7 @@
 |---|---|
 | SHIFT + EDIT MODE | enters the SEQ page; again, leaves and stops |
 | EXIT | leaves, the sequence keeps playing |
+| WRITE | opens the program write page; after saving or canceling you are back in SEQ, the sequence keeps playing |
 | EDIT MODE | stopped: real time, step, off. While playing: record on/off |
 | ON/LATCH | start, stop |
 | 1–8, RANGE | steps, page |
@@ -45,9 +46,11 @@ Notes go out over USB and MIDI OUT on the prologue's own channel, after the inte
 
 ## One sequence per program
 
+The bottom line of the display shows state, step, length and tempo (or MIDI/SYNC with an external clock). When you move a control it gives way to the parameter, then returns. The waveform stays visible above.
+
 WRITE saves the program and its sequence to the chosen slot. Changing program loads the new sequence; if the previous one was playing, it restarts from step 1.
 
-An unsaved sequence blocks program changes from the panel ("SEQ Unsaved"): WRITE saves it, EXIT twice discards it. MIDI Program Change always goes through and discards it.
+An unsaved sequence blocks program changes from the panel ("SEQ Unsaved"): WRITE saves it, EXIT twice within 5 seconds discards it. In versions up to 1.4 these two keys were swapped: WRITE twice discarded the sequence. MIDI Program Change always goes through and discards it.
 
 - A sequence full of notes and movements may not fit: recording stops first, with "SEQ Full" or "Motion Full".
 - "SEQ No Mem" means that memory area holds data Prologue Lab does not recognise, so it is left alone.

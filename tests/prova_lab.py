@@ -42,7 +42,7 @@ import re, subprocess
 from comune import BUILD
 def offsets():
     """posizioni dei campi, chieste al compilatore: la prova legge la stessa struttura del firmware"""
-    campi = 'magia seq play rec pagina scelta hold passo dopo t attesa q banco sporca passi qui usati archivio pieno colma fermo rx_esito salva pacco tenute sorgente tenuto usato opzioni t_opzioni giu tenuta via tx tx_start trasporto ruota_t ruota_v'.split(); dentro = 'lun ris dir swing gate dest morbido motion quant attivi p c'.split()
+    campi = 'magia seq play rec pagina scelta hold passo dopo t attesa q banco sporca passi qui usati archivio pieno colma fermo rx_esito salva pacco tenute sorgente tenuto usato opzioni t_opzioni giu tenuta via tx tx_start trasporto ruota_t ruota_v riga riga_a riga_b torna'.split(); dentro = 'lun ris dir swing gate dest morbido motion quant attivi p c'.split()
     src = '#include "%s"\n' % (R / 'firmware/prologue_lab.c') + ''.join('unsigned X_%s=__builtin_offsetof(struct stato,%s);' % (c, c) for c in campi) + ''.join('unsigned X_%s=__builtin_offsetof(struct seq,%s);' % (c, c) for c in dentro) + 'unsigned X__seq=sizeof(struct seq),X__passo=sizeof(struct passo),X__corsia=sizeof(struct corsia),X__stato=sizeof(struct stato);'
     from compila import FLAG
     out = subprocess.run(['clang'] + [f for f in FLAG if f != '-Werror'] + ['-S', '-xc', '-', '-o', '-'], input=src, capture_output=True, text=True, check=True).stdout

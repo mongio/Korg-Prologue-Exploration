@@ -4,7 +4,7 @@
 
 > Done successfully on one prologue-8, from a Mac running Chrome.
 
-Open the [Prologue Lab page](https://mongio.github.io/Editor-Lab/prologue-lab/1.4/?lang=en) in **Chrome** on a Mac or PC. You can also download it and use it offline. The IT/EN switch is at the top right.
+Open the [Prologue Lab page](https://mongio.github.io/Editor-Lab/prologue-lab/1.5/?lang=en) in **Chrome** on a Mac or PC. You can also download it and use it offline. The IT/EN switch is at the top right.
 
 The page contains no Korg firmware. To install, download “System Updater 2.10” for Windows from the [Korg site](https://www.korg.com/us/support/download/product/0/778/), even if you use a Mac, and choose the ZIP in the **Firmware** tab. The page only accepts the original file, recognised by its SHA-256 checksum, and applies the changes in your browser. **Keep the ZIP**: you also need it to go back to the original.
 
@@ -21,7 +21,7 @@ In the **Firmware** tab:
 1. Close any other MIDI software and connect the USB cable directly to the computer.
 2. Turn the prologue on holding **[6] + [8]**. "Version Up Mode" must appear.
 3. Press **Check the connection**. This step only reads.
-4. Choose Prologue Lab 1.4 and install. Do not turn the prologue off or unplug the cable.
+4. Choose Prologue Lab 1.5 and install. Do not turn the prologue off or unplug the cable.
 5. When the display shows "Completed!", turn it off and on again.
 
 ## If something goes wrong

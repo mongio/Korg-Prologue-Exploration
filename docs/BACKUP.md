@@ -76,7 +76,7 @@ Prologue Lab 1.1 e successivi aggiungono un comando di sola lettura. Korg ignora
 - Richiesta: `F0 42 3g 00 01 4B 7A mm ss ll hh F7`, con `ll hh` numero del blocco da 128 byte.
 - Risposta: `F0 42 3g 00 01 4B 7B mm ss ll hh`, dati a 7 bit, somma su due byte da 7 bit, `F7`.
 - I dati sono quelli del comando `1A`: dimensione, codice di controllo e unità.
-- Con `mm` a 0 la risposta contiene la versione del comando: 2 con la 1.1, 3 con la 1.2 e la 1.3, 4 con la 1.4.
+- Con `mm` a 0 la risposta contiene la versione del comando: 2 con la 1.1, 3 con la 1.2 e la 1.3, 4 con la 1.4, 5 con la 1.5.
 
 Con il firmware Korg la pagina salva solo i nomi delle unità spezzate e lo dichiara. Per completarle si usa il [programma per Mac](BACKUP_DAL_MAC.md).
 

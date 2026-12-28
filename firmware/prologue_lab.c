@@ -35,6 +35,8 @@ struct stato {
   /* sequenza in uso e sequenza che sta arrivando */
   struct seq *volatile q; struct seq banco[2];
   volatile u8 sporca, colma, fermo, riparti, c_cambia, blocco; volatile u16 carica, salva; u32 t_blocco, t_peso, t_fresco; u8 fresco;
+  /* riga di stato in basso sul display; torna: 1 = aperta la pagina WRITE da SEQ, 2 = la pagina WRITE si e vista */
+  u8 riga, riga_tipo; volatile u8 torna; u32 riga_da, t_riga, t_torna; char riga_a[14], riga_b[12];
   u32 mangiati, t_scelta, t_led, t_motion, led_prima; u8 tick_grafica;
   /* posizione, scritta dal compito del suono */
   volatile u8 passo, dopo; volatile u16 t; u8 verso; volatile u8 avviato; u32 orologio, caso; u8 letti;
@@ -505,11 +507,12 @@ static void luci(void) {
   k_led(0, L_PLAY, S->play); k_led(0, L_REC, S->rec && (S->play || lampo));
   k_led(0, L_RANGE, S->pagina != 0); k_led(0, L_TIPO, Q->motion);
 }
-static void entra(void) {
-  S->led_prima = LED_BASE; S->scelta = S->conferma = 0;
+static void pagina_seq(void) {
+  S->led_prima = LED_BASE; S->scelta = S->conferma = S->torna = 0;
   if (ARP_LATCH) k_led(2, L_PLAY, 0);
-  S->seq = 1; mostra("SEQ ON");
+  S->seq = 1;
 }
+static void entra(void) { pagina_seq(); mostra("SEQ ON"); }
 static void esci(void) {                               /* fuori dalla pagina non si registra mai */
   S->seq = 0; S->scelta = S->cancella = S->rec = S->attesa = S->passi = 0;
   for (u32 i = 0; i < 8; i++) k_led_tasto(0, i, S->led_prima >> (B(0x08068b48 + i) & 31) & 1);
@@ -700,7 +703,7 @@ USA u32 pannello(u32 r, u32 c, u32 premuto) {
     return 1;
   }
   if (!SUONO || OCCUPATO || k_bloccato() || k_live() || k_dialogo(0x20012278)) return 0;
-  if (S->blocco && c == 0x0a && !SHIFT && ORA - S->t_blocco < 5000000) {     /* EXIT due volte: rinuncia alle modifiche */
+  if (S->blocco && c == TASTO_EXIT && !SHIFT && ORA - S->t_blocco < 5000000) {     /* EXIT due volte: rinuncia alle modifiche */
     if (S->blocco == 1) { S->blocco = 2; S->t_blocco = ORA; mostra("Discard?"); }
     else { S->blocco = 0; ricarica(PROGRAMMA); mostra("Discarded"); }
     S->mangiati |= b; return 1;
@@ -711,10 +714,10 @@ USA u32 pannello(u32 r, u32 c, u32 premuto) {
   else if (SHIFT && c == 0x17) timbro_edit();
   else if (SHIFT && c == 0x08) { if (S->seq) { S->c_stop = 1; esci(); mostra("SEQ OFF"); } else entra(); }
   else {
-    if (SHIFT && c == 0x0a) { S->c_stop = 1; if (S->seq) esci(); return 0; }   /* accordatura Korg: silenzio */
+    if (SHIFT && c == TASTO_EXIT) { S->c_stop = 1; if (S->seq) esci(); return 0; }   /* accordatura Korg: silenzio */
     if (!S->seq) return 0;
-    if (c == 0x09) { esci(); return 0; }                                       /* WRITE resta quello di Korg */
-    if (c == 0x0a) { esci(); mostra(S->play ? "SEQ Playing" : "SEQ OFF"); }  /* la sequenza continua */
+    if (c == TASTO_WRITE) { if (!SHIFT) { esci(); S->torna = 1; S->t_torna = ORA; } return 0; }      /* WRITE resta quello di Korg; poi si torna qui */
+    if (c == TASTO_EXIT) { esci(); mostra(S->play ? "SEQ Playing" : "SEQ OFF"); }  /* la sequenza continua */
     else if (c < 9 || (c >= 0x10 && c <= 0x12)) tasto_seq(c);
     else return 0;
   }
@@ -934,10 +937,59 @@ static void servizio(void) {
     if (!S->carica) S->c_cambia = 1;                   /* nel frattempo un altro cambio: si ricomincia */
   }
 }
+/* ---- riga di stato, in basso sul display ----
+   Il pannello ha due strati sopra la forma d'onda. Il primo serve alle finestre Korg, il secondo solo a quelle di stile 7 e di tipo 15.
+   Il secondo si vede solo sotto il primo: la riga sta dove Korg scrive i parametri, e lascia il posto finche una finestra arriva laggiu.
+   Ogni invio e un messaggio solo, cosi non si mescola con quelli di Korg. */
+static u32 testo_riga(u8 *m, u32 stile, u32 x, u32 largo, const char *s) {
+  u32 n = 8; m[0] = 0x85; m[2] = 0; m[3] = stile; m[4] = x; m[5] = 0; m[6] = largo - 1; m[7] = 11;
+  while (*s) m[n++] = *s++;
+  m[n++] = 0; m[1] = n; return n;
+}
+static u32 pezzo(u8 *m, const char *s) { u32 n = (u8)s[1]; for (u32 i = 0; i < n; i++) m[i] = (u8)s[i]; return n; }
+/* 0 = uguali, 1 = cambia qualche lettera, 2 = cambia la lunghezza */
+static u32 diversa(const char *a, const char *b) { u32 d = 0; while (*a && *b) d |= *a++ != *b++; return *a || *b ? 2 : d; }
+static void riga(void) {
+  u32 o = ORA, tipo = POPUP_TIPO, da = POPUP_DA, stile = tipo ? STILE_POPUP(tipo) : 1, avviso = S->blocco && o - S->t_blocco < 5000000, n, k;
+  char a[14], b[12]; u8 m[80];
+  if (MODO != 1 || (stile != 1 && stile != 2 && stile != 6) || (!S->seq && !avviso)) {
+    if (S->riga && (stile == 7 || tipo == 15 || k_al_pannello(0, m, pezzo(m, "\x85\4\x0a\2")))) S->riga = 0;
+    return;
+  }
+  if (S->riga && (tipo != S->riga_tipo || da != S->riga_da) && k_al_pannello(0, m, pezzo(m, "\x85\4\x09\2"))) { S->riga_tipo = tipo; S->riga_da = da; }   /* ogni finestra la spegne */
+  if (S->riga && o - S->t_riga < 80000) return;
+  if (avviso) { metti(a, S->blocco == 1 ? "WRITE SAVE" : "EXIT AGAIN"); metti(b, S->blocco == 1 ? "EXIT LOSE" : "TO LOSE"); }
+  else {
+    char *d = numero(metti(a, S->passi ? "STEP " : S->attesa ? "READY " : !S->play ? "STOP " : S->rec ? "REC " : "PLAY "), (S->passi ? S->qui : S->play && S->avviato ? S->passo : 0) + 1);
+    *d++ = '/'; numero(d, Q->lun);
+    if (CLOCK_MIDI) metti(b, "MIDI");
+    else if (!CLOCK_INTERNO) metti(b, "SYNC");
+    else { u32 v = k_leggi(0, T_TEMPO); d = numero(b, v / 10); *d++ = '.'; numero(d, v % 10); }
+  }
+  k = S->riga ? diversa(S->riga_a, a) | diversa(S->riga_b, b) : 2;
+  if (!k) return;
+  n = pezzo(m, S->riga ? "\x85\5\x0b\1\1" : "\x85\x09\x08\1\0\0\x34\x7f\x0b");
+  if (S->riga && k > 1) n += pezzo(m + n, "\x85\x08\1\0\0\0\x7f\x0b");
+  k = avviso ? 68 : 88;
+  n += testo_riga(m + n, avviso ? 0x17 : 0x12, 0, k, a); n += testo_riga(m + n, avviso ? 0x57 : 0x52, k, 128 - k, b);
+  n += pezzo(m + n, S->riga ? "\x85\5\x0b\1\0" : "\x85\4\x09\2");
+  if (!k_al_pannello(0, m, n)) return;                 /* coda piena: si riprova al prossimo giro */
+  if (!S->riga) { S->riga = 1; S->riga_tipo = tipo; S->riga_da = da; }
+  metti(S->riga_a, a); metti(S->riga_b, b); S->t_riga = o;
+}
+/* dopo WRITE, salvato o annullato, si torna nella pagina SEQ */
+static void ritorno(void) {
+  u32 m = MODO;
+  if (m == 10) S->torna = 2;
+  else if (m != 1) S->torna = 0;
+  else if (!OCCUPATO && (S->torna == 2 || ORA - S->t_torna > 500000)) { if (S->seq) S->torna = 0; else pagina_seq(); }
+}
 /* chiamata a ogni giro del compito principale */
 USA void grafica(void) {
   if (!pronto()) return;
   u32 o = ORA;
+  if (S->torna) ritorno();
+  riga();
   if (o - S->t_motion >= 4000) { S->t_motion = o; motion(); }
   if (!OCCUPATO) servizio();
   if (o - S->t_led < 15000) return;
@@ -1088,7 +1140,7 @@ static void manda_blocco(const u8 *q) {
   u32 m = q[0], n = 0, a = 0, somma = 0, *b = S->uscita;
   if (m > 7) return;
   if (k_usb_libero() < 180) return;                    /* coda piena: nessuna risposta, la pagina ripete */
-  if (!m) { b[0] = 4; a = (u32)b; }
+  if (!m) { b[0] = 5; a = (u32)b; }
   else if (m < 5) {
     if (q[1] >= posti[m - 1]) return;
     a = base[m - 1] + q[1] * passo[m - 1];

@@ -4,11 +4,11 @@
 
 Studio del firmware di sistema del **Korg prologue** (8 e 16 voci, versione 2.10) per aggiungere funzioni nuove senza togliere niente di quelle originali.
 
-> **Stato: sperimentale.** Prologue Lab 1.4 è installato e funziona su un solo prologue-8, con sistema 2.10 e un Mac, dopo prove ancora brevi. Il resto è verificato in emulazione. Una scrittura del firmware andata male può rendere inutilizzabile lo strumento. Usalo solo se accetti questo rischio.
+> **Stato: sperimentale.** Prologue Lab 1.5 è installato e funziona su un solo prologue-8, con sistema 2.10 e un Mac, dopo prove ancora brevi. Il resto è verificato in emulazione. Una scrittura del firmware andata male può rendere inutilizzabile lo strumento. Usalo solo se accetti questo rischio.
 
 Il repository **non contiene firmware Korg**. Gli strumenti lavorano sul file ufficiale che ognuno scarica da Korg.
 
-**[Apri Prologue Lab nel browser](https://mongio.github.io/Editor-Lab/prologue-lab/1.4/)**: librarian, backup e installer per Chrome, su Mac o PC. Per installare serve il file ufficiale Korg 2.10, che scegli tu. La pagina è in italiano e in inglese.
+**[Apri Prologue Lab nel browser](https://mongio.github.io/Editor-Lab/prologue-lab/1.5/)**: librarian, backup e installer per Chrome, su Mac o PC. Per installare serve il file ufficiale Korg 2.10, che scegli tu. La pagina è in italiano e in inglese.
 
 ## Obiettivi
 
@@ -52,17 +52,17 @@ playwright install chromium
 ./esegui_prove.sh
 ```
 
-I file finiscono in `build/`. `Prologue-Lab-1.4.html` non contiene codice Korg e si può distribuire. I file `.vsb` e `Prologue-Lab-1.4-personale.html` lo contengono: sono solo per uso personale e Git li ignora. Per usare un Chrome già installato, indica il percorso nella variabile `CHROME`.
+I file finiscono in `build/`. `Prologue-Lab-1.5.html` non contiene codice Korg e si può distribuire. I file `.vsb` e `Prologue-Lab-1.5-personale.html` lo contengono: sono solo per uso personale e Git li ignora. Per usare un Chrome già installato, indica il percorso nella variabile `CHROME`.
 
-Si costruiscono Prologue Lab 1.4 e una build di prova che cambia **una sola scritta** nel menu.
+Si costruiscono Prologue Lab 1.5 e una build di prova che cambia **una sola scritta** nel menu.
 
 ## In English
 
 Research on the **Korg prologue** 2.10 system firmware (8 and 16 voices), aimed at adding features without removing any stock ones.
 
-> **Experimental.** Prologue Lab 1.4 runs on a single prologue-8 with system 2.10 and a Mac, in short sessions so far. Everything else is checked in emulation, against Korg's own code. A failed firmware write can leave the instrument unusable. Use it only if you accept that risk.
+> **Experimental.** Prologue Lab 1.5 runs on a single prologue-8 with system 2.10 and a Mac, in short sessions so far. Everything else is checked in emulation, against Korg's own code. A failed firmware write can leave the instrument unusable. Use it only if you accept that risk.
 
-**[Open Prologue Lab in your browser](https://mongio.github.io/Editor-Lab/prologue-lab/1.4/?lang=en)**: librarian, backup and installer for Chrome, on a Mac or PC, in English and Italian.
+**[Open Prologue Lab in your browser](https://mongio.github.io/Editor-Lab/prologue-lab/1.5/?lang=en)**: librarian, backup and installer for Chrome, on a Mac or PC, in English and Italian.
 
 It adds a 64-step sequencer with motion, pitch bend and modulation saved in every program, MIDI output for sequence and arpeggiator, HOLD modes with a note limit, ten more arpeggio types, and prologue-16-style commands for the two timbres.
 

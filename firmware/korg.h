@@ -12,6 +12,9 @@ typedef unsigned int u32; typedef int s32;
 #define k_shift_usato ((void (*)(void))K(0x0804293c))   /* SHIFT serve a una combinazione: l'elenco non si apre, o si chiude */
 #define OCCUPATO     B(0x2001149c + 6)      /* scrittura, trasferimento o altro in corso */
 #define SHIFT        B(0x200115a8)
+/* codici dei tasti, dalla tabella Korg a 0x08041D78 (fino alla 1.4 questi due erano scambiati) */
+#define TASTO_EXIT   0x09
+#define TASTO_WRITE  0x0a
 #define ORA          (W(W(0x20014638 + 0xc) + 0x24))   /* contatore a 1 MHz */
 
 /* note */
@@ -55,6 +58,11 @@ struct par { u32 f, nome, nome2; u16 off, sub, min, max, pre, sempre; u8 timbro,
 /* display e LED */
 #define k_scritta    ((void (*)(u32, const char *, u32, u32))K(0x080479d4))
 #define POPUP_MS     W(0x2001220c + 0xc)
+#define POPUP_TIPO   B(0x2001220c + 4)      /* finestra Korg aperta, 0 = nessuna */
+#define STILE_POPUP(t) B(0x08068adc - 1 + (t))   /* 1-4 riquadri, 5 striscia in basso, 6 striscia al centro, 7 due strisce su due strati */
+#define POPUP_DA     W(0x20012110)          /* quando si e aperta o aggiornata */
+#define k_al_pannello ((u32 (*)(u32, const u8 *, u32))K(0x080217c0))  /* 0, byte, quanti: tutti o nessuno; 0 = coda piena */
+#define T_TEMPO      0x17                   /* parametro: battiti al minuto per dieci */
 #define k_led        ((void (*)(u32, u32, u32))K(0x08047f1c))       /* strato, LED, acceso */
 #define k_led_tasto  ((void (*)(u32, u32, u32))K(0x08047fcc))       /* strato, tasto 0-7, acceso */
 #define LED_BASE     W(0x20012118)

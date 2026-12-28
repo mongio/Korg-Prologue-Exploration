@@ -455,7 +455,7 @@ def dialogo():
     def spacca(m): q = m[:-2]; assert sum(q) & 16383 == m[-2] | m[-1] << 7; o = b''; d = q[4:]; return q[:4], b''.join(bytes(x | (d[i] >> j & 1) << 7 for j, x in enumerate(d[i + 1:i + 8])) for i in range(0, len(d), 8))
     def sx(m, giri=4):
         r = [x[7:-1] for c, x in s.midi(1, H + m + b'\xf7', giri) if c == 1 and x[6:7] in (b'\x7b', b'\x7d')]; return r
-    r = sx(b'\x7a\0\0\0\0'); ok('versione 4', r == [bytes([0, 0, 0, 0, 4, 4, 0])], r)
+    r = sx(b'\x7a\0\0\0\0'); ok('versione 5', r == [bytes([0, 0, 0, 0, 5, 5, 0])], r)
     riempi(s, random.Random(1)); a = tutto(s); s.w16(CUR, 200); scrive(s); p = 200; dati = b''.join(spacca(sx(bytes([0x7a, 5, p & 127, k, p >> 7]))[0])[1] for k in range(11)); n = struct.unpack_from('<H', dati)[0]; ok('sequenza letta a blocchi: %d byte' % n, len(dati) == 1360 and dati == bytes(s.ext[0x310000 + 66 * 4096 + 2 * 1360:][:1360]))
     u = spacca(sx(b'\x7a\x06\0\0\0')[0])[1]; ok('elenco dei programmi con sequenza', [i for i in range(500) if u[i // 8] >> i % 8 & 1] == [200])
     def manda(p, d, guasta=None):

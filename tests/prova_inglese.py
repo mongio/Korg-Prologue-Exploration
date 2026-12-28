@@ -22,7 +22,7 @@ async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch(executable_path=os.environ.get('CHROME') or None)
         # scelta della lingua
-        u = (OUT / 'Prologue-Lab-1.4.html').as_uri()
+        u = (OUT / 'Prologue-Lab-1.5.html').as_uri()
         for loc, giro, atteso in (('it-IT', '', 'it'), ('en-US', '', 'en'), ('de-DE', '', 'en'), ('it-IT', '?lang=en', 'en'), ('en-GB', '?lang=it', 'it')):
             c = await br.new_context(locale=loc); pg = await c.new_page(); await pg.goto(u + giro); ok('lingua %s%s: %s' % (loc, giro, atteso), await pg.evaluate('document.documentElement.lang') == atteso)
             if loc == 'de-DE': await pg.click('#li'); await pg.reload(); ok('la scelta resta', await pg.evaluate('document.documentElement.lang') == 'it')

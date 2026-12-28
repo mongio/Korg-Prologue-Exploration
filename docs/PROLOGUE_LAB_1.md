@@ -1,8 +1,8 @@
-# Prologue Lab 1.4
+# Prologue Lab 1.5
 
 *[English](en/PROLOGUE_LAB_1.md)*
 
-> La 1.4 funziona su un solo prologue-8, con prove ancora brevi. Il resto è verificato in emulazione.
+> La 1.5 funziona su un solo prologue-8, con prove ancora brevi. Il resto è verificato in emulazione.
 
 Codice in `firmware/`: `prologue_lab.c` (funzioni), `innesti.S` (raccordi), `korg.h` (mappa), `lab.ld` (posizione). Occupa 0x08072AC0 in poi; le variabili stanno in SDRAM a 0xC07F0000. `tools/compila.py` elenca ogni punto modificato con il valore Korg atteso.
 
@@ -14,6 +14,7 @@ Da 1 a 64 passi, su otto pagine, fino a 8 note per passo. Passi da 1/32 a 1/1, c
 |---|---|
 | SHIFT + EDIT MODE | entra; di nuovo, esce e ferma |
 | EXIT | esce, la sequenza continua |
+| WRITE | apre la scrittura del programma; dopo aver salvato o annullato si torna in SEQ, la sequenza continua |
 | EDIT MODE | da fermo: tempo reale, a passi, spento. Mentre suona: registra sì/no |
 | ON/LATCH | avvia, ferma |
 | 1–8, RANGE | passi, pagina |
@@ -40,9 +41,11 @@ Due voci in fondo a GLOBAL 5, spente di partenza e salvate da sole.
 
 ## Una sequenza per programma
 
+La riga in basso sul display mostra stato, passo, lunghezza e tempo (o MIDI/SYNC con un clock esterno). Quando si muove un controllo lascia il posto al parametro, poi torna. La forma d'onda resta visibile sopra.
+
 WRITE salva il programma e la sua sequenza nella posizione scelta. Al cambio programma si carica quella nuova; se la precedente suonava, riparte dal primo passo.
 
-Una sequenza non salvata blocca il cambio programma dal pannello («SEQ Unsaved»): WRITE la salva, EXIT due volte la scarta. Il Program Change MIDI passa sempre e la scarta.
+Una sequenza non salvata blocca il cambio programma dal pannello («SEQ Unsaved»): WRITE la salva, EXIT due volte entro 5 secondi la scarta. Nelle versioni fino alla 1.4 questi due tasti erano scambiati: WRITE due volte scartava la sequenza. Il Program Change MIDI passa sempre e la scarta.
 
 Le sequenze stanno nella memoria esterna da 4 MB, tra 0x310000 e 0x3B7FFF, una zona che il codice Korg 2.10 non nomina mai.
 

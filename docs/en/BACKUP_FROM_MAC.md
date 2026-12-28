@@ -27,7 +27,7 @@ If you see «NON LETTA» ("not read"), repeat without playing or touching the co
 
 ## 2. Creating the full backup
 
-1. Open the [Prologue Lab page](https://mongio.github.io/Editor-Lab/prologue-lab/1.4/?lang=en) in Chrome, **Backup** tab.
+1. Open the [Prologue Lab page](https://mongio.github.io/Editor-Lab/prologue-lab/1.5/?lang=en) in Chrome, **Backup** tab.
 2. Open “If units arrive split” and choose the `.syx` file.
 3. Press **Create the full backup**. The final message must begin with “Full backup”.
 

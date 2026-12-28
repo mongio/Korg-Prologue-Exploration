@@ -4,7 +4,7 @@ from unicorn import *; from unicorn.arm_const import *
 from comune import leggi_korg; from guardiano import costruisci; from compila import modifiche, compila
 from prologue_virtuale import Prologue
 KORG = leggi_korg(); LAB = costruisci(KORG, modifiche(KORG)); SIM = compila()[1]
-ON, TYPE, RANGE, TEMPO, SHIFT, EDIT, WRITE, EXIT = 0x10, 0x11, 0x12, 0x13, 0x0B, 0x08, 0x09, 0x0A
+ON, TYPE, RANGE, TEMPO, SHIFT, EDIT, WRITE, EXIT = 0x10, 0x11, 0x12, 0x13, 0x0B, 0x08, 0x0A, 0x09
 CUTOFF, RESO = 0x11, 0x12
 
 
