@@ -21,7 +21,7 @@
 - [x] Bend e modulation nella sequenza. Solo in emulazione.
 - [x] Uscita MIDI di note, Start e Stop di sequenza e arpeggiatore, disinseribile. Solo in emulazione.
 - [x] Prima prova della 1.4 su un prologue-8 vero.
-- [ ] Prova della 1.5 su un prologue-8 vero: riga di stato, WRITE ed EXIT.
+- [x] Prima prova della 1.5 su un prologue-8 vero: riga di stato, WRITE ed EXIT.
 - [ ] Uscita MIDI della 1.5 con altri strumenti agganciati.
 - [x] Pagina e guide anche in inglese.
 - [ ] Trasposizione della sequenza.

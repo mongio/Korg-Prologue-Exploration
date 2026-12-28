@@ -32,6 +32,6 @@ Do not use [5] or [6] together with [EXIT] + [SHIFT]: they start the voice and p
 
 ## What has been tested
 
-On a real prologue-8: installing Prologue Lab 1.1 from Korg 2.10, then 1.2, 1.3 and 1.4. These installations used the author's personal copy of the page, which already contains the Korg file. Choosing the Korg file yourself has been tested in Chrome and in emulation only.
+On a real prologue-8: installing Prologue Lab 1.1 from Korg 2.10, then 1.2, 1.3, 1.4 and 1.5. These installations used the author's personal copy of the page, which already contains the Korg file. Choosing the Korg file yourself has been tested in Chrome and in emulation only.
 
 In emulation, against Korg's own bootloader: installation, return to the original, damaged block, unplugged cable and recovery. Not covered: USB electrical behaviour, power supply, real memory and panel.
